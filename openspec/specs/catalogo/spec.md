@@ -42,23 +42,23 @@ Al agregar un resultado, el sistema SHALL sumar el juego a la biblioteca con sus
 - **WHEN** el usuario toca «Agregar» en «Outer Wilds» y después «Guardar juego» sin cambiar nada
 - **THEN** Outer Wilds aparece en su biblioteca con sus datos de IGDB
 
-### Requirement: Estado inicial según las copias
-Un juego recién agregado SHALL quedar en «Quiero jugarlo» si no tiene copias, o en «Pendiente» si se agrega con al menos una copia, salvo que el usuario elija otro estado.
+### Requirement: Estado inicial
+Un juego recién agregado SHALL quedar en «Backlog», tenga copias o no, salvo que el usuario elija otro estado.
 
 #### Scenario: Agregado sin copias
 - **WHEN** el usuario agrega un juego desde IGDB sin indicar cómo lo tiene
-- **THEN** el juego queda en «Quiero jugarlo»
+- **THEN** el juego queda en «Backlog» y su tarjeta muestra «Sin comprar»
 
 #### Scenario: Agregado con copia
 - **WHEN** el usuario carga a mano un juego indicando que lo tiene gratis en itch.io y no elige estado
-- **THEN** el juego queda en «Pendiente»
+- **THEN** el juego queda en «Backlog»
 
 ### Requirement: Varias copias al agregar
 El formulario para agregar un juego, desde IGDB o a mano, SHALL permitir cargar cero, una o varias copias en «Dónde y cómo lo tenés». Cada copia es una fila con su tienda y su tipo, más «De quién es» si es Familia o el detalle si es Otro. El formulario arranca sin copias, con el texto «Todavía no lo tenés» y el botón «Agregar una copia»; con una copia cargada, el botón pasa a decir «Agregar otra copia». Cada fila se puede quitar antes de guardar.
 
 #### Scenario: Agregar con dos copias
 - **WHEN** el usuario agrega Civilization VI con una copia Gratis en Epic Games y otra Comprado en Steam
-- **THEN** Civilization VI queda en su biblioteca con las dos copias y en «Pendiente»
+- **THEN** Civilization VI queda en su biblioteca con las dos copias y en «Backlog»
 
 #### Scenario: Quitar una fila antes de guardar
 - **WHEN** el usuario suma una segunda copia en el formulario, la quita y guarda

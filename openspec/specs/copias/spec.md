@@ -70,18 +70,3 @@ El sistema SHALL permitir eliminar una copia previa confirmación. A diferencia 
 #### Scenario: Eliminar con confirmación
 - **WHEN** el usuario elimina una copia y confirma
 - **THEN** la copia desaparece del juego sin dejar rastro
-
-### Requirement: Comprar algo de «Quiero jugarlo»
-Al agregar una copia propia (Comprado, Gratis, Físico u Otro) a un juego que está en «Quiero jugarlo», el sistema SHALL pasarlo a «Pendiente» y avisarlo.
-
-#### Scenario: Compra de un juego deseado
-- **WHEN** el usuario agrega una copia Comprado en Microsoft Store a Frostpunk, que estaba en «Quiero jugarlo»
-- **THEN** Frostpunk pasa a «Pendiente» y el usuario ve «Frostpunk pasó a «Pendiente»»
-
-#### Scenario: Regalo de un juego deseado
-- **WHEN** el usuario agrega a Hollow Knight: Silksong, que estaba en «Quiero jugarlo», una copia Otro en Steam con el detalle «Regalo»
-- **THEN** Silksong pasa a «Pendiente» y el usuario ve «Hollow Knight: Silksong pasó a «Pendiente»»
-
-#### Scenario: Copia que no es propia
-- **WHEN** el usuario agrega una copia Suscripción a un juego en «Quiero jugarlo»
-- **THEN** el juego sigue en «Quiero jugarlo»

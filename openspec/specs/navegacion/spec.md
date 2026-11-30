@@ -81,11 +81,11 @@ Todos los textos de la interfaz SHALL estar en el idioma elegido. En español, S
 - **THEN** usa el mismo mensaje en inglés, por ejemplo «Add a game»
 
 ### Requirement: Ayuda de los términos propios
-Junto a los términos propios de Ludoteca, donde se eligen o se activan (formularios, ficha y filtros), el sistema SHALL mostrar un botón «?» que abre una explicación breve. Los términos son: Sin interés, Año de lanzamiento, Duración, Familia, Otro, A mano, Ya no lo tengo y Sin fin. El «?» va pegado al término que explica, sin romper la fila de botones o campos donde está. La explicación se cierra tocando afuera, con Escape o tocando otra vez el «?».
+Junto a los términos propios de Ludoteca, donde se eligen o se activan (formularios, ficha y filtros), el sistema SHALL mostrar un botón «?» que abre una explicación breve. Los términos son: Oculto, Año de lanzamiento, Duración, Familia, Otro, A mano, Ya no lo tengo y Sin fin. El «?» va pegado al término que explica, sin romper la fila de botones o campos donde está. La explicación se cierra tocando afuera, con Escape o tocando otra vez el «?».
 
 #### Scenario: Ayuda de «Sin interés»
-- **WHEN** el usuario toca el «?» junto a «Sin interés»
-- **THEN** ve «Lo tenés pero no pensás jugarlo: no aparece en la biblioteca ni en los conteos. Lo ves con «Mostrar sin interés».»
+- **WHEN** el usuario toca el «?» junto a «Ocultar» o a la marca «Oculto»
+- **THEN** ve «Lo tenés pero no pensás jugarlo: no aparece en la biblioteca ni en los conteos, pero «¿Lo tengo?» sabe que es tuyo. Lo ves con «Mostrar ocultos».»
 
 #### Scenario: Ayuda del año de lanzamiento
 - **WHEN** el usuario toca el «?» junto a «Año de lanzamiento»
@@ -113,7 +113,7 @@ Junto a los términos propios de Ludoteca, donde se eligen o se activan (formula
 
 #### Scenario: Ayuda de «Sin fin»
 - **WHEN** el usuario toca el «?» junto a «Sin fin»
-- **THEN** ve «Un juego que no se termina, como un multijugador: no tiene duración estimada.»
+- **THEN** ve «Un juego que no se termina, como un multijugador: no tiene duración estimada y, cuando lo dejás, queda «Jugado».»
 
 #### Scenario: Cerrar la ayuda
 - **WHEN** la explicación está abierta y el usuario aprieta Escape
@@ -131,7 +131,7 @@ Si una pantalla no puede traer sus datos o guardar un cambio porque la base de d
 - **THEN** ve la Biblioteca con sus juegos
 
 #### Scenario: Cambio que no se guarda
-- **WHEN** el usuario marca Hades como «Sin interés» y la base de datos no responde
+- **WHEN** el usuario oculta Hades y la base de datos no responde
 - **THEN** en menos de 15 segundos ve «No pudimos guardar el cambio. Probá de nuevo.» y Hades queda como estaba
 
 #### Scenario: Las demás pantallas siguen andando

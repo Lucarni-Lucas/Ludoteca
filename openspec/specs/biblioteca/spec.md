@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Mostrar la biblioteca del usuario y permitir recorrerla con filtros combinables, rangos libres y distintos órdenes, dejando afuera los juegos marcados «Sin interés».
+Mostrar la biblioteca del usuario y permitir recorrerla con filtros combinables, rangos libres y distintos órdenes, dejando afuera los juegos ocultos.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ En pantallas de 768 px o más, el sistema SHALL mostrar la biblioteca como grill
 - **THEN** ve una lista con el título, el estado, las horas y las tiendas de cada juego
 
 ### Requirement: Copias en la tarjeta
-Cada tarjeta SHALL mostrar sus copias como etiquetas: solo la tienda si la copia es Comprado; tienda y detalle si es Otro con detalle; tienda y tipo en los demás casos; y tachada si ya no la tiene. Un juego en «Quiero jugarlo» sin copias muestra «Sin comprar».
+Cada tarjeta SHALL mostrar sus copias como etiquetas: solo la tienda si la copia es Comprado; tienda y detalle si es Otro con detalle; tienda y tipo en los demás casos; y tachada si ya no la tiene. Un juego sin copias muestra «Sin comprar», esté en el estado que esté.
 
 #### Scenario: Copia de suscripción
 - **WHEN** un juego tiene una copia Suscripción en Game Pass
@@ -29,11 +29,11 @@ Cada tarjeta SHALL mostrar sus copias como etiquetas: solo la tienda si la copia
 - **THEN** su etiqueta dice «Steam · Regalo»
 
 #### Scenario: Juego sin copias
-- **WHEN** un juego en «Quiero jugarlo» no tiene copias
+- **WHEN** un juego en «Backlog» no tiene copias
 - **THEN** su tarjeta muestra «Sin comprar» y la portada con borde punteado
 
 ### Requirement: Resumen de la biblioteca
-Arriba de la biblioteca el sistema SHALL mostrar cuántos juegos tiene el usuario, en cuántas tiendas, cuántos hay en «Quiero jugarlo» y cuántos ya no tiene. Los juegos «Sin interés» no se cuentan.
+Arriba de la biblioteca el sistema SHALL mostrar cuántos juegos tiene el usuario, en cuántas tiendas, cuántos hay en «Quiero jugarlo» y cuántos ya no tiene. Los juegos ocultos no se cuentan.
 
 #### Scenario: Resumen
 - **WHEN** el usuario tiene 14 juegos con copias vigentes en 7 tiendas, 1 en «Quiero jugarlo» y 1 sin copias vigentes
@@ -47,7 +47,7 @@ El sistema SHALL mostrar los estados agrupados por grupo, cada uno con su cantid
 - **THEN** ve solo los juegos en «Abandonado» y «Lo probé»
 
 #### Scenario: Varios estados
-- **WHEN** el usuario elige «Quiero jugarlo» y «Pendiente»
+- **WHEN** el usuario elige «Quiero jugarlo» y «Backlog»
 - **THEN** ve los juegos que están en cualquiera de los dos
 
 ### Requirement: Filtros combinables
@@ -133,17 +133,32 @@ Si ningún juego cumple los filtros, el sistema SHALL decirlo y ofrecer limpiar 
 - **WHEN** ningún juego cumple los filtros elegidos
 - **THEN** ve «No hay juegos con esta combinación de filtros» y el botón «Limpiar filtros»
 
-### Requirement: Marca «Sin interés»
-El sistema SHALL permitir marcar y desmarcar juegos como «Sin interés», de a uno o varios a la vez. Esos juegos no aparecen en la biblioteca ni en los conteos, salvo que el usuario active el filtro «Mostrar sin interés».
+### Requirement: Juegos ocultos
+El sistema SHALL permitir ocultar y volver a mostrar juegos, de a uno o varios a la vez. Un juego oculto no aparece en la biblioteca ni en los conteos, y «¿Lo tengo?» sigue sabiendo que es suyo. El filtro «Ocultos» tiene tres opciones: «No mostrar» (la de siempre), «Mostrar ocultos», que los suma a los demás, y «Solo ocultos». Los juegos que estaban marcados «Sin interés» quedan ocultos.
 
 #### Scenario: Ocultar un juego
-- **WHEN** el usuario marca 8BitMMO como «Sin interés»
-- **THEN** 8BitMMO deja de aparecer en la biblioteca y en la cantidad de «Pendiente»
+- **WHEN** el usuario oculta 8BitMMO
+- **THEN** 8BitMMO deja de aparecer en la biblioteca y en la cantidad de «Backlog»
 
 #### Scenario: Ver los juegos sin interés
-- **WHEN** el usuario activa «Mostrar sin interés»
-- **THEN** ve también los juegos marcados, con la marca visible
+- **WHEN** el usuario elige «Mostrar ocultos» en el filtro «Ocultos»
+- **THEN** ve también los juegos ocultos, con la marca «Oculto» visible
+
+#### Scenario: Solo ocultos
+- **WHEN** el usuario elige «Solo ocultos»
+- **THEN** ve únicamente los juegos ocultos
 
 #### Scenario: Marcar varios
-- **WHEN** el usuario selecciona 20 juegos y los marca «Sin interés»
+- **WHEN** el usuario selecciona 20 juegos y los oculta
 - **THEN** los 20 dejan de aparecer en la biblioteca
+
+### Requirement: Filtro por marcas
+La biblioteca SHALL tener un filtro por marcas, «Sin fin» y «100%», que se combina con los demás filtros.
+
+#### Scenario: Solo los sin fin
+- **WHEN** el usuario elige la marca «Sin fin»
+- **THEN** ve solo los juegos marcados sin fin
+
+#### Scenario: Completados al 100%
+- **WHEN** el usuario elige el grupo «Terminado» y la marca «100%»
+- **THEN** ve solo los juegos en «Completado · 100%»
