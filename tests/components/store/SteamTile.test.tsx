@@ -104,7 +104,7 @@ describe("SteamTile", () => {
   });
 
   it("sin la carga inicial pide confirmar la importación", () => {
-    renderTile(steamCard({ initialLoadDone: false }));
+    renderTile(steamCard({ pendingImport: true }));
 
     const link = screen.getByRole("link", { name: "Ir a Importar" });
 
@@ -127,5 +127,21 @@ describe("SteamTile", () => {
     await userEvent.click(screen.getByRole("button", { name: "Desconectar" }));
 
     expect(onDisconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it("Importación pendiente", () => {
+    renderTile(steamCard({ pendingImport: true }));
+
+    const card = screen.getByRole("article", { name: "Steam" });
+
+    expect(card).toHaveTextContent("Confirmá la importación para que sumemos tus juegos nuevos.");
+  });
+
+  it("sin importación pendiente no muestra el cartel", () => {
+    renderTile(steamCard({ pendingImport: false }));
+
+    const card = screen.getByRole("article", { name: "Steam" });
+
+    expect(card).not.toHaveTextContent("Confirmá la importación");
   });
 });

@@ -22,6 +22,8 @@ export type StoreConnectionRepository = Readonly<{
   save(userId: string, value: NewStoreConnection): Promise<StoreConnection>;
   findForSync(userId: string, storeId: string): Promise<SyncConnection | null>;
   markSyncFailed(userId: string, storeId: string, failure: SteamSyncFailure): Promise<void>;
+  /** La carga inicial queda hecha; una fecha que ya estaba no se pisa (`05` design.md §19). */
+  markInitialLoad(userId: string, storeId: string): Promise<void>;
   /** «Entendido»: lo sumado hasta ahora ya se avisó. */
   dismissNotice(userId: string, storeId: string): Promise<void>;
   remove(userId: string, storeId: string): Promise<void>;
@@ -66,6 +68,13 @@ export function createStoreConnectionRepository(db: Database): StoreConnectionRe
         .update(storeConnection)
         .set({ lastSyncFailedAt: new Date(), lastSyncFailure: failure })
         .where(ownConnection(userId, storeId));
+    },
+
+    async markInitialLoad(userId, storeId) {
+      await db
+        .update(storeConnection)
+        .set({ initialLoadAt: new Date() })
+        .where(and(ownConnection(userId, storeId), isNull(storeConnection.initialLoadAt)));
     },
 
     async dismissNotice(userId, storeId) {

@@ -5,7 +5,7 @@ export type StoreSummary = Readonly<{
   storeId: string;
   /** Juegos distintos con alguna copia vigente en la tienda, sin los ocultos. */
   visibleGames: number;
-  /** Alguna copia vigente, también de un juego oculto: es lo que dice si la tienda «tiene juegos». */
+  /** Alguna copia vigente, también de un juego oculto. Los grupos no lo usan: deciden por `visibleGames` (§19). */
   hasCurrentCopies: boolean;
   /** El día de la copia importada más nueva; vacío si todas se cargaron a mano. */
   lastImportedOn: string | null;
@@ -91,8 +91,9 @@ function knownPosition(store: Store): number {
 
 /**
  * Los tres grupos de Tiendas (spec «Tiendas agrupadas por cómo se cargan»). Steam conectada se sincroniza sola
- * aunque no tenga juegos; las demás tiendas con copias vigentes se importaron o se cargaron a mano, y las conocidas
- * sin copias quedan sin conectar. Game Pass no va en ninguno: se maneja en Suscripciones.
+ * aunque no tenga juegos; las demás con algún juego visible se importaron o se cargaron a mano, las conocidas sin
+ * juegos visibles quedan sin conectar y las propias sin juegos visibles no aparecen. Game Pass no va en ninguno: se
+ * maneja en Suscripciones.
  */
 export function buildStoresOverview(
   stores: readonly Store[],
@@ -102,17 +103,18 @@ export function buildStoresOverview(
   const byStore = new Map(summaries.map((summary) => [summary.storeId, summary]));
   const listed = stores.filter((store) => store.slug !== GAME_PASS_SLUG);
   const isSynced = (store: Store) => steamConnected && store.slug === STEAM_SLUG;
-  const hasCopies = (store: Store) => byStore.get(store.id)?.hasCurrentCopies ?? false;
+  // Un juego oculto no cuenta: una tienda con todo oculto no se muestra como importada (spec «Tiendas agrupadas…»).
+  const hasVisibleGames = (store: Store) => (byStore.get(store.id)?.visibleGames ?? 0) > 0;
 
   const synced = listed.filter(isSynced).map((store) => cardOf(store, byStore.get(store.id), "account"));
   const loaded = listed
-    .filter((store) => !isSynced(store) && hasCopies(store))
+    .filter((store) => !isSynced(store) && hasVisibleGames(store))
     .map((store) => {
       const summary = byStore.get(store.id);
       return cardOf(store, summary, summary ? viaOf(summary) : "manual");
     });
   const notConnected = listed
-    .filter((store) => !isSynced(store) && !hasCopies(store) && knownPosition(store) >= 0)
+    .filter((store) => !isSynced(store) && !hasVisibleGames(store) && knownPosition(store) >= 0)
     .toSorted((a, b) => knownPosition(a) - knownPosition(b));
 
   return { synced, loaded, notConnected };

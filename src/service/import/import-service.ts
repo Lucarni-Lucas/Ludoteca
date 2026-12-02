@@ -19,6 +19,7 @@ import type {
 import type { ImportFileRead, ImportRow, ImportSource } from "@/model/import/import-row";
 import { buildReview, countReady, type ImportReview, type ReadyCounts, type ReviewGame, reviewGame } from "@/model/import/review";
 import { parseSteamAccount } from "@/model/store/steam-account";
+import { hasPendingSteamReview } from "@/model/store/steam-sync";
 import type { NewStoreConnection, StoreConnection } from "@/model/store/store-connection";
 import { findStoreByName, STEAM_SLUG, type Store } from "@/model/store/store";
 import type { Status } from "@/model/status/status";
@@ -59,6 +60,7 @@ export type ImportServiceDependencies = Readonly<{
   connections: Readonly<{
     findByStore(userId: string, storeId: string): Promise<StoreConnection | null>;
     save(userId: string, value: NewStoreConnection): Promise<StoreConnection>;
+    markInitialLoad(userId: string, storeId: string): Promise<void>;
   }>;
   stores: Readonly<{ listAvailable(userId: string): Promise<readonly Store[]> }>;
   storeResolver: StoreResolver;
@@ -227,6 +229,12 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
     await importRepo.upsertItems(userId, await resolveStores(userId, rows));
     await connections.save(userId, { storeId: store.id, accountId });
     await importRepo.touchOpenReview(userId);
+
+    // Sin nada de la cuenta para revisar, cada appid ya pasó por la historia: la carga inicial está hecha (`05` §19).
+    if (!hasPendingSteamReview(await importRepo.summarizeSources(userId))) {
+      await connections.markInitialLoad(userId, store.id);
+    }
+
     return { accountId, read: rows.length };
   }
 

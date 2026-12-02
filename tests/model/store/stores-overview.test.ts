@@ -120,11 +120,17 @@ describe("buildStoresOverview", () => {
     expect(overview.loaded[0]).toEqual(expect.objectContaining({ via: "import", action: "reimport" }));
   });
 
-  it("cuenta 0 juegos visibles en una tienda cuyos juegos están todos ocultos, sin sacarla del grupo", () => {
-    const summaries = [summary("itch.io", { visibleGames: 0, hasCurrentCopies: true })];
+  it("Tienda con todos sus juegos ocultos", () => {
+    const xbox: Store = { id: "own-xbox", name: "Xbox", slug: "xbox" };
+    const summaries = [
+      { storeId: xbox.id, visibleGames: 0, hasCurrentCopies: true, lastImportedOn: "2026-11-26" },
+      summary("Epic Games", { visibleGames: 0, hasCurrentCopies: true, lastImportedOn: "2026-11-26" }),
+    ];
 
-    const overview = buildStoresOverview(KNOWN, summaries, false);
+    const overview = buildStoresOverview([...KNOWN, xbox], summaries, false);
 
-    expect(overview.loaded).toEqual([expect.objectContaining({ store: storeNamed("itch.io"), games: 0 })]);
+    expect(overview.loaded).toEqual([]);
+    expect(namesOf(overview.notConnected)).toContain("Epic Games");
+    expect(namesOf(overview.notConnected)).not.toContain("Xbox");
   });
 });

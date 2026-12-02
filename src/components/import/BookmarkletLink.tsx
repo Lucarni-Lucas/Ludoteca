@@ -31,7 +31,8 @@ export function BookmarkletLink({ code, label, dragHint }: BookmarkletLinkProps)
 
   return (
     <>
-      <a ref={link} className={styles.bookmarklet} draggable onClick={onClick}>
+      {/* Con «#» ya es un link nativo, con foco y teclado, antes de que el efecto ponga el marcador (`05` §19). */}
+      <a ref={link} href="#" className={styles.bookmarklet} draggable onClick={onClick}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6 3h12v18l-6-4-6 4z" />
         </svg>

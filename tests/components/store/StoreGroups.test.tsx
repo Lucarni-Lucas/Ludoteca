@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 
 import { type StoreHrefs, StoreGroups } from "@/components/store/StoreGroups";
 
+import { buildStoresOverview } from "@/model/store/stores-overview";
+
 import { renderWithIntl } from "../../i18n/render-with-intl";
-import { storesView } from "./store-fixtures";
+import { KNOWN, storesView, summary } from "./store-fixtures";
 
 const HREFS: StoreHrefs = { add: "/add", reimport: (source) => `/import?source=${source}`, subscriptions: "/subscriptions" };
 
@@ -82,5 +84,20 @@ describe("StoreGroups", () => {
     expect(screen.getByRole("region", { name: "Imported or added by hand" })).toBeInTheDocument();
     expect(epic).toHaveTextContent("211 games");
     expect(epic).toHaveTextContent("imported on Nov 12");
+  });
+
+  it("Tienda con todos sus juegos ocultos", () => {
+    const xbox = { id: "own-xbox", name: "Xbox", slug: "xbox" };
+    const summaries = [
+      { storeId: xbox.id, visibleGames: 0, hasCurrentCopies: true, lastImportedOn: "2026-11-26" },
+      summary("Epic Games", { visibleGames: 0, lastImportedOn: "2026-11-26" }),
+    ];
+    const overview = buildStoresOverview([...KNOWN, xbox], summaries, false);
+
+    renderWithIntl(<StoreGroups overview={overview} steamTile={null} hrefs={HREFS} />);
+
+    expect(screen.queryByRole("article", { name: "Xbox" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Xbox")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Sin conectar" })).getByText("Epic Games")).toBeInTheDocument();
   });
 });

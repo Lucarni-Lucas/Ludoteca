@@ -16,7 +16,7 @@ export function summary(name: string, values: Partial<StoreSummary> = {}): Store
 export function steamCard(values: Partial<SteamCardView> = {}): SteamCardView {
   return {
     lastSynced: { kind: "hours", value: 2 },
-    initialLoadDone: true,
+    pendingImport: false,
     failure: null,
     notices: { newGames: [], newCopies: [] },
     missing: [],

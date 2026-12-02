@@ -19,7 +19,7 @@ import { FilterIcon } from "@/components/ui/icons";
 import { useLibraryFilters } from "@/hooks/use-library-filters";
 import { useSelection } from "@/hooks/use-selection";
 import { useServerAction } from "@/hooks/use-server-action";
-import { filterLibrary } from "@/model/game/filters";
+import { filterLibrary, visibleGames } from "@/model/game/filters";
 import type { LibraryGame } from "@/model/game/library-game";
 import { sortLibrary } from "@/model/game/sort";
 import { countLibraryOptions, listStoreOptions, summarizeLibrary } from "@/model/game/summary";
@@ -74,7 +74,8 @@ export function LibraryScreen({ games, statusGroups, avatarInitial, initialSearc
     () => countLibraryOptions(games, filters.hidden),
     [games, filters.hidden],
   );
-  const stores = useMemo(() => listStoreOptions(games), [games]);
+  // Las tiendas que ofrece el filtro son las de los juegos que se ven según «Ocultos» (`05` design.md §19).
+  const stores = useMemo(() => listStoreOptions(visibleGames(games, filters.hidden)), [games, filters.hidden]);
   const summary = useMemo(() => summarizeLibrary(games), [games]);
 
   if (games.length === 0) {

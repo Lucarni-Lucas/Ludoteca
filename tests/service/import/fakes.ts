@@ -114,6 +114,7 @@ export function createFakeConnections(initial: StoreConnection | null = null) {
       saved.splice(0, saved.length, connection);
       return connection;
     }),
+    markInitialLoad: vi.fn(async (_userId: string, _storeId: string) => undefined),
   };
 }
 

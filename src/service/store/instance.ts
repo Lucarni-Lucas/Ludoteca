@@ -2,6 +2,7 @@ import { createSteamAdapter } from "@/adapter/steam/steam-adapter";
 import { findSteamEnv } from "@/config/env";
 import { getDatabase } from "@/persistence/db";
 import { createCopyRepository } from "@/persistence/repository/copy/copy-repository";
+import { createImportRepository } from "@/persistence/repository/import/import-repository";
 import { createSteamSyncWriter } from "@/persistence/repository/store/steam-sync-writer";
 import { createStoreConnectionRepository } from "@/persistence/repository/store/store-connection-repository";
 import { createStoreRepository } from "@/persistence/repository/store/store-repository";
@@ -23,6 +24,7 @@ export function getStoreService(): StoreService {
       copies: createCopyRepository(db),
       connections: createStoreConnectionRepository(db),
       syncWriter: createSteamSyncWriter(db),
+      imports: createImportRepository(db),
       clock,
     });
   }

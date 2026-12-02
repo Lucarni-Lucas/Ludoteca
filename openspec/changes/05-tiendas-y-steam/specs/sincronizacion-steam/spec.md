@@ -11,6 +11,17 @@ Con la cuenta de Steam conectada, el sistema SHALL sincronizar una vez por día 
 - **WHEN** el usuario toca «Sincronizar ahora» en la tarjeta de Steam
 - **THEN** la sincronización corre y la tarjeta muestra «hace un momento»
 
+### Requirement: Carga inicial
+Los juegos nuevos de Steam SHALL sumarse recién cuando la cuenta tiene hecha su carga inicial: el usuario confirmó en Importar los juegos de esa cuenta, o traer la cuenta desde Importar no dejó nada para revisar. La tarjeta de Steam SHALL decir «Confirmá la importación para que sumemos tus juegos nuevos» solo si falta la carga inicial y hay juegos de Steam esperando en Importar.
+
+#### Scenario: Reconectar una cuenta ya importada
+- **WHEN** el usuario desconecta su cuenta de Steam, ya importada y confirmada, y la vuelve a conectar desde Importar sin que quede nada para revisar
+- **THEN** la carga inicial queda hecha, la tarjeta de Steam no muestra «Confirmá la importación para que sumemos tus juegos nuevos» y la próxima sincronización suma Celeste, que compró después
+
+#### Scenario: Importación pendiente
+- **WHEN** el usuario conectó su cuenta de Steam y todavía no confirmó Hollow Knight en Importar
+- **THEN** la tarjeta de Steam dice «Confirmá la importación para que sumemos tus juegos nuevos» y la sincronización no suma juegos nuevos
+
 ### Requirement: Horas jugadas al día
 Cada sincronización SHALL actualizar las horas jugadas de todas las copias de Steam.
 

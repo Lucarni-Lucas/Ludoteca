@@ -64,7 +64,7 @@ describe("desconectar y cambiar de cuenta de Steam", () => {
       statusService,
       clock,
     });
-    stores = createStoreService({ stores: repositories.stores, copies: createCopyRepository(database.db), connections, syncWriter: writer, clock });
+    stores = createStoreService({ stores: repositories.stores, copies: createCopyRepository(database.db), connections, syncWriter: writer, imports: createImportRepository(database.db), clock });
     sync = createSteamSyncService({ connections, writer, stores: repositories.stores, steam: { listOwnedGames }, igdb, statusService, clock });
 
     // Celeste ya está en la biblioteca: la importación de la primera cuenta solo le suma la copia de Steam.
@@ -107,6 +107,6 @@ describe("desconectar y cambiar de cuenta de Steam", () => {
     expect(overview.steam.accountId).toBe(SECOND_ACCOUNT);
     expect(overview.sources).toEqual([expect.objectContaining({ source: "steam", itemCount: 1 })]);
     const view = await stores.getStoresView(USER_A);
-    expect(view.steam).toMatchObject({ initialLoadDone: false, missing: [] });
+    expect(view.steam).toMatchObject({ pendingImport: true, missing: [] });
   });
 });

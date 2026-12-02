@@ -73,14 +73,14 @@ export function SteamTile({ card, view, syncing, busy, importHref, onSync, onDis
 
       {view.failure ? <p className={styles.failure}>{failureText(view.failure)}</p> : null}
 
-      {view.initialLoadDone ? null : (
+      {view.pendingImport ? (
         <p className={styles.note}>
           {t("steam.noInitialLoad")}{" "}
           <Link href={importHref} className={styles.link}>
             {t("steam.goToImport")}
           </Link>
         </p>
-      )}
+      ) : null}
 
       {noticeLines.length > 0 ? (
         <div className={styles.notice}>

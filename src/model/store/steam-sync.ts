@@ -1,5 +1,6 @@
 import type { CopyKind } from "@/model/copy/copy";
 import type { IgdbGameData, IgdbSearchResult } from "@/model/game/catalog";
+import type { SourceSummary } from "@/model/import/import-entry";
 import { isNonGame } from "@/model/import/non-game";
 import { matchByTitle } from "@/model/import/title-match";
 import type { RelativeAge } from "@/model/store/relative-age";
@@ -295,8 +296,22 @@ export function splitNotices(notices: readonly SyncNotice[]): SyncNotices {
 /** La tarjeta de Steam conectada: cuándo sincronizó, la falla, y lo que hay que avisar (`05` design.md §8–§11). */
 export type SteamCardView = Readonly<{
   lastSynced: RelativeAge | null;
-  initialLoadDone: boolean;
+  /** Falta la carga inicial y hay juegos de Steam esperando en Importar: se muestra el cartel (`05` §19). */
+  pendingImport: boolean;
   failure: SteamSyncFailure | null;
   notices: SyncNotices;
   missing: readonly MissingCopy[];
 }>;
+
+/** Si queda algo de la cuenta de Steam esperando en Importar: las fuentes resumidas son solo la revisión abierta. */
+export function hasPendingSteamReview(openSources: readonly Pick<SourceSummary, "source" | "itemCount">[]): boolean {
+  return openSources.some((summary) => summary.source === "steam" && summary.itemCount > 0);
+}
+
+/**
+ * El cartel «Confirmá la importación…» solo tiene sentido si falta la carga inicial y hay algo para confirmar: sin
+ * filas abiertas no hay nada que el usuario pueda hacer en Importar (spec «Carga inicial»).
+ */
+export function needsImportConfirmation(initialLoadDone: boolean, pendingReview: boolean): boolean {
+  return !initialLoadDone && pendingReview;
+}

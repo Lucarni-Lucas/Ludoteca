@@ -2,7 +2,15 @@ import { FamilyUndoNotFoundError } from "@/model/copy/errors";
 import { type FamilyCopyRef, type FamilyExitPlan, type FamilySummary, familySummary, planFamilyExit } from "@/model/copy/family";
 import { SteamNotConnectedError } from "@/model/store/errors";
 import { type RelativeAge, relativeAge } from "@/model/store/relative-age";
-import { type MissingCopy, type SteamCardView, type SyncNotice, splitNotices } from "@/model/store/steam-sync";
+import type { SourceSummary } from "@/model/import/import-entry";
+import {
+  hasPendingSteamReview,
+  type MissingCopy,
+  needsImportConfirmation,
+  type SteamCardView,
+  type SyncNotice,
+  splitNotices,
+} from "@/model/store/steam-sync";
 import { currentFailure, noticesSince, type SyncConnection } from "@/model/store/store-connection";
 import { STEAM_SLUG, type Store } from "@/model/store/store";
 import {
@@ -30,6 +38,8 @@ export type StoreServiceDependencies = Readonly<{
     listMissingCopies(userId: string, storeId: string, accountId: string): Promise<readonly MissingCopy[]>;
     disconnect(userId: string, storeId: string): Promise<void>;
   }>;
+  /** La revisión abierta de Importar: dice si hay juegos de Steam esperando confirmación. */
+  imports: Readonly<{ summarizeSources(userId: string): Promise<readonly SourceSummary[]> }>;
   clock: Clock & InstantClock;
 }>;
 
@@ -52,7 +62,7 @@ export type StoreService = Readonly<{
 }>;
 
 export function createStoreService(deps: StoreServiceDependencies): StoreService {
-  const { stores, copies, connections, syncWriter, clock } = deps;
+  const { stores, copies, connections, syncWriter, imports, clock } = deps;
 
   async function steamStoreOf(userId: string): Promise<Store> {
     const store = (await stores.listAvailable(userId)).find(({ slug }) => slug === STEAM_SLUG);
@@ -86,14 +96,15 @@ export function createStoreService(deps: StoreServiceDependencies): StoreService
   }
 
   async function steamCard(userId: string, store: Store, connection: SyncConnection): Promise<SteamCardView> {
-    const [notices, missing] = await Promise.all([
+    const [notices, missing, openSources] = await Promise.all([
       syncWriter.listSyncNotices(userId, store.id, noticesSince(connection)),
       syncWriter.listMissingCopies(userId, store.id, connection.accountId),
+      imports.summarizeSources(userId),
     ]);
 
     return {
       lastSynced: lastSyncedOf(connection),
-      initialLoadDone: connection.initialLoadAt !== null,
+      pendingImport: needsImportConfirmation(connection.initialLoadAt !== null, hasPendingSteamReview(openSources)),
       failure: currentFailure(connection),
       notices: splitNotices(notices),
       missing,

@@ -110,7 +110,7 @@ La sincronización solo escribe `playtime_minutes`, `store_game_id` (al adoptar 
 
 Alternativa descartada: una tabla propia de «appids ya vistos». Duplica lo que `import_item` ya guarda y obliga a cruzar las dos al reimportar.
 
-**Solo después de la carga inicial.** La spec dice «una vez hecha la carga inicial»: la primera conexión entra por la revisión para no cargar cientos de juegos sin mirarlos (`decisiones.md` §1). Mientras `initial_load_at` está vacío, la sincronización actualiza horas y avisos pero no suma juegos. Lo completa `confirmation-writer.ts` cuando una confirmación incluye filas de Steam, en la misma transacción, junto con `last_synced_at` (una importación también cuenta como «última sincronización o importación»). Sin esto, «Empezar de nuevo» o el vencimiento de la revisión (que borran las filas de Steam sin confirmar) dejarían que la sincronización sume toda la cuenta de golpe. Mientras falta, la tarjeta de Steam dice «Confirmá la importación para que sumemos tus juegos nuevos» con un link a `/import?source=steam`.
+**Solo después de la carga inicial.** La spec dice «una vez hecha la carga inicial»: la primera conexión entra por la revisión para no cargar cientos de juegos sin mirarlos (`decisiones.md` §1). Mientras `initial_load_at` está vacío, la sincronización actualiza horas y avisos pero no suma juegos. Lo completa `confirmation-writer.ts` cuando una confirmación incluye filas de Steam, en la misma transacción, junto con `last_synced_at` (una importación también cuenta como «última sincronización o importación»). Sin esto, «Empezar de nuevo» o el vencimiento de la revisión (que borran las filas de Steam sin confirmar) dejarían que la sincronización sume toda la cuenta de golpe. También queda hecha al conectar o traer de nuevo la cuenta si no queda ninguna fila de Steam sin confirmar (§19). La tarjeta de Steam dice «Confirmá la importación para que sumemos tus juegos nuevos», con un link a `/import?source=steam`, solo si falta la carga inicial y hay filas de Steam sin confirmar.
 
 **Qué juego es.** Primero por appid con `findByExternalIds("steam", …)`; los que no aparecen, por título con `searchMany` y `matchByTitle` de `04`, y solo cruza un resultado `matched`. Lo que no cruza entra como juego cargado a mano con el nombre de Steam, que después se vincula con «Vincular con IGDB» de la ficha. No hay revisión: la spec pide que se sume solo.
 
@@ -155,8 +155,8 @@ Si IGDB falla, las horas y los avisos se guardan igual y los appids nuevos queda
 `buildStoresOverview` (`model/store/stores-overview.ts`, pura) recibe las tiendas disponibles, un resumen por tienda y la conexión de Steam, y arma los tres grupos:
 
 - **«Se sincronizan solas»:** Steam, si la cuenta está conectada, tenga juegos o no.
-- **«Importadas o a mano»:** las tiendas con alguna copia vigente, conocidas o propias del usuario. Steam sin conectar y con copias también va acá.
-- **«Sin conectar»:** las tiendas conocidas sin copias vigentes, en el orden de `KNOWN_STORE_NAMES`. Las propias del usuario sin copias no aparecen.
+- **«Importadas o a mano»:** las tiendas con al menos un juego visible (no oculto) con copia vigente, conocidas o propias del usuario. Steam sin conectar y con copias también va acá.
+- **«Sin conectar»:** las tiendas conocidas sin juegos visibles, en el orden de `KNOWN_STORE_NAMES`. Las propias del usuario sin juegos visibles no aparecen (§19).
 - **Game Pass no aparece en ningún grupo** (spec): es una suscripción. Se reconoce por un slug nuevo, `GAME_PASS_SLUG`, en `model/store/store.ts`.
 
 **Cada tarjeta** (spec «Datos de cada tienda»):
@@ -215,11 +215,31 @@ Todo texto nuevo va en `stores` (pantalla) y `errors` de `es.json` y `en.json`, 
 
 - **Modelo:** `planSteamSync`, `planNewSteamGames`, `buildStoresOverview`, `relativeAge`, `familySummary` y `planFamilyExit`, con datos armados en el test. Acá viven la mayoría de los escenarios de las tres specs.
 - **Adapter:** `listOwnedGames` con MSW: con y sin `playtime_2weeks`, perfil privado, 5xx y timeout.
-- **Repositorios** contra PGlite con las migraciones: `applySteamSync` entero o nada, `summarizeByStore`, la salida y el deshacer de la familia, desconectar, y la migración que completa `initial_load_at`. Cada método nuevo con su test de «el usuario A no ve ni cambia nada del B»; `listForSync` con su propio test de que devuelve solo los tres datos.
+- **Repositorios** contra PGlite con las migraciones: `applySteamSync` entero o nada, `listStoreCopies`, la salida y el deshacer de la familia, desconectar, y la migración que completa `initial_load_at`. Cada método nuevo con su test de «el usuario A no ve ni cambia nada del B»; `listForSync` con su propio test de que devuelve solo los tres datos.
 - **Servicios** con repositorios y adapters falsos: `syncUser` (Steam caído no escribe nada, IGDB caído guarda las horas), `syncAll` (una cuenta que falla no frena a las demás), desconectar y la familia.
 - **Route Handler del cron:** sin encabezado, con uno equivocado y con el correcto, con el servicio falso.
 - **Componentes y hooks** con `renderWithIntl`: los tres grupos, cada tarjeta, el panel de la familia con «Deshacer», los avisos de Steam y «Desconectar» en Importar.
 - **E2e** en `tests/e2e/stores.spec.ts`, a 390 y 1440 px y en inglés (`@i18n`): ver los grupos, «Sincronizar ahora» con un juego nuevo, desconectar, salir de la familia y deshacer. `tests/e2e/support/steam-server.mts` suma una forma de cambiar la cuenta falsa entre pasos (un juego nuevo, uno que desaparece, Steam caído). El cron no se prueba en e2e: corre solo en producción.
+
+### 19. Ajustes después de probar en producción
+
+Lucas probó la 05 en producción y encontró dos bugs y un issue abierto de Sonar.
+
+**La carga inicial al reconectar.** Su conexión de Steam se borró con «Desconectar» y se volvió a crear con «Conectar»: la fila nueva arrancó con `initial_load_at` vacío. Sus 249 filas de Steam ya estaban confirmadas desde la 04, así que traer la cuenta no dejó nada para revisar ni confirmar, y la marca nunca se puso. El cartel quedó fijo y la sincronización no sumaba compras nuevas. La 0017 no tuvo nada que ver: había marcado la conexión anterior.
+
+- `connect` de `import-service.ts` (lo usan «Conectar» y «Traer de nuevo»), después de guardar las filas y la cuenta, mira con `summarizeSources` si quedó alguna fila de Steam sin confirmar. Si no quedó ninguna, cada appid de la cuenta ya está en la historia y no hay nada que sumar sin revisar: llama a `markInitialLoad(userId, storeId)`, un método nuevo de `store-connection-repository.ts` que completa `initial_load_at` solo si está vacío.
+- Con «Empezar de nuevo» o el vencimiento no se marca: ahí lo que faltaba revisar se descartó, y marcarlo sería sumar esos juegos sin mirarlos. La próxima vez que se traiga la cuenta, las filas vuelven a la revisión.
+- **El cartel** pasa a depender de dos datos: `SteamCardView` cambia `initialLoadDone` por `pendingImport`, verdadero solo si falta la carga inicial y hay filas de Steam sin confirmar. Lo calcula una función pura, `needsImportConfirmation`, en `model/store/steam-sync.ts`; el servicio de Tiendas pide las filas abiertas con `summarizeSources` del repositorio de importación.
+- No hace falta SQL a mano: después del deploy, Lucas toca «Traer de nuevo» una vez y su conexión queda marcada.
+- El falso `createFakeConnections` de `tests/service/import/fakes.ts` (04) suma `markInitialLoad`, sin tocar aserciones, con el «sí» de Lucas. Los fixtures de la tarjeta en los tests de la 05 cambian por `pendingImport`.
+
+**Tiendas y filtro con juegos ocultos.** Su única copia de Xbox es la de Microsoft Solitaire Collection, que está oculto. Tiendas mostraba «Xbox · Importación · 0 juegos», porque para entrar en un grupo alcanzaba con una copia vigente, y la biblioteca ofrecía Xbox con 0 juegos en el filtro, porque las opciones salían de todos los juegos y los conteos de los visibles.
+
+- `buildStoresOverview` usa `visibleGames > 0` en lugar de `hasCurrentCopies` para «Importadas o a mano»; con eso una conocida con todo oculto cae en «Sin conectar» y una propia no aparece. `hasCurrentCopies` queda en `StoreSummary` pero ya no decide los grupos: sacarlo cambiaba tests de `summarizeStores` que no hacía falta tocar.
+- La biblioteca le pasa a `listStoreOptions` los juegos que se ven con la opción elegida en «Ocultos» (`visibleGames(games, filters.hidden)`), sin cambiarle la firma: así ningún test de la 02 cambia. Si alguno cambiara, se frena y se pregunta.
+- El test de la 05 «cuenta 0 juegos visibles en una tienda cuyos juegos están todos ocultos, sin sacarla del grupo» fija lo contrario y se modifica, con el «sí» de Lucas.
+
+**El marcador de IGN** (`components/import/BookmarkletLink.tsx`, issue S6848 de la 04): el `<a>` se dibujaba sin `href` porque React 19 no acepta un `javascript:`, y Sonar lo leía como un elemento no interactivo con `onClick`. Se dibuja con `href="#"` y el efecto lo reemplaza por el marcador, como antes.
 
 ## Risks / Trade-offs
 
@@ -232,6 +252,7 @@ Todo texto nuevo va en `stores` (pantalla) y `errors` de `es.json` y `en.json`, 
 - **[Las horas de Steam bajan]** (Steam a veces corrige horas) → Se toma lo que dice Steam: es «lo que dice la tienda» (`decisiones.md` §4).
 - **[`listForSync` se usa fuera del cron]** → Su nombre y su comentario lo dicen, y su test fija que solo devuelve usuario, tienda y cuenta.
 - **[Deshacer después de recargar]** → No se ofrece; cada copia se recupera desde su ficha.
+- **[Sin carga inicial y sin cartel después de «Empezar de nuevo»]** → La sincronización actualiza horas pero no suma juegos, y la tarjeta no dice nada. Traer la cuenta de nuevo desde Importar devuelve las compras pendientes a la revisión (§19).
 
 ## Migration Plan
 

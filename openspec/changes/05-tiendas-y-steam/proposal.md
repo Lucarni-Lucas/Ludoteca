@@ -10,6 +10,7 @@ Después de la carga inicial, la biblioteca tiene que mantenerse al día sola en
 - Sincronización con Steam una vez por día y a pedido: actualiza horas y suma juegos nuevos.
 - Panel de la familia de Steam con «Salí de la familia» y la opción de deshacer.
 - «Desconectar» la cuenta de Steam, desde Tiendas y desde Importar, para dejar de sincronizar o cambiar de cuenta.
+- Ajustes después de probarla en producción: reconectar una cuenta ya importada deja hecha la carga inicial, una tienda sin juegos visibles no se muestra como importada, y el filtro de tiendas de la biblioteca sigue la opción de «Ocultos».
 
 ## Capabilities
 
@@ -19,7 +20,7 @@ Después de la carga inicial, la biblioteca tiene que mantenerse al día sola en
 - `familia-steam`: copias prestadas por la familia de Steam y la salida de la familia.
 
 ### Modified Capabilities
-Ninguna.
+- `biblioteca`: el filtro de tiendas ofrece solo las tiendas de los juegos que se ven según la opción elegida en «Ocultos».
 
 ## Impact
 

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { FamilyCopyRef } from "@/model/copy/family";
+import type { SourceSummary } from "@/model/import/import-entry";
 import type { MissingCopy, SyncNotice } from "@/model/store/steam-sync";
 import type { SyncConnection } from "@/model/store/store-connection";
 import type { StoreCopyRecord } from "@/model/store/stores-overview";
@@ -14,6 +15,7 @@ const PORTAL: FamilyCopyRef = { copyId: "copy-portal", libraryGameId: "game-port
 
 type Setup = Readonly<{
   connection?: SyncConnection | null;
+  openSources?: readonly SourceSummary[];
   records?: readonly StoreCopyRecord[];
   family?: readonly FamilyCopyRef[];
   notices?: readonly SyncNotice[];
@@ -21,7 +23,7 @@ type Setup = Readonly<{
   restored?: number;
 }>;
 
-function service({ connection = syncConnection(), records = [], family = [], notices = [], missing = [], restored = 1 }: Setup = {}) {
+function service({ connection = syncConnection(), openSources = [], records = [], family = [], notices = [], missing = [], restored = 1 }: Setup = {}) {
   const deps = {
     stores: fakeStores([STEAM, EPIC]),
     copies: {
@@ -39,6 +41,7 @@ function service({ connection = syncConnection(), records = [], family = [], not
       listMissingCopies: vi.fn(async () => missing),
       disconnect: vi.fn(async () => undefined),
     },
+    imports: { summarizeSources: vi.fn(async () => openSources) },
     clock: FIXED_CLOCK,
   };
   return { deps, stores: createStoreService(deps) };
@@ -62,7 +65,7 @@ describe("getStoresView", () => {
     expect(view.overview.loaded).toEqual([expect.objectContaining({ store: EPIC, games: 1, lastImportedOn: "2026-11-12" })]);
     expect(view.steam).toEqual({
       lastSynced: { kind: "moment" },
-      initialLoadDone: true,
+      pendingImport: false,
       failure: null,
       notices: { newGames: ["Celeste"], newCopies: [] },
       missing: [{ copyId: "copy-elden", title: "Elden Ring" }],
@@ -156,5 +159,33 @@ describe("la familia", () => {
 
     expect(deps.copies.undoLeaveFamily).toHaveBeenCalledWith(USER, ["copy-portal"]);
     expect(view.family.games).toBe(1);
+  });
+});
+
+describe("el cartel de la importación pendiente", () => {
+  const PENDING = [{ source: "steam" as const, itemCount: 1, lastReadAt: "2026-11-30T15:00:00.000Z" }];
+
+  it("Importación pendiente", async () => {
+    const { stores } = service({ connection: syncConnection({ initialLoadAt: null }), openSources: PENDING });
+
+    const view = await stores.getStoresView(USER);
+
+    expect(view.steam?.pendingImport).toBe(true);
+  });
+
+  it("Reconectar una cuenta ya importada", async () => {
+    const { stores } = service({ connection: syncConnection({ initialLoadAt: null }), openSources: [] });
+
+    const view = await stores.getStoresView(USER);
+
+    expect(view.steam?.pendingImport).toBe(false);
+  });
+
+  it("con la carga inicial hecha no muestra el cartel aunque haya filas abiertas", async () => {
+    const { stores } = service({ openSources: PENDING });
+
+    const view = await stores.getStoresView(USER);
+
+    expect(view.steam?.pendingImport).toBe(false);
   });
 });
