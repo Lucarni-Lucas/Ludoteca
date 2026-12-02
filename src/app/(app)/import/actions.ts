@@ -8,6 +8,7 @@ import type { ImportDecision } from "@/model/import/decision";
 import { requireSessionUser } from "@/security/session";
 import type { ImportOverview, MatchingProgress, SteamConnected } from "@/service/import/import-service";
 import { getImportService } from "@/service/import/instance";
+import { getStoreService } from "@/service/store/instance";
 import { type ActionResult, toActionResult } from "@/shared/action-result";
 import { parseInput } from "@/shared/parse-input";
 
@@ -68,5 +69,15 @@ export async function confirmImportAction(): Promise<ActionResult<ImportSummary>
     const summary = await getImportService().confirm(user.id);
     revalidatePath("/library");
     return summary;
+  });
+}
+
+/** «Desconectar» desde la fuente Steam: lo mismo que en Tiendas, y vuelve la revisión sin lo traído de Steam. */
+export async function disconnectSteamAction(): Promise<ActionResult<ImportOverview>> {
+  const user = await requireSessionUser();
+
+  return toActionResult(async () => {
+    await getStoreService().disconnectSteam(user.id);
+    return getImportService().getOverview(user.id);
   });
 }

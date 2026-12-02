@@ -59,7 +59,9 @@
     "STEAM_TIMEOUT": "Steam tardó demasiado en responder. Probá de nuevo.",
     "UNKNOWN_IMPORT_FILE": "No reconozco este archivo. Subí el export de IGN o el de Playnite, en JSON.",
     "IMPORT_FILE_TOO_LARGE": "El archivo no puede pesar más de {max} MB.",
-    "IMPORT_ENTRY_NOT_FOUND": "No encontramos ese juego en la revisión."
+    "IMPORT_ENTRY_NOT_FOUND": "No encontramos ese juego en la revisión.",
+    "STEAM_NOT_CONNECTED": "Conectá tu cuenta de Steam desde Importar.",
+    "FAMILY_UNDO_NOT_FOUND": "Ya no hay nada para deshacer: esas copias cambiaron."
   },
   "validation": {
     "titleRequired": "Poné el título del juego",
@@ -498,7 +500,8 @@
         "refresh": "Traer de nuevo",
         "refreshing": "Trayendo…",
         "connected": "{count, plural, one {Trajimos # juego de Steam.} other {Trajimos # juegos de Steam.}}",
-        "accountConnected": "Cuenta conectada"
+        "accountConnected": "Cuenta conectada",
+        "disconnect": "Desconectar"
       },
       "howTo": "¿Cómo lo saco?",
       "howToLabel": "¿Cómo saco el archivo de {source}?"
@@ -709,6 +712,78 @@
           "empty": "Tu lista de IGN está vacía: no hay nada para exportar."
         }
       }
+    }
+  },
+  "stores": {
+    "title": "Tiendas",
+    "description": "Juntamos todas tus bibliotecas en un solo lugar. Las tiendas que no se conectan solas las importás o las cargás a mano.",
+    "groups": {
+      "synced": "Se sincronizan solas",
+      "loaded": "Importadas o a mano",
+      "notConnected": "Sin conectar"
+    },
+    "via": {
+      "account": "Con tu cuenta de Steam",
+      "import": "Importación",
+      "manual": "A mano"
+    },
+    "games": "{count, plural, one {# juego} other {# juegos}}",
+    "when": {
+      "imported": "importada el {date}",
+      "manual": "cargado a mano",
+      "never": "Todavía no se sincronizó",
+      "moment": "hace un momento",
+      "minutes": "hace {count} min",
+      "hours": "hace {count} h",
+      "yesterday": "ayer",
+      "date": "el {date}"
+    },
+    "actions": {
+      "sync": "Sincronizar ahora",
+      "syncing": "Sincronizando…",
+      "syncStore": "Sincronizar {store}",
+      "reimport": "Importar de nuevo",
+      "reimportShort": "Importar",
+      "add": "Agregar juego",
+      "addShort": "Agregar",
+      "disconnect": "Desconectar"
+    },
+    "subscriptionsNote": "Game Pass y las demás suscripciones se manejan en Suscripciones",
+    "list": {
+      "more": "{titles} y {count} más"
+    },
+    "steam": {
+      "noInitialLoad": "Confirmá la importación para que sumemos tus juegos nuevos.",
+      "goToImport": "Ir a Importar",
+      "failure": {
+        "unavailable": "No se pudo sincronizar, probamos de nuevo mañana"
+      },
+      "newGames": "Sumamos {count, plural, one {# juego nuevo} other {# juegos nuevos}} de Steam: {titles}",
+      "newCopies": "Y sumamos la copia de Steam a {count, plural, one {# juego que ya tenías} other {# juegos que ya tenías}}: {titles}",
+      "dismiss": "Entendido",
+      "missing": "{title} ya no aparece en tu cuenta de Steam",
+      "markLost": "Marcar «Ya no lo tengo»",
+      "upToDate": "Ya estaba al día",
+      "lostDone": "{title} pasó a «Ya no lo tengo»."
+    },
+    "disconnect": {
+      "title": "¿Desconectar tu cuenta de Steam?",
+      "description": "Dejamos de sincronizar. Tus juegos quedan en la biblioteca, con sus horas. Lo que trajiste de Steam y todavía no confirmaste en Importar se borra. Después podés conectar esta cuenta u otra.",
+      "confirm": "Desconectar",
+      "done": "Desconectamos tu cuenta de Steam. Tus juegos quedan en la biblioteca."
+    },
+    "family": {
+      "title": "Familia de Steam",
+      "inFamily": "Estás en una familia",
+      "shared": "{count, plural, one {# juego compartido que no es tuyo} other {# juegos compartidos que no son tuyos}}: {titles}",
+      "warning": "Si salís, esos juegos pasan a «Ya no lo tengo». Steam no te deja unirte a otra familia durante un año.",
+      "leave": "Salí de la familia",
+      "none": "No tenés juegos de una familia de Steam",
+      "confirmTitle": "¿Saliste de la familia?",
+      "confirmDescription": "{count, plural, one {Tu juego de la familia pasa} other {Tus # juegos de la familia pasan}} a «Ya no lo tengo». Steam no te deja unirte a otra familia durante un año.",
+      "left": "Listo: {titles} {count, plural, one {pasó} other {pasaron}} a «Ya no lo tengo». Tu puntaje y tus horas quedan guardados.",
+      "undo": "Deshacer",
+      "undone": "Deshicimos la salida de la familia."
     }
   }
 }

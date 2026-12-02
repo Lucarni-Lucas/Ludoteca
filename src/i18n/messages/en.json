@@ -59,7 +59,9 @@
     "STEAM_TIMEOUT": "Steam took too long to respond. Try again.",
     "UNKNOWN_IMPORT_FILE": "I don’t recognize this file. Upload the IGN or Playnite export, as JSON.",
     "IMPORT_FILE_TOO_LARGE": "The file can’t be larger than {max} MB.",
-    "IMPORT_ENTRY_NOT_FOUND": "We couldn’t find that game in the review."
+    "IMPORT_ENTRY_NOT_FOUND": "We couldn’t find that game in the review.",
+    "STEAM_NOT_CONNECTED": "Connect your Steam account from Import.",
+    "FAMILY_UNDO_NOT_FOUND": "There's nothing left to undo: those copies changed."
   },
   "validation": {
     "titleRequired": "Enter the game’s title",
@@ -498,7 +500,8 @@
         "refresh": "Fetch again",
         "refreshing": "Fetching…",
         "connected": "{count, plural, one {We fetched # game from Steam.} other {We fetched # games from Steam.}}",
-        "accountConnected": "Account connected"
+        "accountConnected": "Account connected",
+        "disconnect": "Disconnect"
       },
       "howTo": "How do I get it?",
       "howToLabel": "How do I get the {source} file?"
@@ -709,6 +712,78 @@
           "empty": "Your IGN list is empty: there’s nothing to export."
         }
       }
+    }
+  },
+  "stores": {
+    "title": "Stores",
+    "description": "We bring all your libraries together in one place. Stores that don't connect on their own, you import or add by hand.",
+    "groups": {
+      "synced": "Sync on their own",
+      "loaded": "Imported or added by hand",
+      "notConnected": "Not connected"
+    },
+    "via": {
+      "account": "With your Steam account",
+      "import": "Import",
+      "manual": "By hand"
+    },
+    "games": "{count, plural, one {# game} other {# games}}",
+    "when": {
+      "imported": "imported on {date}",
+      "manual": "added by hand",
+      "never": "Not synced yet",
+      "moment": "just now",
+      "minutes": "{count} min ago",
+      "hours": "{count} h ago",
+      "yesterday": "yesterday",
+      "date": "on {date}"
+    },
+    "actions": {
+      "sync": "Sync now",
+      "syncing": "Syncing…",
+      "syncStore": "Sync {store}",
+      "reimport": "Import again",
+      "reimportShort": "Import",
+      "add": "Add game",
+      "addShort": "Add",
+      "disconnect": "Disconnect"
+    },
+    "subscriptionsNote": "Game Pass and other subscriptions are handled in Subscriptions",
+    "list": {
+      "more": "{titles} and {count} more"
+    },
+    "steam": {
+      "noInitialLoad": "Confirm the import so we can add your new games.",
+      "goToImport": "Go to Import",
+      "failure": {
+        "unavailable": "Couldn't sync, we'll try again tomorrow"
+      },
+      "newGames": "We added {count, plural, one {# new game} other {# new games}} from Steam: {titles}",
+      "newCopies": "And we added the Steam copy to {count, plural, one {# game you already had} other {# games you already had}}: {titles}",
+      "dismiss": "Got it",
+      "missing": "{title} no longer shows up in your Steam account",
+      "markLost": "Mark “I no longer have it”",
+      "upToDate": "Already up to date",
+      "lostDone": "{title} is now marked “I no longer have it”."
+    },
+    "disconnect": {
+      "title": "Disconnect your Steam account?",
+      "description": "We stop syncing. Your games stay in your library, with their hours. Whatever you brought from Steam and haven't confirmed in Import is deleted. You can connect this account or another one later.",
+      "confirm": "Disconnect",
+      "done": "We disconnected your Steam account. Your games stay in your library."
+    },
+    "family": {
+      "title": "Steam Family",
+      "inFamily": "You're in a family",
+      "shared": "{count, plural, one {# shared game that isn't yours} other {# shared games that aren't yours}}: {titles}",
+      "warning": "If you leave, those games are marked “I no longer have it”. Steam won't let you join another family for a year.",
+      "leave": "I left the family",
+      "none": "You don't have games from a Steam family",
+      "confirmTitle": "Did you leave the family?",
+      "confirmDescription": "{count, plural, one {Your family game is} other {Your # family games are}} marked “I no longer have it”. Steam won't let you join another family for a year.",
+      "left": "Done: {titles} {count, plural, one {is} other {are}} now marked “I no longer have it”. Your score and your hours are kept.",
+      "undo": "Undo",
+      "undone": "We undid leaving the family."
     }
   }
 }

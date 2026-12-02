@@ -1,0 +1,64 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-28);
+}
+
+.description {
+  margin: var(--space-8) 0 0;
+  max-width: 70ch;
+  color: var(--color-text-muted);
+  font-size: var(--text-14);
+}
+
+/* En el celu, la familia va entre «Importadas o a mano» y «Sin conectar», como en Movil-Tiendas.dc.html. */
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-28);
+}
+
+.groups {
+  display: contents;
+}
+
+.aside {
+  order: 1;
+}
+
+.groups > section:last-child {
+  order: 2;
+}
+
+@media (min-width: 768px) {
+  .description {
+    font-size: var(--text-15);
+  }
+}
+
+/* En PC, la familia va en su columna a la derecha (Escritorio-Tiendas.dc.html). */
+@media (min-width: 1024px) {
+  .layout {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-32);
+  }
+
+  .groups {
+    flex: 999 1 620px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-28);
+    min-width: 0;
+  }
+
+  .groups > section:last-child {
+    order: 0;
+  }
+
+  .aside {
+    flex: 1 1 320px;
+    order: 0;
+  }
+}

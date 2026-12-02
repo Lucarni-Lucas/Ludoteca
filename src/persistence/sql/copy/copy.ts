@@ -32,6 +32,10 @@ export const copy = pgTable(
     // El ID del juego en su tienda: con la tienda, es lo que reconoce una copia al reimportar.
     storeGameId: text("store_game_id"),
     origin: copyOriginEnum("origin").notNull().default("manual"),
+    // La cuenta de la tienda de donde vino (el SteamID64): al cambiar de cuenta, las copias de la otra no se tocan.
+    storeAccountId: text("store_account_id"),
+    // El día en que la sincronización dejó de verla en la cuenta; se vacía si vuelve a aparecer.
+    missingSince: date("missing_since", { mode: "string" }),
     ...timestamps(),
   },
   (table) => [

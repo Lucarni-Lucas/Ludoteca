@@ -30,6 +30,8 @@ export type ImportSourcesProps = Readonly<{
   onUpload: (source: FileSource, file: File) => void;
   onConnectSteam: (profile: string) => void;
   onRefreshSteam: () => void;
+  /** «Desconectar» la cuenta de Steam (`05` design.md §14); sin él, la tarjeta no lo ofrece. */
+  onDisconnectSteam?: () => void;
 }>;
 
 /** Lleva el foco a la fuente que pidió `?source=`, una sola vez al abrir la pantalla. */
@@ -181,7 +183,7 @@ function ButtonLabel({ wide, narrow }: Readonly<{ wide: string; narrow: string }
 
 type SteamCardProps = Pick<
   ImportSourcesProps,
-  "steamAccountId" | "steamConfigured" | "steamMissingMessage" | "onConnectSteam" | "onRefreshSteam"
+  "steamAccountId" | "steamConfigured" | "steamMissingMessage" | "onConnectSteam" | "onRefreshSteam" | "onDisconnectSteam"
 > &
   Readonly<{ summary: SourceSummaryView | undefined; feedback: SourceFeedbackView | undefined; busy: boolean; focused: boolean }>;
 
@@ -211,6 +213,11 @@ function SteamSourceCard(props: SteamCardProps) {
           <button type="button" className={controls.secondary} disabled={props.busy} onClick={props.onRefreshSteam}>
             {props.busy ? t("refreshing") : t("refresh")}
           </button>
+          {props.onDisconnectSteam ? (
+            <button type="button" className={controls.ghost} disabled={props.busy} onClick={props.onDisconnectSteam}>
+              {t("disconnect")}
+            </button>
+          ) : null}
         </div>
       ) : (
         <form className={styles.steamForm} onSubmit={onSubmit}>
@@ -270,6 +277,7 @@ export function ImportSources(props: ImportSourcesProps) {
           steamMissingMessage={props.steamMissingMessage}
           onConnectSteam={props.onConnectSteam}
           onRefreshSteam={props.onRefreshSteam}
+          onDisconnectSteam={props.onDisconnectSteam}
         />
       </div>
       <p className={`${styles.note} ${styles.wideOnly}`}>{t("note")}</p>

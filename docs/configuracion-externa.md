@@ -256,8 +256,10 @@ La sincronización diaria con Steam la dispara un cron de Vercel.
 Para saber:
 
 - Los crons **solo corren en producción**, no en los deploys de preview.
-- En el plan Hobby corren una vez por día y en cualquier minuto dentro de la hora configurada.
+- En el plan Hobby corren una vez por día y en cualquier minuto dentro de la hora configurada. El de Steam está a las 9 UTC (6 de Argentina), en `vercel.json`.
+- Vercel no reintenta un cron que falló: si un día no corre, la sincronización del día siguiente se pone al día sola, y «Sincronizar ahora» en Tiendas anda siempre.
 - Si cambiás `CRON_SECRET`, vale recién desde el próximo deploy.
+- Para probarlo a mano en producción: en Vercel, **Settings → Cron Jobs**, botón **Run** del cron de Steam.
 
 ---
 

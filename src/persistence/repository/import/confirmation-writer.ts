@@ -1,6 +1,7 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import type { ConfirmedGame, ImportConfirmationPlan } from "@/model/import/confirm";
+import { STEAM_SLUG } from "@/model/store/store";
 import type { Database } from "@/persistence/db";
 import { toManualCatalogRow } from "@/persistence/mapper/game/game-mapper";
 import {
@@ -13,6 +14,8 @@ import { catalogGame } from "@/persistence/sql/game/catalog-game";
 import { libraryGame } from "@/persistence/sql/game/library-game";
 import { importEntry } from "@/persistence/sql/import/import-entry";
 import { importItem } from "@/persistence/sql/import/import-item";
+import { store } from "@/persistence/sql/store/store";
+import { storeConnection } from "@/persistence/sql/store/store-connection";
 import { chunk } from "@/shared/chunk";
 
 const INSERT_CHUNK_SIZE = 500;
@@ -168,12 +171,63 @@ async function cleanConfirmed(tx: Database, userId: string, entryIds: readonly s
   }
 }
 
+/** Los appids de las filas de la cuenta de Steam que entran en esta confirmación. */
+async function steamKeysOf(tx: Database, userId: string, entryIds: readonly string[]): Promise<readonly string[]> {
+  const keys: string[] = [];
+
+  for (const ids of chunk(entryIds, INSERT_CHUNK_SIZE)) {
+    const rows = await tx
+      .select({ sourceKey: importItem.sourceKey })
+      .from(importItem)
+      .where(and(eq(importItem.userId, userId), eq(importItem.source, "steam"), inArray(importItem.entryId, ids)));
+    keys.push(...rows.map((row) => row.sourceKey));
+  }
+
+  return keys;
+}
+
+/**
+ * Confirmar filas de la cuenta de Steam es la carga inicial: desde ahí la sincronización suma juegos nuevos, la
+ * importación cuenta como última sincronización y cada copia sabe de qué cuenta vino (`05` design.md §5, §7).
+ */
+async function markSteamLoaded(tx: Database, userId: string, appIds: readonly string[]): Promise<void> {
+  const [connection] = await tx
+    .select({ storeId: storeConnection.storeId, accountId: storeConnection.accountId })
+    .from(storeConnection)
+    .innerJoin(store, eq(store.id, storeConnection.storeId))
+    .where(and(eq(storeConnection.userId, userId), eq(store.slug, STEAM_SLUG), isNull(store.userId)))
+    .limit(1);
+
+  if (!connection) {
+    return;
+  }
+
+  const now = new Date();
+  const own = and(eq(storeConnection.userId, userId), eq(storeConnection.storeId, connection.storeId));
+  await tx.update(storeConnection).set({ initialLoadAt: now }).where(and(own, isNull(storeConnection.initialLoadAt)));
+  await tx.update(storeConnection).set({ lastSyncedAt: now }).where(own);
+
+  for (const ids of chunk(appIds, INSERT_CHUNK_SIZE)) {
+    await tx
+      .update(copy)
+      .set({ storeAccountId: connection.accountId })
+      .where(
+        and(eq(copy.userId, userId), eq(copy.storeId, connection.storeId), inArray(copy.storeGameId, ids), isNull(copy.storeAccountId)),
+      );
+  }
+}
+
 /** Todo en una transacción: la confirmación entra entera o no entra. Sin entradas del diario (design.md §11). */
 export function writeConfirmation(db: Database, userId: string, plan: ImportConfirmationPlan): Promise<void> {
   return db.transaction(async (tx) => {
+    const steamAppIds = await steamKeysOf(tx, userId, plan.entryIds);
     const gameIds = await resolveGameIds(tx, userId, plan.games);
     await insertCopies(tx, userId, plan.games, gameIds);
     await markConfirmed(tx, userId, plan.entryIds, gameIds);
     await cleanConfirmed(tx, userId, plan.entryIds);
+
+    if (steamAppIds.length > 0) {
+      await markSteamLoaded(tx, userId, steamAppIds);
+    }
   });
 }

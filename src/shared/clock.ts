@@ -17,12 +17,18 @@ export type Clock = Readonly<{
   today(): string;
 }>;
 
+/** Aparte de `Clock`: así los servicios que solo piden el día no cambian (design.md §12). */
+export type InstantClock = Readonly<{
+  now(): Date;
+}>;
+
 /** Vercel corre en UTC: a las 22 h de Buenos Aires ya sería el día siguiente. */
-export function createClock(now: () => Date = () => new Date()): Clock {
+export function createClock(now: () => Date = () => new Date()): Clock & InstantClock {
   return {
     today() {
       return dayFormatter.format(now());
     },
+    now,
   };
 }
 

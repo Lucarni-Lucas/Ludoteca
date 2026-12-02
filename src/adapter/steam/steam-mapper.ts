@@ -1,4 +1,5 @@
 import type { ImportRow } from "@/model/import/import-row";
+import type { SteamOwnedGame } from "@/model/store/steam-sync";
 
 import type { OwnedGameDto } from "./dto/steam-dto";
 
@@ -22,5 +23,17 @@ export function toImportRow(game: OwnedGameDto): ImportRow {
     ignScore: null,
     hltbMainHours: null,
     steamAppId: appId,
+  };
+}
+
+/** Lo mismo para la sincronización: sin horas informadas es 0, porque Steam omite el campo cuando no hay. */
+export function toSteamOwnedGame(game: OwnedGameDto): SteamOwnedGame {
+  const appId = String(game.appid);
+
+  return {
+    appId,
+    title: game.name ?? `Steam ${appId}`,
+    playtimeMinutes: game.playtime_forever ?? 0,
+    recentMinutes: game.playtime_2weeks ?? 0,
   };
 }

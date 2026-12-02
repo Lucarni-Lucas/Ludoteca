@@ -24,3 +24,12 @@ export class KindDetailTooLongError extends AppError {
     super(`El detalle puede tener hasta ${MAX_KIND_DETAIL_LENGTH} caracteres`, { params: { max: MAX_KIND_DETAIL_LENGTH } });
   }
 }
+
+/** «Deshacer» la salida de la familia cuando ninguna de esas copias sigue marcada por la salida. */
+export class FamilyUndoNotFoundError extends AppError {
+  readonly code = "FAMILY_UNDO_NOT_FOUND";
+
+  constructor() {
+    super("Ninguna de esas copias sigue marcada por la salida de la familia.");
+  }
+}

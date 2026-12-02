@@ -1,6 +1,7 @@
-import { and, asc, eq, inArray, isNotNull, isNull, max } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, max, notExists } from "drizzle-orm";
 
 import type { ImportConfirmationPlan } from "@/model/import/confirm";
+import type { ImportSource } from "@/model/import/import-row";
 import type {
   DecisionWrite,
   ImportCandidate,
@@ -57,6 +58,8 @@ export type ImportRepository = Readonly<{
   applyConfirmation(userId: string, plan: ImportConfirmationPlan): Promise<void>;
   /** «Empezar de nuevo» y el vencimiento: borra todo lo que no se confirmó (design.md §18). */
   discardOpenReview(userId: string): Promise<void>;
+  /** Desconectar Steam: borra lo de esa fuente sin confirmar y los juegos a revisar que quedan vacíos (`05` §14). */
+  discardOpenSource(userId: string, source: ImportSource): Promise<void>;
   /** El `updated_at` más reciente de las filas sin confirmar; vacío si no hay revisión abierta. */
   lastOpenActivityAt(userId: string): Promise<Date | null>;
   /** El usuario tocó la importación: renueva las filas sin confirmar para que no venzan. */
@@ -84,6 +87,20 @@ function changedFields(row: ItemRow, fields: ImportItemSourceFields): Partial<Im
 
 function openItemsOf(userId: string) {
   return and(eq(importItem.userId, userId), isNull(importItem.confirmedAt));
+}
+
+/**
+ * Borra lo de una fuente sin confirmar y los juegos a revisar que quedan sin filas abiertas. Corre dentro de la
+ * transacción de quien llama: desconectar Steam lo hace junto con borrar la cuenta (`05` design.md §14).
+ */
+export async function discardOpenSourceIn(tx: Database, userId: string, source: ImportSource): Promise<void> {
+  await tx.delete(importItem).where(and(openItemsOf(userId), eq(importItem.source, source)));
+  // Un juego a revisar que también tenía filas de otra fuente queda con esas.
+  const openItemOfEntry = tx
+    .select({ id: importItem.id })
+    .from(importItem)
+    .where(and(openItemsOf(userId), eq(importItem.entryId, importEntry.id)));
+  await tx.delete(importEntry).where(and(eq(importEntry.userId, userId), isNull(importEntry.confirmedAt), notExists(openItemOfEntry)));
 }
 
 function openEntries(userId: string, entryIds: readonly string[]) {
@@ -546,6 +563,10 @@ export function createImportRepository(db: Database): ImportRepository {
         await tx.delete(importItem).where(openItemsOf(userId));
         await tx.delete(importEntry).where(and(eq(importEntry.userId, userId), isNull(importEntry.confirmedAt)));
       });
+    },
+
+    discardOpenSource(userId, source) {
+      return db.transaction((tx) => discardOpenSourceIn(tx, userId, source));
     },
 
     async lastOpenActivityAt(userId) {

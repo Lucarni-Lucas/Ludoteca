@@ -1,0 +1,137 @@
+/* En el celu, una fila de la tarjeta del grupo (Movil-Tiendas.dc.html). */
+.tile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-12) var(--space-12) var(--space-12) var(--space-14);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.tile:last-child {
+  border-bottom: 0;
+}
+
+.heading {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.code {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  font: 500 var(--text-11) / 1 var(--font-mono);
+}
+
+.headingText {
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-15);
+  font-weight: 600;
+}
+
+.detail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-13);
+}
+
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+
+.summary {
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-10);
+}
+
+.count {
+  font: 500 var(--text-26) / 1 var(--font-mono);
+}
+
+.when {
+  color: var(--color-text-muted);
+  font-size: var(--text-13);
+}
+
+.actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.wideOnly {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .tile {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--space-14);
+    padding: var(--space-18);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+  }
+
+  .tile:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .heading {
+    flex: none;
+  }
+
+  .code {
+    width: var(--touch-target);
+    height: var(--touch-target);
+    font-size: var(--text-12);
+  }
+
+  .name {
+    font-size: var(--text-16);
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions > * {
+    width: 100%;
+  }
+
+  .wideOnly {
+    display: revert;
+  }
+
+  .summary.wideOnly {
+    display: flex;
+  }
+
+  .narrowOnly {
+    display: none;
+  }
+}

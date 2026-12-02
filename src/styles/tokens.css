@@ -33,6 +33,9 @@
   --color-danger-bg: rgba(255, 156, 138, 0.13);
   /* «No importar»: una opción que descarta, más suave que un error. */
   --color-danger-soft: #ffc2b7;
+  /* La familia de Steam: lo que «no es tuyo» (Escritorio-Tiendas.dc.html). */
+  --color-family-border: rgba(255, 198, 107, 0.4);
+  --color-family-warning-text: #f4e6cc;
 
   /* Grupos de estados */
   --color-status-in-progress: #c8f25a;

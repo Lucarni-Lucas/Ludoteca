@@ -32,6 +32,11 @@ const steamEnvSchema = z.object({
   STEAM_API_URL: z.url().default(DEFAULT_STEAM_API_URL),
 });
 
+// Aparte, como Steam: sin el secreto, el cron responde 401 y el resto de la app anda (design.md §15).
+const cronEnvSchema = z.object({
+  CRON_SECRET: z.string().min(1),
+});
+
 const storageEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   SUPABASE_SECRET_KEY: z.string().min(1),
@@ -42,6 +47,7 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
 export type IgdbEnv = z.infer<typeof igdbEnvSchema>;
 export type StorageEnv = z.infer<typeof storageEnvSchema>;
 export type SteamEnv = z.infer<typeof steamEnvSchema>;
+export type CronEnv = z.infer<typeof cronEnvSchema>;
 
 type EnvSource = Readonly<Record<string, string | undefined>>;
 
@@ -77,11 +83,16 @@ export function parseSteamEnv(source: EnvSource): SteamEnv {
   return parseEnv(steamEnvSchema, source);
 }
 
+export function parseCronEnv(source: EnvSource): CronEnv {
+  return parseEnv(cronEnvSchema, source);
+}
+
 let cachedPublicEnv: PublicEnv | undefined;
 let cachedServerEnv: ServerEnv | undefined;
 let cachedIgdbEnv: IgdbEnv | undefined;
 let cachedStorageEnv: StorageEnv | undefined;
 let cachedSteamEnv: SteamEnv | undefined;
+let cachedCronEnv: CronEnv | undefined;
 
 export function getPublicEnv(): PublicEnv {
   cachedPublicEnv ??= parsePublicEnv({
@@ -127,4 +138,19 @@ export function findSteamEnv(): SteamEnv | null {
   }
 
   return cachedSteamEnv ?? null;
+}
+
+/** Sin el secreto devuelve `null`: el cron lo registra y rechaza la llamada, sin tirar abajo la ruta. */
+export function findCronEnv(): CronEnv | null {
+  if (cachedCronEnv) {
+    return cachedCronEnv;
+  }
+
+  const parsed = cronEnvSchema.safeParse(process.env);
+
+  if (parsed.success) {
+    cachedCronEnv = parsed.data;
+  }
+
+  return cachedCronEnv ?? null;
 }

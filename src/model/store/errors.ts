@@ -24,3 +24,12 @@ export class InvalidStoreNameError extends AppError {
     super("Escribí un nombre de tienda con letras o números.");
   }
 }
+
+/** Sincronizar o desconectar sin una cuenta de Steam conectada. */
+export class SteamNotConnectedError extends AppError {
+  readonly code = "STEAM_NOT_CONNECTED";
+
+  constructor() {
+    super("No hay una cuenta de Steam conectada.");
+  }
+}

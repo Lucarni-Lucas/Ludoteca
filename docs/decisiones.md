@@ -76,7 +76,8 @@ Vercel / Next.js
    ├─ /api/igdb    → IGDB
    ├─ /api/steam   → Steam Web API
    ├─ /api/import  → archivos de IGN y Playnite
-   └─ cron diario  → avisos de cobros y vencimientos, gratis de Epic
+   ├─ /api/cron/steam-sync → cron diario: sincroniza Steam (05)
+   └─ cron diario  → avisos de cobros y vencimientos, gratis de Epic (09)
    ▼
 Supabase: Postgres · Auth · Storage        Web Push · Resend
 ```
@@ -119,7 +120,8 @@ copy                cómo lo tenés (de 0 a n por juego)
   única (user_id, store_id, store_game_id): las copias a mano, sin ID, no chocan,
   acquired_on, playtime_minutes (lo que dice la tienda), family_owner,
   subscription_id, intentional_duplicate,
-  lost_at, lost_reason: left_family | subscription_ended | sold | other
+  lost_at, lost_reason: left_family | subscription_ended | sold | other,
+  store_account_id (de qué cuenta de la tienda vino), missing_since (desde cuándo la sincronización no la ve)
 
 store               las conocidas son de todos (user_id vacío); las «otra» son de cada usuario
   name, slug, sync: api | import | manual
@@ -145,7 +147,9 @@ user_settings       idioma, etiquetas del puntaje prendidas, días de aviso, can
 score_label         nombre propio de la etiqueta de un rango del puntaje: user_id, range_start, name
 push_subscription   una por dispositivo
 notification_log    avisos ya mandados (para que el cron no los repita)
-store_connection    una cuenta por tienda y usuario: store_id, account_id (SteamID64), last_synced_at
+store_connection    una cuenta por tienda y usuario: store_id, account_id (SteamID64), last_synced_at,
+                    initial_load_at (primera importación confirmada), last_sync_failed_at, last_sync_failure
+                    (unavailable | private), notice_seen_at (el último «Entendido» de lo que sumó la sincronización)
 import_item         una fila por cada fila de cada fuente: source (ign | playnite | steam), source_key,
                     lo leído (título, año, tienda, ID en la tienda, horas, estados y puntaje de IGN,
                     HowLongToBeat), el cruce (match_state, candidates) y la decisión sobre su copia
@@ -196,6 +200,8 @@ import_entry        un juego a revisar por cada juego de IGDB (o por fila que no
 | Celu | Se agrega un acceso a Ajustes. |
 | Revisión de importación | Pantalla nueva, diseñada en `04-importacion`: `design/Escritorio-Importar.dc.html` y `design/Movil-Importar.dc.html`. Se llega desde Ajustes y desde la biblioteca vacía. |
 | GOG y Microsoft Store | No se sincronizan solas en la v1 (el diseño las mostraba como sincronizadas). GOG entra por la importación de Playnite; Microsoft Store se carga a mano. |
+| Tiendas (desde `05`) | «Sin conectar» son todas las tiendas conocidas sin copias vigentes, salvo Game Pass, que se maneja en Suscripciones; se muestran como lista, sin acción. La sección «Avisos» del diseño llega con `06` y `09`. |
+| Sincronización con Steam (desde `05`) | Una vez por día (cron) y con «Sincronizar ahora». Actualiza las horas, avisa los juegos que ya no aparecen sin marcarlos y suma los nuevos en Jugando (si se jugaron en las últimas dos semanas) o Backlog, como «Steam · Comprado». Suma juegos recién después de confirmar la primera importación de Steam de esa cuenta. Nunca cambia tipo, estado, puntaje ni «Oculto», ni toca las copias Familia. Lo que sumó se avisa en Tiendas hasta «Entendido» (`05` design.md). |
 | Fecha en que conseguiste un juego | Opcional: ni Steam ni Playnite la informan. |
 | Monedas | Código ISO libre; ARS y USD como sugerencias. Los totales se agrupan por código. |
 | Sin conexión | Solo lectura: biblioteca, fichas y «¿Lo tengo?». |
@@ -255,6 +261,7 @@ import_entry        un juego a revisar por cada juego de IGDB (o por fila que no
 - **Guías «¿Cómo lo saco?»:** cada fuente de archivo tiene la suya. La de Playnite explica el exportador (link a la página de su autor, Ludoteca no lo hospeda). La de IGN ofrece un **marcador del navegador** que, en www.ign.com con la sesión abierta, pide la biblioteca y los puntajes a la API de IGN (`mollusk.apis.ign.com/graphql`) y descarga `ign-export.json` con el mismo formato de siempre. Corre solo en el navegador y no manda nada a Ludoteca ni a terceros; la guía avisa que puede dejar de andar si IGN cambia su página.
 - **Un juego que ya está en tu biblioteca** solo suma las copias que le falten: ni el estado ni el puntaje cambian.
 - **Reimportar no duplica:** cada copia se reconoce por tienda + ID en la tienda, y un juego nunca recibe dos copias de la misma tienda desde la importación.
+- **La sincronización usa la misma historia** (`05`): cada juego de Steam que suma, adopta o saltea deja su fila confirmada en `import_item`. Así un juego que el usuario sacó o dejó afuera con «No importar» no vuelve, y reimportar Steam no lo duplica.
 
 ---
 

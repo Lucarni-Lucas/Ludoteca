@@ -5,11 +5,11 @@ Mostrar en un solo lugar todas las tiendas del usuario, cómo llega cada una a L
 ## ADDED Requirements
 
 ### Requirement: Tiendas agrupadas por cómo se cargan
-La pantalla de Tiendas SHALL mostrar tres grupos: «Se sincronizan solas» (Steam, si está conectada), «Importadas o a mano» (las tiendas con juegos importados o cargados a mano) y «Sin conectar» (las tiendas conocidas en las que el usuario no tiene juegos).
+La pantalla de Tiendas SHALL mostrar tres grupos: «Se sincronizan solas» (Steam, si está conectada), «Importadas o a mano» (las tiendas con juegos importados o cargados a mano) y «Sin conectar» (las tiendas conocidas en las que el usuario no tiene juegos). Game Pass MUST NOT aparecer en ningún grupo, porque es una suscripción.
 
 #### Scenario: Usuario con Steam, Epic e itch.io
 - **WHEN** el usuario tiene Steam conectada, juegos de Epic importados desde Playnite y un juego de itch.io cargado a mano
-- **THEN** ve Steam en «Se sincronizan solas», Epic e itch.io en «Importadas o a mano» y PlayStation, EA app, Ubisoft Connect, Battle.net y Amazon Games en «Sin conectar»
+- **THEN** ve Steam en «Se sincronizan solas», Epic e itch.io en «Importadas o a mano» y GOG, Microsoft Store, Nintendo Switch, PlayStation, EA app, Ubisoft Connect, Battle.net y Amazon Games en «Sin conectar»
 
 ### Requirement: Datos de cada tienda
 Cada tienda SHALL mostrar cómo llega (con tu cuenta, importación o a mano), cuántos juegos tiene con copias vigentes y cuándo fue su última sincronización o importación.

@@ -20,6 +20,8 @@ export const KNOWN_STORE_NAMES = [
 export const STEAM_SLUG = "steam";
 export const EPIC_GAMES_SLUG = "epic-games";
 export const GOG_SLUG = "gog";
+/** Game Pass es una suscripción: no aparece en Tiendas (`05` design.md §12). */
+export const GAME_PASS_SLUG = "game-pass";
 
 export type Store = Readonly<{
   id: string;

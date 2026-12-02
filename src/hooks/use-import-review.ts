@@ -8,6 +8,7 @@ import {
   connectSteamAction,
   decideAction,
   discardReviewAction,
+  disconnectSteamAction,
   getImportOverviewAction,
   refreshSteamAction,
   searchAgainAction,
@@ -117,6 +118,17 @@ export function useImportReview(initial: ImportOverview) {
     return runReview(() => searchAgainAction(entryId, chosen));
   }
 
+  /** «Desconectar»: la fuente vuelve al campo para conectar y la revisión queda sin lo traído de Steam. */
+  async function disconnectSteam(): Promise<ImportOverview | null> {
+    const disconnected = await runReview(() => disconnectSteamAction());
+
+    if (disconnected) {
+      setFeedback((current) => ({ ...current, steam: undefined }));
+    }
+
+    return disconnected;
+  }
+
   /** «Empezar de nuevo»: devuelve si se borró, para cerrar la confirmación y avisarlo. */
   async function discard(): Promise<ImportOverview | null> {
     const discarded = await runReview(() => discardReviewAction());
@@ -154,6 +166,7 @@ export function useImportReview(initial: ImportOverview) {
     uploadFile,
     connectSteam,
     refreshSteam,
+    disconnectSteam,
     decide,
     searchAgain,
     discard,

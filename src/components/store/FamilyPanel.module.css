@@ -1,0 +1,109 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 500 var(--text-11) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.inFamily,
+.left,
+.none {
+  padding: var(--space-14);
+  border-radius: var(--radius-field-search);
+  background: var(--color-surface);
+}
+
+/* Ámbar: los juegos de la familia «no son tuyos» (design/LEEME.md). */
+.inFamily {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  border: 1px solid var(--color-family-border);
+}
+
+.strong,
+.muted,
+.warning,
+.leftText,
+.none {
+  margin: 0;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.muted {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-13);
+}
+
+.warning {
+  color: var(--color-family-warning-text);
+  font-size: var(--text-13);
+}
+
+.leave {
+  min-height: var(--touch-target);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-danger);
+  background: transparent;
+  color: var(--color-danger-soft);
+  cursor: pointer;
+  font: 600 var(--text-14) / 1 var(--font-body);
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  border: 1px solid var(--color-border);
+}
+
+.leftText {
+  flex: 1;
+  color: var(--color-text-body);
+  font-size: var(--text-14);
+}
+
+.undo {
+  flex: none;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-accent);
+  cursor: pointer;
+  font: 600 var(--text-14) / 1 var(--font-body);
+}
+
+.none {
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-14);
+}
+
+@media (min-width: 768px) {
+  .title {
+    color: var(--color-text);
+    font: 700 var(--text-18) / 1.2 var(--font-heading);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .inFamily,
+  .left,
+  .none {
+    padding: var(--space-18);
+    border-radius: var(--radius-xl);
+  }
+}

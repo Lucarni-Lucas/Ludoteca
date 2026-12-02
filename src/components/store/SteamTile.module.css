@@ -1,0 +1,98 @@
+/* Lo que la tarjeta de Steam suma debajo baja a su propio renglón en la fila del celu. */
+.disconnect,
+.failure,
+.note,
+.notice,
+.missing {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+button.disconnect {
+  justify-content: flex-start;
+  padding: 0 var(--space-4);
+}
+
+.failure {
+  color: var(--color-warning);
+  font-size: var(--text-13);
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--text-13);
+}
+
+.link {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-accent-border-soft);
+  background: var(--color-accent-soft);
+}
+
+.noticeText {
+  margin: 0;
+  color: var(--color-text-body);
+  font-size: var(--text-14);
+}
+
+.missing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.missingItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-lg);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  font-size: var(--text-14);
+}
+
+/* En el celu, «Sincronizar ahora» es solo el ícono, como en Movil-Tiendas.dc.html. */
+button.sync {
+  padding: 0;
+  width: var(--touch-target);
+  border: 0;
+}
+
+.wideOnly {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  button.disconnect {
+    justify-content: center;
+  }
+
+  button.sync {
+    width: auto;
+    padding: 0 var(--space-16);
+    border: 1px solid var(--color-border-strong);
+  }
+
+  .wideOnly {
+    display: revert;
+  }
+
+  .narrowOnly {
+    display: none;
+  }
+}

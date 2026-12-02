@@ -2,6 +2,11 @@ import { DEFAULT_SIGNED_IN_PATH } from "@/model/account/next-path";
 
 const LOGIN_PATH = "/login";
 const AUTH_CALLBACK_PATH = "/auth/callback";
+/**
+ * El cron de Vercel llama sin sesión y no sigue redirecciones: pasa sin sesión y la ruta exige `CRON_SECRET`.
+ * Va la ruta exacta, no un prefijo, para que ninguna otra quede abierta (`05` design.md §15).
+ */
+export const CRON_PATHS: readonly string[] = ["/api/cron/steam-sync"];
 
 export type AccessRequest = Readonly<{
   pathname: string;
@@ -19,7 +24,7 @@ function loginRedirect(pathname: string, search: string): AccessDecision {
 }
 
 export function resolveAccess({ pathname, search, hasSession }: AccessRequest): AccessDecision {
-  if (pathname === AUTH_CALLBACK_PATH) {
+  if (pathname === AUTH_CALLBACK_PATH || CRON_PATHS.includes(pathname)) {
     return ALLOW;
   }
 

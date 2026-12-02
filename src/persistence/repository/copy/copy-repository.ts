@@ -1,13 +1,16 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 
 import { CopyNotFoundError } from "@/model/copy/errors";
 import type { LostMark } from "@/model/copy/copy";
+import type { FamilyCopyRef, FamilyExitPlan } from "@/model/copy/family";
 import { NO_LOST_MARK } from "@/model/copy/copy";
 import type { NewCopy } from "@/model/copy/new-copy";
 import { GameNotFoundError } from "@/model/game/errors";
+import type { StoreCopyRecord } from "@/model/store/stores-overview";
 import type { Database } from "@/persistence/db";
-import { toNewCopyRow } from "@/persistence/mapper/copy/copy-mapper";
+import { toNewCopyRow, toStoreCopyRecord } from "@/persistence/mapper/copy/copy-mapper";
 import { copy } from "@/persistence/sql/copy/copy";
+import { catalogGame } from "@/persistence/sql/game/catalog-game";
 import { libraryGame } from "@/persistence/sql/game/library-game";
 
 export type CopyRepository = Readonly<{
@@ -15,6 +18,13 @@ export type CopyRepository = Readonly<{
   markLost(userId: string, copyId: string, mark: LostMark): Promise<void>;
   recover(userId: string, copyId: string): Promise<void>;
   remove(userId: string, copyId: string): Promise<void>;
+  /** Todas las copias del usuario con lo justo para contar por tienda (`05` design.md §12). */
+  listStoreCopies(userId: string): Promise<readonly StoreCopyRecord[]>;
+  /** Las copias de una tienda con el título de su juego, para el panel de la familia (`05` design.md §13). */
+  listFamilyRefs(userId: string, storeId: string): Promise<readonly FamilyCopyRef[]>;
+  leaveFamily(userId: string, plan: FamilyExitPlan): Promise<void>;
+  /** Devuelve cuántas copias volvieron: solo las que siguen siendo Familia y perdidas por salir de la familia. */
+  undoLeaveFamily(userId: string, copyIds: readonly string[]): Promise<number>;
 }>;
 
 function ownCopy(userId: string, copyId: string) {
@@ -66,6 +76,64 @@ export function createCopyRepository(db: Database): CopyRepository {
 
     async remove(userId, copyId) {
       assertFound(await db.delete(copy).where(ownCopy(userId, copyId)).returning({ id: copy.id }));
+    },
+
+    async listFamilyRefs(userId, storeId) {
+      return db
+        .select({
+          copyId: copy.id,
+          libraryGameId: copy.libraryGameId,
+          title: catalogGame.title,
+          kind: copy.kind,
+          lostAt: copy.lostAt,
+        })
+        .from(copy)
+        .innerJoin(libraryGame, eq(libraryGame.id, copy.libraryGameId))
+        .innerJoin(catalogGame, eq(catalogGame.id, libraryGame.catalogGameId))
+        .where(and(eq(copy.userId, userId), eq(copy.storeId, storeId)))
+        .orderBy(asc(catalogGame.title));
+    },
+
+    async leaveFamily(userId, plan) {
+      if (plan.copyIds.length === 0) {
+        return;
+      }
+
+      await db
+        .update(copy)
+        .set(plan.mark)
+        .where(and(eq(copy.userId, userId), inArray(copy.id, plan.copyIds), eq(copy.kind, "family"), isNull(copy.lostAt)));
+    },
+
+    async undoLeaveFamily(userId, copyIds) {
+      if (copyIds.length === 0) {
+        return 0;
+      }
+
+      const restored = await db
+        .update(copy)
+        .set(NO_LOST_MARK)
+        .where(
+          and(eq(copy.userId, userId), inArray(copy.id, copyIds), eq(copy.kind, "family"), eq(copy.lostReason, "left_family")),
+        )
+        .returning({ id: copy.id });
+      return restored.length;
+    },
+
+    async listStoreCopies(userId) {
+      const rows = await db
+        .select({
+          storeId: copy.storeId,
+          libraryGameId: copy.libraryGameId,
+          hidden: libraryGame.hidden,
+          lostAt: copy.lostAt,
+          origin: copy.origin,
+          createdAt: copy.createdAt,
+        })
+        .from(copy)
+        .innerJoin(libraryGame, eq(libraryGame.id, copy.libraryGameId))
+        .where(and(eq(copy.userId, userId), eq(libraryGame.userId, userId)));
+      return rows.map(toStoreCopyRecord);
     },
   };
 }

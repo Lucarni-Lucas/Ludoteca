@@ -2,9 +2,10 @@ import type { z } from "zod";
 
 import type { SteamEnv } from "@/config/env";
 import type { ImportRow } from "@/model/import/import-row";
+import type { SteamOwnedGame } from "@/model/store/steam-sync";
 import { logger } from "@/shared/logger";
 
-import { ownedGamesResponseSchema, VANITY_FOUND, vanityResponseSchema } from "./dto/steam-dto";
+import { type OwnedGameDto, ownedGamesResponseSchema, VANITY_FOUND, vanityResponseSchema } from "./dto/steam-dto";
 import {
   SteamGamesPrivateError,
   SteamNotConfiguredError,
@@ -12,7 +13,7 @@ import {
   SteamTimeoutError,
   SteamUnavailableError,
 } from "./errors";
-import { toImportRow } from "./steam-mapper";
+import { toImportRow, toSteamOwnedGame } from "./steam-mapper";
 
 const DEFAULT_TIMEOUT_MS = 8000;
 const RESOLVE_VANITY_PATH = "/ISteamUser/ResolveVanityURL/v1/";
@@ -23,6 +24,8 @@ export type SteamAdapter = Readonly<{
   /** El SteamID64 del nombre de un link personalizado. */
   resolveVanity(name: string): Promise<string>;
   getOwnedGames(steamId: string): Promise<readonly ImportRow[]>;
+  /** La cuenta entera con las horas de las últimas dos semanas, para la sincronización (`05` design.md §10). */
+  listOwnedGames(steamId: string): Promise<readonly SteamOwnedGame[]>;
 }>;
 
 type SteamAdapterDependencies = Readonly<{
@@ -89,6 +92,20 @@ export function createSteamAdapter({ getEnv, timeoutMs = DEFAULT_TIMEOUT_MS }: S
     return parsed.data;
   }
 
+  async function fetchOwnedGames(steamId: string): Promise<readonly OwnedGameDto[]> {
+    const { response } = await query(ownedGamesResponseSchema, OWNED_GAMES_PATH, {
+      steamid: steamId,
+      include_appinfo: "1",
+      include_played_free_games: "1",
+    });
+
+    if (response.game_count === undefined) {
+      throw new SteamGamesPrivateError();
+    }
+
+    return response.games ?? [];
+  }
+
   return {
     isConfigured() {
       return getEnv() !== null;
@@ -105,17 +122,11 @@ export function createSteamAdapter({ getEnv, timeoutMs = DEFAULT_TIMEOUT_MS }: S
     },
 
     async getOwnedGames(steamId) {
-      const { response } = await query(ownedGamesResponseSchema, OWNED_GAMES_PATH, {
-        steamid: steamId,
-        include_appinfo: "1",
-        include_played_free_games: "1",
-      });
+      return (await fetchOwnedGames(steamId)).map(toImportRow);
+    },
 
-      if (response.game_count === undefined) {
-        throw new SteamGamesPrivateError();
-      }
-
-      return (response.games ?? []).map(toImportRow);
+    async listOwnedGames(steamId) {
+      return (await fetchOwnedGames(steamId)).map(toSteamOwnedGame);
     },
   };
 }

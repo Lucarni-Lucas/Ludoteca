@@ -113,6 +113,20 @@
       "when": 1795797935488,
       "tag": "0015_hundred_percent_as_mark",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796014972779,
+      "tag": "0016_add_steam_sync_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796015366506,
+      "tag": "0017_backfill_steam_initial_load",
+      "breakpoints": true
     }
   ]
 }

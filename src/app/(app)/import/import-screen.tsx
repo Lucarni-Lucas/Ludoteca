@@ -60,6 +60,7 @@ export function ImportScreen({ initial, expired, statuses, avatarInitial, focusS
   const matching = useImportMatching({ initial: initial.progress, onFinished: review.refresh, onAdvanced: review.refresh });
   const [chosenGroup, setChosenGroup] = useState<ReviewGroup | null>(null);
   const [restartOpen, setRestartOpen] = useState(false);
+  const [disconnectOpen, setDisconnectOpen] = useState(false);
   const group = chosenGroup ?? firstGroup(overview.review);
   const games = overview.review.groups.find((view) => view.group === group)?.games ?? [];
   const statusOptions: readonly StatusOption[] = useMemo(
@@ -86,6 +87,17 @@ export function ImportScreen({ initial, expired, statuses, avatarInitial, focusS
       setChosenGroup(null);
       matching.restart(emptied.progress);
       toast.show(t("import.restart.done"));
+    }
+  }
+
+  async function disconnectSteam() {
+    const disconnected = await review.disconnectSteam();
+
+    if (disconnected) {
+      setDisconnectOpen(false);
+      setChosenGroup(null);
+      matching.restart(disconnected.progress);
+      toast.show(t("stores.disconnect.done"));
     }
   }
 
@@ -121,6 +133,7 @@ export function ImportScreen({ initial, expired, statuses, avatarInitial, focusS
         onUpload={(source, file) => void afterLoad(review.uploadFile(source, file))}
         onConnectSteam={(profile) => void afterLoad(review.connectSteam(profile))}
         onRefreshSteam={() => void afterLoad(review.refreshSteam())}
+        onDisconnectSteam={() => setDisconnectOpen(true)}
       />
 
       {matchingVisible ? (
@@ -198,6 +211,17 @@ export function ImportScreen({ initial, expired, statuses, avatarInitial, focusS
         pending={review.busy === "decide"}
         errorMessage={restartOpen ? review.errorMessage : null}
         onConfirm={() => void restart()}
+      />
+
+      <ConfirmDialog
+        open={disconnectOpen}
+        onOpenChange={setDisconnectOpen}
+        title={t("stores.disconnect.title")}
+        description={t("stores.disconnect.description")}
+        confirmLabel={t("stores.disconnect.confirm")}
+        pending={review.busy === "decide"}
+        errorMessage={disconnectOpen ? review.errorMessage : null}
+        onConfirm={() => void disconnectSteam()}
       />
 
       <Toast message={toast.message} onExpire={toast.clear} />
