@@ -1,18 +1,18 @@
 ## Purpose
 
-Avisar cuando un juego está repetido en la biblioteca y antes de agregar o comprar algo que el usuario ya tiene, respetando los duplicados intencionales.
+Avisar cuando un juego está repetido en la biblioteca, sin molestar con los que el usuario ya sabe que tiene dos veces.
 
 ## ADDED Requirements
 
 ### Requirement: Qué es un duplicado
-Un juego SHALL considerarse duplicado cuando tiene dos o más copias vigentes propias (Comprado, Gratis, Físico u Otro) que no están marcadas como duplicado intencional.
+Un juego SHALL considerarse duplicado cuando tiene dos o más copias vigentes propias (Comprado, Gratis, Físico u Otro) y el usuario no apagó «Avisar si está repetido» en ese juego.
 
 #### Scenario: Gratis en Epic y comprado en Steam
 - **WHEN** Civilization VI tiene una copia vigente «Epic Games · Gratis» y otra «Steam · Comprado»
 - **THEN** Civilization VI es un duplicado
 
-#### Scenario: Duplicado intencional
-- **WHEN** Stardew Valley tiene una copia en Steam y otra física de Switch marcada como intencional
+#### Scenario: Aviso apagado
+- **WHEN** Stardew Valley tiene una copia en Steam y otra física de Switch, y el usuario apagó «Avisar si está repetido» en Stardew Valley
 - **THEN** Stardew Valley no es un duplicado
 
 #### Scenario: Copias que no son propias
@@ -20,37 +20,38 @@ Un juego SHALL considerarse duplicado cuando tiene dos o más copias vigentes pr
 - **THEN** no es un duplicado
 
 ### Requirement: Aviso en la biblioteca
-Por cada juego duplicado, la biblioteca SHALL mostrar un aviso con dónde y cuándo consiguió cada copia, y las opciones «Ver el juego» y «Fue a propósito». La portada del juego muestra la marca «2 COPIAS».
+Si hay juegos duplicados, la biblioteca SHALL mostrar arriba un solo aviso que los resume, plegado: «N juegos están dos veces en tu biblioteca». Al desplegarlo lista cada juego con dónde y cuándo consiguió cada copia, y las opciones «Ver el juego» y «No avisar más». La portada del juego no lleva ninguna marca.
 
-#### Scenario: Aviso de Civilization VI
-- **WHEN** el usuario abre la biblioteca con Civilization VI duplicado
-- **THEN** ve «Civilization VI está dos veces en tu biblioteca» con la explicación de cada copia
+#### Scenario: Varios duplicados
+- **WHEN** el usuario abre la biblioteca con Civilization VI, Limbo y GTA V duplicados
+- **THEN** ve un solo aviso, «3 juegos están dos veces en tu biblioteca», plegado
 
-### Requirement: Fue a propósito
-Elegir «Fue a propósito» SHALL marcar como intencional la copia más nueva del juego, y el aviso desaparece.
+#### Scenario: Ver la lista
+- **WHEN** el usuario despliega el aviso
+- **THEN** ve Civilization VI con «Epic Games · Gratis · may 2020» y «Steam · Comprado · ago 2023», con «Ver el juego» y «No avisar más»
 
-#### Scenario: Descartar el aviso
-- **WHEN** el usuario toca «Fue a propósito» en el aviso de Civilization VI
-- **THEN** la copia de Steam, que es la más nueva, queda marcada como intencional y el aviso desaparece
+#### Scenario: Sin duplicados
+- **WHEN** ningún juego es duplicado
+- **THEN** la biblioteca no muestra el aviso
 
-#### Scenario: Tercera copia
-- **WHEN** después el usuario agrega una tercera copia propia de Civilization VI
-- **THEN** vuelve a aparecer el aviso
+### Requirement: No avisar más
+«No avisar más» SHALL apagar «Avisar si está repetido» en ese juego, y el juego sale del aviso. «No avisar por ninguno» MUST hacer lo mismo con todos los juegos del aviso a la vez, y el aviso desaparece.
 
-### Requirement: Marcar a mano un duplicado intencional
-El sistema SHALL permitir marcar o desmarcar cualquier copia como duplicado intencional desde la ficha del juego.
+#### Scenario: Un juego
+- **WHEN** el usuario toca «No avisar más» en Civilization VI
+- **THEN** Civilization VI sale del aviso, que pasa a decir «2 juegos están dos veces en tu biblioteca»
 
-#### Scenario: Desmarcar
-- **WHEN** el usuario desmarca como intencional la copia de Switch de Stardew Valley
-- **THEN** Stardew Valley pasa a ser un duplicado y aparece su aviso
+#### Scenario: Todos
+- **WHEN** el usuario toca «No avisar por ninguno»
+- **THEN** el aviso desaparece y ninguno de esos juegos vuelve a avisar
 
-### Requirement: Aviso antes de agregar algo que ya tenés
-Mientras el aviso «Antes de comprar algo que ya tenés» esté prendido (lo está por defecto), al agregar una copia propia de un juego que ya es propio, el sistema SHALL avisar dónde lo tiene y pedir confirmación.
+#### Scenario: Copia nueva
+- **WHEN** después de apagar el aviso de Civilization VI, el usuario le agrega una tercera copia propia
+- **THEN** Civilization VI vuelve a avisar: agregar una copia propia prende otra vez «Avisar si está repetido»
 
-#### Scenario: Agregar algo que ya tiene
-- **WHEN** el usuario agrega una copia de Epic a Hades, que ya tiene comprado en Steam
-- **THEN** ve «Ya tenés Hades en Steam (comprado, nov 2021). ¿Lo agregás igual?» y puede confirmar o cancelar
+### Requirement: Avisar si está repetido
+La ficha de cada juego SHALL tener la opción «Avisar si está repetido», prendida por defecto, para apagarla o volver a prenderla.
 
-#### Scenario: Confirmar igual
-- **WHEN** el usuario confirma que lo agrega igual
-- **THEN** la copia se agrega y Hades pasa a ser un duplicado
+#### Scenario: Volver a prender
+- **WHEN** el usuario prende otra vez «Avisar si está repetido» en Stardew Valley, que tiene dos copias propias
+- **THEN** Stardew Valley vuelve a aparecer en el aviso de la biblioteca

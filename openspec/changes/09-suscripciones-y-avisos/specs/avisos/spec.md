@@ -33,11 +33,22 @@ Los avisos SHALL revisarse una vez por día: llegan el día que corresponde, per
 - **THEN** el aviso llega en algún momento de ese día
 
 ### Requirement: Interruptores de avisos
-El sistema SHALL ofrecer interruptores para «Antes de comprar algo que ya tenés» y «Juegos que querés y están gratis», los dos prendidos por defecto. «Bajadas de precio» MUST verse deshabilitado, con la etiqueta «Próximamente».
+El sistema SHALL ofrecer interruptores para «Antes de agregar algo que ya tenés», apagado por defecto, y «Juegos que querés y están gratis», prendido por defecto. «Bajadas de precio» MUST verse deshabilitado, con la etiqueta «Próximamente».
 
-#### Scenario: Apagar un aviso
-- **WHEN** el usuario apaga «Antes de comprar algo que ya tenés»
-- **THEN** al agregar una copia de un juego que ya tiene no se le pide confirmación
+#### Scenario: Usuario nuevo
+- **WHEN** un usuario entra por primera vez a los avisos
+- **THEN** «Antes de agregar algo que ya tenés» está apagado y «Juegos que querés y están gratis», prendido
+
+### Requirement: Aviso antes de agregar algo que ya tenés
+Con el interruptor «Antes de agregar algo que ya tenés» prendido, al agregar una copia propia a un juego que ya es propio, el sistema SHALL avisar dónde lo tiene y pedir confirmación.
+
+#### Scenario: Agregar algo que ya tiene
+- **WHEN** el interruptor está prendido y el usuario agrega una copia de Epic a Hades, que ya tiene comprado en Steam
+- **THEN** ve «Ya tenés Hades en Steam (comprado, nov 2021). ¿Lo agregás igual?» y puede confirmar o cancelar
+
+#### Scenario: Interruptor apagado
+- **WHEN** el interruptor está apagado y el usuario agrega una copia de Epic a Hades
+- **THEN** la copia se agrega sin preguntar
 
 ### Requirement: Juegos deseados gratis en Epic
 Una vez por día, el sistema SHALL revisar los juegos gratis de Epic Games y avisar si alguno está en «Quiero jugarlo» o en «Backlog» y el usuario no tiene una copia propia vigente (Comprado, Gratis, Físico u Otro), una sola vez por cada promoción. Una copia Familia o Suscripción no cuenta como propia.

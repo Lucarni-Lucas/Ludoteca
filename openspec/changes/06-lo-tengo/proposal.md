@@ -7,8 +7,10 @@ Es el problema que dio origen a Ludoteca: con juegos repartidos en muchas tienda
 ## What Changes
 
 - Buscador «¿Lo tengo?» que responde con un veredicto: «Ya lo tenés», «Prestado por tu familia», «Por suscripción», «Ya no lo tenés» o «No lo tenés».
-- Aviso cuando un juego está dos veces, con la opción «Fue a propósito», y aviso antes de agregar algo que ya tenés.
-- «Dónde comprarlo» para los juegos que no tenés: tienda, link, precio, moneda y fecha en que lo viste.
+- Un solo aviso en la biblioteca que resume los juegos que están dos veces, con «No avisar más» por juego o para todos. El aviso antes de agregar algo que ya tenés pasa a `09`, apagado por defecto.
+- «Dónde comprarlo» para los juegos que no tenés: la tienda, y si querés, link, precio con su moneda y fecha en que lo viste.
+- «¿Lo tengo?» también busca por los nombres alternativos de IGDB.
+- La búsqueda de «Agregar juego» encuentra un juego aunque la última palabra esté a medio escribir.
 
 ## Capabilities
 
@@ -18,7 +20,7 @@ Es el problema que dio origen a Ludoteca: con juegos repartidos en muchas tienda
 - `donde-comprarlo`: guardar dónde y a cuánto se vio un juego que el usuario no tiene.
 
 ### Modified Capabilities
-Ninguna.
+- `catalogo`: la búsqueda en IGDB encuentra palabras a medio escribir y pone primero lo que empieza igual.
 
 ## Impact
 

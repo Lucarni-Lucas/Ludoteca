@@ -5,11 +5,15 @@ Responder en segundos, antes de comprar, si el usuario ya tiene un juego, de qu�
 ## ADDED Requirements
 
 ### Requirement: Búsqueda en la biblioteca
-El buscador «¿Lo tengo?» SHALL buscar a partir de 2 letras en toda la biblioteca del usuario, sin distinguir mayúsculas ni acentos, incluyendo los juegos ocultos y los que ya no tiene.
+El buscador «¿Lo tengo?» SHALL buscar a partir de 2 letras en toda la biblioteca del usuario, sin distinguir mayúsculas ni acentos, incluyendo los juegos ocultos y los que ya no tiene. Busca en el título y también en los nombres alternativos que trae IGDB.
 
 #### Scenario: Búsqueda corta
 - **WHEN** el usuario escribe «civ»
 - **THEN** ve el resultado de Civilization VI
+
+#### Scenario: Nombre alternativo
+- **WHEN** el usuario busca «GTA V» y tiene Grand Theft Auto V, que en IGDB tiene el nombre alternativo «GTA V»
+- **THEN** ve el resultado de Grand Theft Auto V
 
 #### Scenario: Una sola letra
 - **WHEN** el usuario escribió una sola letra
@@ -80,10 +84,3 @@ El sistema SHALL mostrar las últimas 4 búsquedas, guardadas en el dispositivo,
 #### Scenario: Repetir una búsqueda
 - **WHEN** el usuario toca «Frostpunk» en «Búsquedas recientes»
 - **THEN** ve otra vez el resultado de Frostpunk
-
-### Requirement: Dónde buscamos
-En pantallas anchas, el sistema SHALL mostrar al costado en qué fuentes se busca (cada tienda, las suscripciones, la familia de Steam y los juegos a mano) con cuántos juegos aporta cada una.
-
-#### Scenario: Fuentes de búsqueda
-- **WHEN** el usuario abre «¿Lo tengo?» en la PC
-- **THEN** ve, por ejemplo, «Steam 6 · Familia de Steam 1 · itch.io 1 · a mano»

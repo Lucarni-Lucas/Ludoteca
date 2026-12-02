@@ -11,11 +11,14 @@ Cómo anotar: una línea por cosa, en la sección de su pantalla, con qué pasa 
 - Al rediseñar, los e2e existentes pasan a leer sus textos del catálogo con t(), en vez de frases en español escritas a mano.
 - La interfaz tiene que explicarse sola: cada grupo o sección, una pregunta corta; cada acción, un nombre que diga qué hace. Los usuarios leen poco: no depender de párrafos de explicación ni de «?» en todos lados.
 - Importar está escondido: se llega desde Ajustes o desde Tiendas. → Ponerlo en la navegación de arriba (y en la de abajo del celu), junto a Biblioteca y Tiendas.
-- Nombre visible, ícono y dirección más propios. El proyecto y el repo siguen llamándose Ludoteca. → Si la dirección sigue siendo gratis, es un subdominio nuevo de `vercel.app`; un dominio propio se paga.
+- Nombre visible, ícono y dirección más propios: un nombre simple, atrapante y fácil de recordar, y un ícono que lo represente. El proyecto y el repo siguen llamándose Ludoteca. → Si la dirección sigue siendo gratis, es un subdominio nuevo de `vercel.app`; un dominio propio se paga.
 
 ## Biblioteca (`/library`)
 
 - No convence la organización general de la pantalla.
+
+- Las etiquetas de copias de cada tarjeta ocupan distinto alto según cuántas tiendas tenga el juego, y la grilla queda despareja. → En vez de listar las tiendas: «Sin copias» o «N copias», y al dejar el mouse encima (o tocar, en el celu) aparece una ventanita con dónde las tenés.
+- Hay tarjetas donde el estado y las horas no entran en el mismo renglón (por ejemplo «Quiero jugarlo» y «Sin empezar» en Limbo). → Todas las tarjetas con la misma estructura y el mismo alto.
 
 ## Ficha de un juego (`/games/[id]`)
 
@@ -32,7 +35,7 @@ Cómo anotar: una línea por cosa, en la sección de su pantalla, con qué pasa 
 
 ## Tiendas (`/stores`)
 
-- La pantalla aporta poco: «Importadas o a mano» repite lo que ya se ve en la biblioteca (cuántos juegos hay en cada tienda), con un botón por tienda que lleva a Importar o a agregar un juego (que ya está arriba siempre), y «Sin conectar» lista tiendas donde no hay juegos. Lo único útil es la tarjeta de Steam (sincronizar, desconectar) y el panel de la familia. → Pensar si Tiendas desaparece: la tarjeta de Steam pasa a Importar y el panel de la familia, a Importar o a Ajustes.
+- La pantalla aporta poco: «Importadas o a mano» repite lo que ya se ve en la biblioteca (cuántos juegos hay en cada tienda), con un botón por tienda que lleva a Importar o a agregar un juego (que ya está arriba siempre), y «Sin conectar» lista tiendas donde no hay juegos. Lo único útil es la tarjeta de Steam (sincronizar, desconectar) y el panel de la familia. → Pensar si Tiendas desaparece: la tarjeta de Steam pasa a Importar y el panel de la familia («Salí de la familia»), quizás a Ajustes › Cuenta; si no, se piensa otro lugar.
 
 ## Agregar juego (`/add`)
 
