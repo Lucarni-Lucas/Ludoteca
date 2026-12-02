@@ -10,6 +10,7 @@ Cómo anotar: una línea por cosa, en la sección de su pantalla, con qué pasa 
 - Textos en inglés que suenan forzados, por traducción literal. → Pasar todo `en.json` por una revisión de estilo. Ejemplos: «Add by hand» → «Add manually»; «BY HAND» → «MANUAL»; «Enter the hours played, from 0 up» → «Enter 0 or more hours».
 - Al rediseñar, los e2e existentes pasan a leer sus textos del catálogo con t(), en vez de frases en español escritas a mano.
 - La interfaz tiene que explicarse sola: cada grupo o sección, una pregunta corta; cada acción, un nombre que diga qué hace. Los usuarios leen poco: no depender de párrafos de explicación ni de «?» en todos lados.
+- Importar está escondido: se llega desde Ajustes o desde Tiendas. → Ponerlo en la navegación de arriba (y en la de abajo del celu), junto a Biblioteca y Tiendas.
 - Nombre visible, ícono y dirección más propios. El proyecto y el repo siguen llamándose Ludoteca. → Si la dirección sigue siendo gratis, es un subdominio nuevo de `vercel.app`; un dominio propio se paga.
 
 ## Biblioteca (`/library`)
@@ -28,6 +29,10 @@ Cómo anotar: una línea por cosa, en la sección de su pantalla, con qué pasa 
 - Los avisos de cada acción tienen que verse cerca de donde tocaste, no arriba de todo.
 - Lo que no se importa se mezcla con lo que sí en «Listos para importar». → Una pestaña propia dentro de «Listos para importar», con la portada (si la tiene) y la marca de «no se importa» en rojo.
 - Las portadas de la revisión son muy chicas: cuesta distinguir qué juego es, en todos los grupos y en los candidatos. → Portadas más grandes en toda la importación.
+
+## Tiendas (`/stores`)
+
+- La pantalla aporta poco: «Importadas o a mano» repite lo que ya se ve en la biblioteca (cuántos juegos hay en cada tienda), con un botón por tienda que lleva a Importar o a agregar un juego (que ya está arriba siempre), y «Sin conectar» lista tiendas donde no hay juegos. Lo único útil es la tarjeta de Steam (sincronizar, desconectar) y el panel de la familia. → Pensar si Tiendas desaparece: la tarjeta de Steam pasa a Importar y el panel de la familia, a Importar o a Ajustes.
 
 ## Agregar juego (`/add`)
 
