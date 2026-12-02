@@ -61,6 +61,8 @@ En el proyecto, botón **Connect** (arriba):
 
 **Integrations › Data API**, y desactivá **«Enable Data API»**. El login con Google no la usa, así que sigue funcionando.
 
+Para saber: desde ahí, en **Logs › Postgres** aparece cada minuto el error `3F000 schema "pg_pgrst_no_exposed_schemas" does not exist`, de a dos. Es esperado: sin esquemas expuestos, Supabase le deja a PostgREST ese nombre de relleno y cada recarga de su caché lo busca. No afecta a la app, que no pasa por PostgREST. No hay que crear ese esquema ni volver a prender la Data API para callarlo: se ignora o se filtra en la vista de logs.
+
 ### 4. Google: cliente OAuth
 
 En [console.cloud.google.com](https://console.cloud.google.com):

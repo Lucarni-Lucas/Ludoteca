@@ -33,7 +33,8 @@ function summaryOf(storeId: string, rows: readonly StoreCopyRow[]): StoreSummary
     storeId,
     visibleGames: new Set(current.filter((row) => !row.hidden).map((row) => row.libraryGameId)).size,
     hasCurrentCopies: current.length > 0,
-    lastImportedOn: imported.length > 0 ? imported.reduce((latest, day) => (day > latest ? day : latest)) : null,
+    // Los días AAAA-MM-DD se ordenan como texto: el último es el más nuevo.
+    lastImportedOn: imported.toSorted().at(-1) ?? null,
   };
 }
 
