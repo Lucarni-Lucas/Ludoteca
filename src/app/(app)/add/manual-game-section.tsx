@@ -11,9 +11,11 @@ import { addManualGameAction, uploadCoverAction } from "./actions";
 type ManualGameSectionProps = Readonly<{
   stores: readonly Store[];
   statusGroups: readonly StatusGroupView[];
+  initialTitle?: string;
+  startWithCopy?: boolean;
 }>;
 
-export function ManualGameSection({ stores, statusGroups }: ManualGameSectionProps) {
+export function ManualGameSection({ stores, statusGroups, initialTitle, startWithCopy }: ManualGameSectionProps) {
   const save = useRedirectingAction(addManualGameAction);
   const upload = useServerAction(uploadCoverAction);
 
@@ -35,6 +37,8 @@ export function ManualGameSection({ stores, statusGroups }: ManualGameSectionPro
       uploadError={upload.errorMessage}
       onUploadCover={uploadCover}
       onSubmit={save.run}
+      initialTitle={initialTitle}
+      startWithCopy={startWithCopy}
     />
   );
 }

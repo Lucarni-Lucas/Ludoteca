@@ -7,10 +7,15 @@ import { type CopyRowDraft, EMPTY_COPY_ROW } from "@/components/copy/CopyRowFiel
 /** La clave identifica la fila en React: quitar la del medio no le pasa sus datos a la siguiente. */
 export type KeyedCopyRow = CopyRowDraft & Readonly<{ key: number }>;
 
-/** Las filas de «Dónde y cómo lo tenés»: arrancan vacías y se suman, cambian o quitan antes de guardar. */
-export function useCopyRows() {
-  const [rows, setRows] = useState<readonly KeyedCopyRow[]>([]);
-  const nextKey = useRef(0);
+/**
+ * Las filas de «Dónde y cómo lo tenés»: se suman, cambian o quitan antes de guardar. Arrancan sin ninguna, salvo
+ * «Ya lo tengo en otro lado», que arranca con una vacía para completar (`06` design.md §9).
+ */
+export function useCopyRows(initialRows = 0) {
+  const [rows, setRows] = useState<readonly KeyedCopyRow[]>(() =>
+    Array.from({ length: initialRows }, (_, key) => ({ ...EMPTY_COPY_ROW, key })),
+  );
+  const nextKey = useRef(initialRows);
 
   function add(): void {
     const key = nextKey.current;

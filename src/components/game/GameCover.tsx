@@ -15,7 +15,7 @@ type GameCoverProps = Readonly<{
   title: string;
   coverUrl: string | null;
   year?: number | null;
-  variant: "card" | "small" | "form" | "detail";
+  variant: "card" | "small" | "form" | "detail" | "check";
   dashed?: boolean;
 }>;
 

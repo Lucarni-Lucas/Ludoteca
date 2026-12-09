@@ -14,6 +14,8 @@ type FakeGame = Readonly<{
   /** Los slugs de `game_modes`; sin modos, como muchos juegos de IGDB. */
   modes?: readonly string[];
   steamAppId?: string;
+  /** Los `alternative_names` de IGDB, que busca «¿Lo tengo?» (`06` design.md §7). */
+  alternativeNames?: readonly string[];
 }>;
 
 const SECONDS_PER_HOUR = 3600;
@@ -38,7 +40,7 @@ const GAMES: readonly FakeGame[] = [
   { id: 14, name: "Overwatch 2", year: 2022, modes: ["multiplayer"] },
   { id: 15, name: "Celeste", year: 2018, steamAppId: "504230", modes: ["single-player"], normallySeconds: 8 * SECONDS_PER_HOUR },
   { id: 16, name: "Portal 2", year: 2011, steamAppId: "620", modes: ["single-player", "co-operative"] },
-  { id: 17, name: "Grand Theft Auto V", year: 2013, modes: ["single-player", "multiplayer"] },
+  { id: 17, name: "Grand Theft Auto V", year: 2013, modes: ["single-player", "multiplayer"], alternativeNames: ["GTA V", "GTA 5"] },
   { id: 18, name: "112 Operator", year: 2022, modes: ["single-player"] },
   { id: 19, name: "Rocket League", year: 2015, modes: ["multiplayer"] },
   { id: 20, name: "Barony", year: 2015, modes: ["single-player", "co-operative"] },
@@ -58,6 +60,8 @@ const GAMES: readonly FakeGame[] = [
   // La tercera prueba (04 tasks.md 10.5): LOVE de Epic, con 0 h, tiene dos candidatos con su nombre.
   { id: 30, name: "Love", year: 2015, modes: ["single-player"] },
   { id: 31, name: "Love", year: 2022, modes: ["single-player"] },
+  // Contiene las palabras de «hollow knight» sin empezar igual (`06` design.md §13).
+  { id: 32, name: "Hollow World: Dark Knight", year: 2023 },
 ];
 
 // La fuente de Steam en external_games, verificada contra IGDB real (04 design.md §7).
@@ -76,6 +80,7 @@ function toGameDto(game: FakeGame) {
     version_parent: game.versionParent,
     involved_companies: game.developer ? [{ developer: true, company: { name: game.developer } }] : [],
     game_modes: game.modes?.map((slug) => ({ slug })),
+    alternative_names: game.alternativeNames?.map((name) => ({ name })),
   };
 }
 

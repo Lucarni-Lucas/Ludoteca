@@ -20,6 +20,7 @@ import {
   toSyncLibraryGameRow,
 } from "@/persistence/mapper/store/steam-sync-mapper";
 import { upsertIgdbCatalogs } from "@/persistence/repository/game/catalog-writer";
+import { rearmDuplicateWarning } from "@/persistence/repository/game/duplicate-warning-writer";
 import { discardOpenSourceIn } from "@/persistence/repository/import/import-repository";
 import { copy } from "@/persistence/sql/copy/copy";
 import { catalogGame } from "@/persistence/sql/game/catalog-game";
@@ -117,8 +118,13 @@ async function insertGames(tx: Tx, userId: string, storeId: string, added: NewSt
   ].map((value) => toSyncCopyRow(userId, { ...value, storeId, storeAccountId: added.storeAccountId }));
 
   for (const values of chunk(copies, INSERT_CHUNK_SIZE)) {
-    // Una copia que ya estaba (misma tienda y appid) no se duplica.
-    await tx.insert(copy).values(values).onConflictDoNothing();
+    // Una copia que ya estaba (misma tienda y appid) no se duplica, ni vuelve a prender el aviso.
+    const inserted = await tx
+      .insert(copy)
+      .values(values)
+      .onConflictDoNothing()
+      .returning({ libraryGameId: copy.libraryGameId, kind: copy.kind });
+    await rearmDuplicateWarning(tx, userId, inserted);
   }
 }
 

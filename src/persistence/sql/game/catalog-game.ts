@@ -20,6 +20,8 @@ export const catalogGame = pgTable(
     pageUrl: text("page_url"),
     estimatedHours: hoursColumn("estimated_hours"),
     endless: boolean("endless").notNull().default(false),
+    // Vacío: todavía no se le preguntó a IGDB; lista vacía: IGDB no tiene ninguno (06 design.md §7).
+    alternativeNames: text("alternative_names").array(),
     ...timestamps(),
   },
   (table) => [index("catalog_game_owner_id_idx").on(table.ownerId)],

@@ -1,8 +1,10 @@
-import type { IgdbGameData, IgdbSearchResult } from "@/model/game/catalog";
+import type { AlternativeNames, IgdbGameData, IgdbSearchResult } from "@/model/game/catalog";
 import { isMultiplayerOnly } from "@/model/import/game-modes";
 import type { MatchedGame } from "@/model/import/import-entry";
 
 import type {
+  IgdbAlternativeNameDto,
+  IgdbAlternativeNamesDto,
   IgdbBatchGameDto,
   IgdbGameDto,
   IgdbInvolvedCompanyDto,
@@ -35,6 +37,16 @@ function toHours(timeToBeat: IgdbTimeToBeatDto | undefined): number | null {
   return seconds === undefined ? null : Math.round((seconds / SECONDS_PER_HOUR) * DECIMAL_FACTOR) / DECIMAL_FACTOR;
 }
 
+/** IGDB trae algunos con espacios de más; se descartan los vacíos y los repetidos. */
+function toNames(alternatives: readonly IgdbAlternativeNameDto[] | undefined): string[] {
+  const names = (alternatives ?? []).flatMap((alternative) => alternative.name?.trim() || []);
+  return [...new Set(names)];
+}
+
+export function toAlternativeNames(game: IgdbAlternativeNamesDto): AlternativeNames {
+  return { igdbId: game.id, names: toNames(game.alternative_names) };
+}
+
 export function toSearchResult(game: IgdbSearchGameDto): IgdbSearchResult {
   return {
     igdbId: game.id,
@@ -46,6 +58,8 @@ export function toSearchResult(game: IgdbSearchGameDto): IgdbSearchResult {
 }
 
 export function toGameData(game: IgdbGameDto, timeToBeat: IgdbTimeToBeatDto | undefined): IgdbGameData {
+  const alternativeNames = toNames(game.alternative_names);
+
   return {
     igdbId: game.id,
     title: game.name,
@@ -56,6 +70,8 @@ export function toGameData(game: IgdbGameDto, timeToBeat: IgdbTimeToBeatDto | un
     estimatedHours: toHours(timeToBeat),
     // IGDB no informa si un juego es sin fin: lo marca cada usuario.
     endless: false,
+    // Solo si tiene alguno: sin nombres alternativos, el catálogo guarda la lista vacía.
+    ...(alternativeNames.length > 0 ? { alternativeNames } : {}),
   };
 }
 

@@ -7,8 +7,10 @@ import { StatusBadge } from "@/components/status/StatusBadge";
 import { useStatusText } from "@/components/status/status-text";
 import { ClockIcon } from "@/components/ui/icons";
 import { effectiveCover, formatHours, hasPlayedHours, type LibraryGame, playedHours } from "@/model/game/library-game";
+import { showsWhereToBuy } from "@/model/game/price-seen";
 import { formatScore } from "@/model/game/score";
 
+import { BuyNote } from "./BuyNote";
 import { GameCover } from "./GameCover";
 import styles from "./GameCard.module.css";
 
@@ -73,6 +75,7 @@ function CardContents({ game }: Readonly<{ game: LibraryGame }>) {
           {game.hidden ? <span className={styles.badge}>{t("hidden")}</span> : null}
           <CopyChips copies={game.copies} notBought={notBought} />
         </span>
+        {showsWhereToBuy(game) ? <BuyNote prices={game.pricesSeen ?? []} /> : null}
       </span>
     </>
   );

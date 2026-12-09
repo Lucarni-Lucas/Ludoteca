@@ -19,9 +19,9 @@ export type EntryValues = Readonly<{
   hundredPercent?: boolean;
 }>;
 
-/** Arranca sin copias, en Backlog y sin puntaje: los valores del prototipo no son iniciales. */
-export function useEntryForm(statusGroups: readonly StatusGroupView[]) {
-  const copyRows = useCopyRows();
+/** Arranca sin copias (o con las filas vacías pedidas), en Backlog y sin puntaje: los valores del prototipo no son iniciales. */
+export function useEntryForm(statusGroups: readonly StatusGroupView[], initialCopyRows = 0) {
+  const copyRows = useCopyRows(initialCopyRows);
   const [statusId, setStatusId] = useState("");
   const [score, setScore] = useState<number | null>(null);
   const [playedHours, setPlayedHours] = useState("");

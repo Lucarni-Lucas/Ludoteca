@@ -13,7 +13,15 @@ export type CatalogGameData = Readonly<{
   endless: boolean;
 }>;
 
-export type IgdbGameData = CatalogGameData & Readonly<{ igdbId: number }>;
+export type IgdbGameData = CatalogGameData &
+  Readonly<{
+    igdbId: number;
+    /** Los otros nombres del juego en IGDB («GTA V»), para «¿Lo tengo?» (`06` design.md §7). */
+    alternativeNames?: readonly string[];
+  }>;
+
+/** Los nombres alternativos de un juego de IGDB, para completar los que faltan en el catálogo. */
+export type AlternativeNames = Readonly<{ igdbId: number; names: readonly string[] }>;
 
 /** `baseIgdbId` es el juego principal: las ediciones se guardan y se reconocen por ese id. */
 export type IgdbSearchResult = Readonly<{

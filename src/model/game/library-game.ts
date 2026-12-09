@@ -1,5 +1,6 @@
 import type { Copy } from "@/model/copy/copy";
 import type { CatalogSource } from "@/model/game/catalog";
+import type { PriceSeen } from "@/model/game/price-seen";
 import type { Status } from "@/model/status/status";
 
 const MINUTES_PER_HOUR = 60;
@@ -37,6 +38,12 @@ export type LibraryGame = Readonly<{
   hltbHours?: number;
   /** La marca «100%» de un juego en «Completado»; vacío es `false`, como en los juegos de siempre. */
   hundredPercent?: boolean;
+  /** Los otros nombres del juego en IGDB («GTA V»); solo si hay alguno (`06` design.md §7). */
+  alternativeNames?: readonly string[];
+  /** «Avisar si está repetido»; vacío es prendido, como en los juegos de siempre (`06` design.md §10). */
+  warnDuplicate?: boolean;
+  /** Dónde comprarlo; solo si hay algo anotado, lo más reciente primero (`06` design.md §11). */
+  pricesSeen?: readonly PriceSeen[];
 }>;
 
 type GameData = Pick<LibraryGame, "catalog" | "corrections" | "hltbHours">;

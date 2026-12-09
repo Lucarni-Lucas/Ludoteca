@@ -61,7 +61,11 @@
     "IMPORT_FILE_TOO_LARGE": "The file can’t be larger than {max} MB.",
     "IMPORT_ENTRY_NOT_FOUND": "We couldn’t find that game in the review.",
     "STEAM_NOT_CONNECTED": "Connect your Steam account from Import.",
-    "FAMILY_UNDO_NOT_FOUND": "There's nothing left to undo: those copies changed."
+    "FAMILY_UNDO_NOT_FOUND": "There's nothing left to undo: those copies changed.",
+    "INVALID_CURRENCY": "Choose a currency from the list.",
+    "PRICE_CURRENCY_MISSING": "Choose the price’s currency",
+    "PRICE_SEEN_DATE_IN_FUTURE": "The date you saw it can’t be after today",
+    "PRICE_SEEN_NOT_FOUND": "We couldn’t find what you noted."
   },
   "validation": {
     "titleRequired": "Enter the game’s title",
@@ -299,7 +303,21 @@
     "emptyAction": "Add a game",
     "noResults": "No games match this combination of filters.",
     "clearFilters": "Clear filters",
-    "emptyImport": "Import your library"
+    "emptyImport": "Import your library",
+    "duplicates": {
+      "label": "Duplicate games",
+      "summary": "{count, plural, one {# game is in your library twice} other {# games are in your library twice}}",
+      "showList": "See which",
+      "hideList": "Hide the list",
+      "copies": "Copies of {title}",
+      "view": "See the game",
+      "viewLabel": "See the game {title}",
+      "stop": "Stop warning",
+      "stopLabel": "Stop warning about {title}",
+      "stopAll": "Stop warning about all of them",
+      "stopped": "We won’t warn you about {title} anymore.",
+      "stoppedMany": "{count, plural, one {We won’t warn you about this game anymore.} other {We won’t warn you about these # games anymore.}}"
+    }
   },
   "game": {
     "back": "Library",
@@ -384,6 +402,35 @@
       "title": "Delete copy",
       "description": "The {store} copy is deleted without a trace. If you lost it, better mark it “I no longer have it”.",
       "confirm": "Delete copy"
+    },
+    "duplicateWarning": {
+      "label": "Warn me if it’s duplicated"
+    },
+    "buy": {
+      "title": "Where to buy it",
+      "add": "Note where to buy it",
+      "seenOn": "Seen on {date}",
+      "ageMonths": "{count, plural, one {Price from # month ago, it may have changed} other {Price from # months ago, it may have changed}}",
+      "ageYears": "{count, plural, one {Price from # year ago, it may have changed} other {Price from # years ago, it may have changed}}",
+      "decimalSeparator": ".",
+      "goToStore": "Go to the store",
+      "goToStoreLabel": "Go to the store: {store}",
+      "edit": "Edit",
+      "editLabel": "Edit what you noted on {store}",
+      "remove": "Delete",
+      "removeLabel": "Delete what you noted on {store}",
+      "removeTitle": "Delete what you noted",
+      "removeDescription": "What you noted on {store} is deleted.",
+      "saved": "Saved",
+      "removed": "Deleted",
+      "dialog": {
+        "title": "Note where to buy it",
+        "editTitle": "Edit where to buy it",
+        "url": "Link (optional)",
+        "price": "Price (optional)",
+        "currency": "Currency (optional)",
+        "seenOn": "Seen on (optional)"
+      }
     }
   },
   "login": {
@@ -785,5 +832,45 @@
       "undo": "Undo",
       "undone": "We undid leaving the family."
     }
+  },
+  "check": {
+    "subtitle": "Search before you buy. We check your stores, your subscriptions, your Steam family and the games you added by hand.",
+    "subtitleShort": "Search before you buy. We check your stores, subscriptions, Steam family and games added by hand.",
+    "searchLabel": "Game name",
+    "clear": "Clear search",
+    "tooShort": "Type at least 2 letters of the name.",
+    "results": "{count, plural, one {# result in your library} other {# results in your library}}",
+    "verdicts": {
+      "owned": "You own it",
+      "family": "Lent by your family",
+      "subscription": "Through a subscription",
+      "lost": "You no longer have it",
+      "none": "You don’t own it"
+    },
+    "notes": {
+      "family": "It belongs to someone in your {store} family. If you leave the family, you lose it.",
+      "subscription": "You play it with {store}, but it isn’t yours: if you cancel the subscription, you lose it.",
+      "lostSubscription": "You played it with {store}. Your score and hours are still saved.",
+      "lostFamily": "You had it through your {store} family. Your score and hours are still saved.",
+      "lostOwn": "You had it on {store}. Your score and hours are still saved.",
+      "inLibrary": "It’s in your library, in “{status}”.",
+      "hidden": "You hid it"
+    },
+    "copies": "Copies of {title}",
+    "copyLost": "You no longer have it",
+    "noMatch": {
+      "title": "“{query}” isn’t in your library",
+      "text": "Not in your stores, your subscriptions or your Steam family.",
+      "add": "Add to your library",
+      "elsewhere": "I already have it elsewhere"
+    },
+    "recent": "Recent searches"
+  },
+  "currency": {
+    "choose": "Choose the currency",
+    "option": "{code} · {name}",
+    "search": "Search currency",
+    "list": "Currencies",
+    "none": "No currencies with that name."
   }
 }

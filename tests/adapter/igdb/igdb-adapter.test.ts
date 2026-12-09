@@ -78,7 +78,8 @@ describe("search", () => {
 
     await adapterWith().search('ha"des');
 
-    expect(bodies[0]).toContain(String.raw`search "ha\"des";`);
+    // El segundo pedido es la búsqueda por palabras de IGDB.
+    expect(bodies[1]).toContain(String.raw`search "ha\"des";`);
   });
 
   it("manda las credenciales y filtra por los tipos de juego que se pueden tener", async () => {
@@ -98,7 +99,7 @@ describe("search", () => {
 
     expect(seen[0].clientId).toBe("cliente");
     expect(seen[0].authorization).toBe("Bearer token-guardado");
-    expect(seen[0].body).toContain("where (game_type = (0,4,8,9,10,11) | version_parent != null);");
+    expect(seen[1].body).toContain("where (game_type = (0,4,8,9,10,11) | version_parent != null);");
   });
 
   it.each([
@@ -200,7 +201,7 @@ describe("token", () => {
     await adapterWith().search("hades");
 
     expect(twitch.count).toBe(1);
-    expect(tokens).toEqual(["Bearer token-guardado", "Bearer token-nuevo"]);
+    expect(tokens).toEqual(["Bearer token-guardado", "Bearer token-nuevo", "Bearer token-nuevo"]);
   });
 
   it("con dos 401 seguidos reintenta una sola vez y falla con un error propio", async () => {
@@ -364,13 +365,58 @@ describe("search con textos cortos", () => {
     expect(bodies[0]).toContain('where name ~ "ho"*');
   });
 
-  it("desde cuatro letras usa la búsqueda de IGDB", async () => {
-    const bodies = captureBodies();
+  /** Por el comienzo responde `prefix` y por palabras, `words`, como IGDB a cada uno de los dos pedidos. */
+  function serveSearch(prefix: readonly object[], words: readonly object[]): string[] {
+    const bodies: string[] = [];
+    server.use(
+      http.post(GAMES, async ({ request }) => {
+        const body = await request.text();
+        bodies.push(body);
+        return HttpResponse.json(body.includes("name ~") ? prefix : words);
+      }),
+    );
+    return bodies;
+  }
 
-    await adapterWith().search("holl");
+  const HOLLOW_KNIGHT = { id: 14593, name: "Hollow Knight" };
+  const SILKSONG = { id: 115289, name: "Hollow Knight: Silksong" };
+  const HOLLOW_WORLD = { id: 300001, name: "Hollow World: Dark Knight" };
 
-    expect(bodies[0]).toContain('search "holl";');
-    expect(bodies[0]).not.toContain("name ~");
+  it.each(["holl", "hollo", "hollow kni"])("Palabra a medio escribir: «%s»", async (text) => {
+    const bodies = serveSearch([HOLLOW_KNIGHT, SILKSONG], []);
+
+    const results = await adapterWith().search(text);
+
+    expect(bodies[0]).toContain(`where name ~ "${text}"*`);
+    expect(bodies[1]).toContain(`search "${text}";`);
+    expect(results[0]?.title).toBe("Hollow Knight");
+  });
+
+  it("Primero lo que empieza igual", async () => {
+    serveSearch([HOLLOW_KNIGHT, SILKSONG], [HOLLOW_WORLD, HOLLOW_KNIGHT]);
+
+    const results = await adapterWith().search("hollow knight");
+
+    expect(results.map(({ title }) => title)).toEqual(["Hollow Knight", "Hollow Knight: Silksong", "Hollow World: Dark Knight"]);
+  });
+
+  it("un juego que vuelve en las dos consultas aparece una sola vez", async () => {
+    serveSearch([HOLLOW_KNIGHT], [HOLLOW_KNIGHT]);
+
+    const results = await adapterWith().search("hollow knight");
+
+    expect(results).toHaveLength(1);
+  });
+
+  it("el total no pasa de 10", async () => {
+    const prefix = Array.from({ length: 8 }, (_, index) => ({ id: index + 1, name: `Hollow ${index + 1}` }));
+    const words = Array.from({ length: 8 }, (_, index) => ({ id: index + 101, name: `Knight ${index + 1}` }));
+    serveSearch(prefix, words);
+
+    const results = await adapterWith().search("hollow knight");
+
+    expect(results).toHaveLength(10);
+    expect(results.slice(0, 8).map(({ igdbId }) => igdbId)).toEqual(prefix.map(({ id }) => id));
   });
 
   it("escapa las comillas también en la búsqueda por prefijo", async () => {

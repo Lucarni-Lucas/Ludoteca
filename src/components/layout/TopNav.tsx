@@ -35,13 +35,16 @@ export function TopNav({ activeSection, avatarInitial, settingsActive }: TopNavP
           ))}
         </nav>
         <div className={styles.tools}>
-          <form action="/check" method="get" role="search" className={styles.searchForm}>
-            <label className={styles.search}>
-              <SearchIcon />
-              <span className={styles.visuallyHidden}>{t("search")}</span>
-              <input type="search" name="q" placeholder={t("searchPlaceholder")} className={styles.searchInput} />
-            </label>
-          </form>
+          {/* En «¿Lo tengo?» el buscador es la pantalla: dos controles no hacen lo mismo (Escritorio-LoTengo.dc.html). */}
+          {activeSection === "check" ? null : (
+            <form action="/check" method="get" role="search" className={styles.searchForm}>
+              <label className={styles.search}>
+                <SearchIcon />
+                <span className={styles.visuallyHidden}>{t("search")}</span>
+                <input type="search" name="q" placeholder={t("searchPlaceholder")} className={styles.searchInput} />
+              </label>
+            </form>
+          )}
           <Link href="/add" className={styles.add}>
             <PlusIcon />
             {t("addGame")}

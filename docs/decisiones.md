@@ -104,13 +104,15 @@ El detalle está en [`CLAUDE.md`](../CLAUDE.md). En resumen:
 ```
 catalog_game        compartido: lo que viene de IGDB
   igdb_id (único), title, year, developer, cover_url, page_url,
-  estimated_hours, endless (sugerido), parent_id (para ediciones)
+  estimated_hours, endless (sugerido), parent_id (para ediciones),
+  alternative_names (los otros nombres de IGDB, para «¿Lo tengo?»; vacío = todavía no se pidieron)
   los cargados a mano: source = manual + owner_id (solo los ve quien los creó)
 
 library_game        de cada usuario
   user_id, catalog_game_id (único por usuario), status_id, status_since,
   score (0.0–10.0, opcional), review, not_interested, played_minutes_manual,
   correcciones propias: estimated_hours, endless, cover_url
+  warn_duplicate: «Avisar si está repetido», prendido por defecto (`06`)
   hltb_hours: duración principal de HowLongToBeat que trajo IGN (no es una corrección)
 
 copy                cómo lo tenés (de 0 a n por juego)
@@ -119,7 +121,7 @@ copy                cómo lo tenés (de 0 a n por juego)
   store_game_id (ej. el appid de Steam), origin: sync | import | manual,
   única (user_id, store_id, store_game_id): las copias a mano, sin ID, no chocan,
   acquired_on, playtime_minutes (lo que dice la tienda), family_owner,
-  subscription_id, intentional_duplicate,
+  subscription_id,
   lost_at, lost_reason: left_family | subscription_ended | sold | other,
   store_account_id (de qué cuenta de la tienda vino), missing_since (desde cuándo la sincronización no la ve)
 
@@ -139,7 +141,7 @@ journal_entry       el diario
 journal_entry_reason  muchos a muchos con reason
 
 tag, game_tag       etiquetas libres
-price_seen          dónde comprarlo: library_game_id, store_id, url, price, currency, seen_on
+price_seen          dónde comprarlo: library_game_id, store_id (lo único obligatorio), url, price con su currency, seen_on
 subscription        name, price, currency, period_months, renews,
                     next_charge_on, expires_on, started_on, ended_on
 
@@ -202,9 +204,11 @@ import_entry        un juego a revisar por cada juego de IGDB (o por fila que no
 | GOG y Microsoft Store | No se sincronizan solas en la v1 (el diseño las mostraba como sincronizadas). GOG entra por la importación de Playnite; Microsoft Store se carga a mano. |
 | Tiendas (desde `05`) | Cuentan solo los juegos visibles: una tienda está en «Importadas o a mano» si tiene al menos un juego que no está oculto. «Sin conectar» son las tiendas conocidas sin juegos visibles, salvo Game Pass, que se maneja en Suscripciones; se muestran como lista, sin acción. Una tienda propia sin juegos visibles no aparece. La sección «Avisos» del diseño llega con `06` y `09`. |
 | Filtro de tiendas de la biblioteca (desde `05`) | Ofrece las tiendas de los juegos que se ven según «Ocultos»: con «No mostrar», una tienda con todos sus juegos ocultos no aparece. |
-| Sincronización con Steam (desde `05`) | Una vez por día (cron) y con «Sincronizar ahora». Actualiza las horas, avisa los juegos que ya no aparecen sin marcarlos y suma los nuevos en Jugando (si se jugaron en las últimas dos semanas) o Backlog, como «Steam · Comprado». Suma juegos recién con la carga inicial hecha: al confirmar la primera importación de Steam de esa cuenta, o al conectarla o traerla de nuevo sin que quede nada para revisar. El cartel «Confirmá la importación…» aparece solo si falta la carga y hay juegos de Steam esperando en Importar. Nunca cambia tipo, estado, puntaje ni «Oculto», ni toca las copias Familia. Lo que sumó se avisa en Tiendas hasta «Entendido» (`05` design.md). |
+| Sincronización con Steam (desde `05`) | Una vez por día (cron) y con «Sincronizar ahora». Actualiza las horas, avisa los juegos que ya no aparecen sin marcarlos y suma los nuevos en Jugando (si se jugaron en las últimas dos semanas) o Backlog, como «Steam · Comprado». Suma juegos recién con la carga inicial hecha: al confirmar la primera importación de Steam de esa cuenta, o al conectarla o traerla de nuevo sin que quede nada para revisar. El cartel «Confirmá la importación…» aparece solo si falta la carga y hay juegos de Steam esperando en Importar. Nunca cambia tipo, estado, puntaje ni «Oculto», ni toca las copias Familia. Una copia propia nueva vuelve a prender «Avisar si está repetido» en su juego (`06`). Lo que sumó se avisa en Tiendas hasta «Entendido» (`05` design.md). |
 | Fecha en que conseguiste un juego | Opcional: ni Steam ni Playnite la informan. |
-| Monedas | Código ISO libre; ARS y USD como sugerencias. Los totales se agrupan por código. |
+| Juegos repetidos (desde `06`) | Un juego está repetido si tiene dos o más copias propias vigentes y «Avisar si está repetido» prendido. La biblioteca los resume en un solo aviso plegado, con «No avisar más» por juego y «No avisar por ninguno»; la portada no lleva marca. «Avisar si está repetido» se prende y se apaga en la ficha, y vuelve a prenderse con cada copia propia nueva, venga de la ficha, de «Agregar juego», de la importación o de la sincronización de Steam. Reemplaza a la copia «Fue a propósito»: `copy.intentional_duplicate` no existe. |
+| Monedas (desde `06`) | Se eligen de una lista con todas las monedas que conoce el navegador, cada una con su código y su nombre en el idioma de la interfaz («ARS · Peso argentino»), ARS y USD primero y un buscador. El servidor solo exige un código de tres letras. Los totales se agrupan por código. |
+| Búsqueda de «Agregar juego» (desde `06`) | Desde 2 letras busca por el comienzo del nombre y por palabras, y pone primero lo que empieza igual: «hollow kni» encuentra Hollow Knight. |
 | Sin conexión | Solo lectura: biblioteca, fichas y «¿Lo tengo?». |
 
 ---
@@ -277,7 +281,7 @@ Decisiones chicas que tomé para poder escribir las specs. Si alguna no te cierr
 - **«Dónde comprarlo»:** el aviso de «puede haber cambiado» aparece cuando el precio tiene más de 30 días.
 - **Aviso de bajadas de precio:** se muestra deshabilitado, como «Próximamente», porque el seguimiento automático de precios está fuera de alcance.
 - **Búsquedas recientes de «¿Lo tengo?»:** se guardan en el dispositivo, no en la base.
-- **«Fue a propósito»** en el aviso de duplicado marca como intencional la copia más nueva.
+- **Aviso antes de agregar algo que ya tenés:** pasa a `09`, apagado por defecto. `06` solo avisa en la biblioteca los juegos que ya están repetidos.
 - **Sin conexión:** se puede leer todo, pero las acciones que guardan cambios quedan deshabilitadas, con un aviso.
 - **Detalle de una copia «Otro»:** hasta 40 caracteres.
 - **Nombre propio de una etiqueta del puntaje:** hasta 20 caracteres; vacío vuelve al nombre por defecto.

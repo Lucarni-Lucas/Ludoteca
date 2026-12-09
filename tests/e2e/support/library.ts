@@ -33,13 +33,19 @@ export async function addFromIgdb(page: Page, query: string, title: string): Pro
   return saveIgdbForm(page, await openIgdbForm(page, query, title), title);
 }
 
-export async function addCopy(page: Page, gamePath: string, store: string, kind: string): Promise<void> {
+/** `acquiredOn` es opcional, como en el diálogo: `AAAA-MM-DD`. */
+export async function addCopy(page: Page, gamePath: string, store: string, kind: string, acquiredOn?: string): Promise<void> {
   await page.goto(gamePath);
   await page.getByRole("button", { name: "Agregar otra copia" }).click();
 
   const dialog = page.getByRole("dialog", { name: "Agregar copia" });
   await dialog.getByRole("combobox", { name: "Tienda" }).selectOption({ label: store });
   await dialog.getByRole("button", { name: kind, exact: true }).click();
+
+  if (acquiredOn) {
+    await dialog.getByLabel("Cuándo lo conseguiste (opcional)").fill(acquiredOn);
+  }
+
   await dialog.getByRole("button", { name: "Guardar copia" }).click();
   await expect(dialog).toBeHidden();
 }

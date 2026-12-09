@@ -24,7 +24,7 @@ function byNumber(value: (game: LibraryGame) => number | null, direction: 1 | -1
 }
 
 // Sin localeCompare: el orden tiene que dar igual en el servidor y en el navegador.
-function compareText(left: string, right: string): number {
+export function compareText(left: string, right: string): number {
   if (left === right) {
     return 0;
   }

@@ -1,8 +1,10 @@
 import { avatarInitial } from "@/model/account/avatar";
+import { listDuplicates } from "@/model/copy/duplicate";
 import { requireSessionUser } from "@/security/session";
 import { getLibraryService } from "@/service/game/instance";
 import { getStatusService } from "@/service/status/instance";
 
+import { DuplicateNoticeSection } from "./duplicate-notice-section";
 import { LibraryScreen } from "./library-screen";
 
 // Usa la base: corta mucho antes de los 300 s por defecto de Vercel (design.md §17).
@@ -39,6 +41,8 @@ export default async function LibraryPage({ searchParams }: LibraryPageProps) {
       statusGroups={statusGroups}
       avatarInitial={avatarInitial(user)}
       initialSearch={toSearch(params)}
+      // Se calcula acá sobre toda la biblioteca: viaja solo la lista corta, y el aviso no cambia al filtrar.
+      notice={<DuplicateNoticeSection duplicates={listDuplicates(games)} />}
     />
   );
 }

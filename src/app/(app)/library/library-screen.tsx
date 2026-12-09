@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 
 import { AddGameShortcut } from "@/components/layout/AddGameShortcut";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -35,6 +35,8 @@ type LibraryScreenProps = Readonly<{
   statusGroups: readonly StatusGroupView[];
   avatarInitial: string;
   initialSearch: string;
+  /** El aviso de juegos repetidos (`06` design.md §10), arriba de la grilla. */
+  notice?: ReactNode;
 }>;
 
 function Header({
@@ -62,7 +64,7 @@ function Header({
   );
 }
 
-export function LibraryScreen({ games, statusGroups, avatarInitial, initialSearch }: LibraryScreenProps) {
+export function LibraryScreen({ games, statusGroups, avatarInitial, initialSearch, notice }: LibraryScreenProps) {
   const t = useTranslations("library");
   const { filters, sort, setFilters, setSort, clearFilters } = useLibraryFilters(initialSearch);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -129,6 +131,8 @@ export function LibraryScreen({ games, statusGroups, avatarInitial, initialSearc
           onCancel={selection.stop}
         />
       ) : null}
+
+      {notice}
 
       <div className={styles.columns}>
         <aside className={styles.filters}>

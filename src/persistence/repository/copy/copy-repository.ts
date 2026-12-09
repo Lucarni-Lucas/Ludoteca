@@ -12,6 +12,7 @@ import { toNewCopyRow, toStoreCopyRecord } from "@/persistence/mapper/copy/copy-
 import { copy } from "@/persistence/sql/copy/copy";
 import { catalogGame } from "@/persistence/sql/game/catalog-game";
 import { libraryGame } from "@/persistence/sql/game/library-game";
+import { rearmDuplicateWarning } from "@/persistence/repository/game/duplicate-warning-writer";
 
 export type CopyRepository = Readonly<{
   addCopy(userId: string, gameId: string, value: NewCopy): Promise<void>;
@@ -62,7 +63,11 @@ export function createCopyRepository(db: Database): CopyRepository {
     addCopy(userId, gameId, value) {
       return db.transaction(async (tx) => {
         await assertOwnGame(tx, userId, gameId);
-        await tx.insert(copy).values(toNewCopyRow(userId, gameId, value));
+        const added = await tx
+          .insert(copy)
+          .values(toNewCopyRow(userId, gameId, value))
+          .returning({ libraryGameId: copy.libraryGameId, kind: copy.kind });
+        await rearmDuplicateWarning(tx, userId, added);
       });
     },
 

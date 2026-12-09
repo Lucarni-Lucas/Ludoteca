@@ -1,10 +1,11 @@
 import type { IgdbEnv } from "@/config/env";
-import type { IgdbGameData, IgdbSearchResult } from "@/model/game/catalog";
+import type { AlternativeNames, IgdbGameData, IgdbSearchResult } from "@/model/game/catalog";
 import type { MatchedGame } from "@/model/import/import-entry";
 import { logger } from "@/shared/logger";
 import { chunk } from "@/shared/chunk";
 
 import type {
+  IgdbAlternativeNamesDto,
   IgdbBatchGameDto,
   IgdbBatchTimeToBeatDto,
   IgdbExternalGameDto,
@@ -14,7 +15,7 @@ import type {
   IgdbTimeToBeatDto,
 } from "./dto/igdb-dto";
 import { IgdbRateLimitError, IgdbTimeoutError, IgdbUnavailableError } from "./errors";
-import { toGameData, toMatchedGame, toSearchResult } from "./igdb-mapper";
+import { toAlternativeNames, toGameData, toMatchedGame, toSearchResult } from "./igdb-mapper";
 import { createIgdbTokenProvider, type IgdbTokenStore } from "./igdb-token";
 
 const DEFAULT_TIMEOUT_MS = 8000;
@@ -27,7 +28,7 @@ const OWNABLE_GAME_TYPES = "(0,4,8,9,10,11)";
 const SEARCH_FILTER = `(game_type = ${OWNABLE_GAME_TYPES} | version_parent != null)`;
 /**
  * `search` de IGDB busca palabras enteras: con «hol» no encuentra «Hollow Knight» (verificado contra IGDB real).
- * Hasta este largo se busca por el comienzo del nombre, ordenado por popularidad.
+ * En la importación, hasta este largo se busca por el comienzo del nombre, ordenado por popularidad.
  */
 const MAX_PREFIX_SEARCH_LENGTH = 3;
 const SEARCH_FIELDS = "fields name,first_release_date,cover.image_id,version_parent;";
@@ -40,6 +41,7 @@ const GAME_FIELDS = [
   "version_parent",
   "involved_companies.developer",
   "involved_companies.company.name",
+  "alternative_names.name",
 ].join(",");
 
 // IGDB acepta 4 pedidos por segundo: entre uno y otro, al menos esto (design.md §7).
@@ -63,6 +65,8 @@ export type IgdbAdapter = Readonly<{
   searchMany(titles: readonly string[]): Promise<ReadonlyMap<string, readonly IgdbSearchResult[]>>;
   /** Los datos de cada juego pedido; una edición trae los de su juego base. */
   getGamesData(igdbIds: readonly number[]): Promise<ReadonlyMap<number, MatchedGame>>;
+  /** Los nombres alternativos de cada juego que IGDB devuelve; los que no conoce no vienen. */
+  getAlternativeNames(igdbIds: readonly number[]): Promise<readonly AlternativeNames[]>;
 }>;
 
 /** El reloj y la espera de la separación entre pedidos; los tests los reemplazan. */
@@ -114,20 +118,35 @@ function escapeSearchText(text: string): string {
   return text.replaceAll("\\", String.raw`\\`).replaceAll('"', String.raw`\"`);
 }
 
-function searchBody(text: string): string {
-  const escaped = escapeSearchText(text);
-  const limit = `limit ${SEARCH_LIMIT};`;
+/** Los juegos cuyo nombre empieza con lo escrito, aunque corte una palabra a la mitad («hollow kni»). */
+function prefixSearchBody(text: string): string {
+  return [
+    SEARCH_FIELDS,
+    `where name ~ "${escapeSearchText(text)}"* & ${SEARCH_FILTER};`,
+    "sort total_rating_count desc;",
+    `limit ${SEARCH_LIMIT};`,
+  ].join(" ");
+}
 
-  if (Array.from(text).length <= MAX_PREFIX_SEARCH_LENGTH) {
-    return [
-      SEARCH_FIELDS,
-      `where name ~ "${escaped}"* & ${SEARCH_FILTER};`,
-      "sort total_rating_count desc;",
-      limit,
-    ].join(" ");
-  }
+/** La búsqueda de IGDB por palabras enteras, que encuentra lo que no empieza igual. */
+function wordsSearchBody(text: string): string {
+  return [`search "${escapeSearchText(text)}";`, SEARCH_FIELDS, `where ${SEARCH_FILTER};`, `limit ${SEARCH_LIMIT};`].join(" ");
+}
 
-  return [`search "${escaped}";`, SEARCH_FIELDS, `where ${SEARCH_FILTER};`, limit].join(" ");
+function importSearchBody(text: string): string {
+  return Array.from(text).length <= MAX_PREFIX_SEARCH_LENGTH ? prefixSearchBody(text) : wordsSearchBody(text);
+}
+
+/**
+ * Primero lo que empieza igual, después lo que solo contiene las palabras, sin repetir y hasta 10
+ * (`06` design.md §13): «hollow knight» da Hollow Knight y Silksong antes que «Hollow World: Dark Knight».
+ */
+export function mergeSearchResults(
+  prefix: readonly IgdbSearchResult[],
+  words: readonly IgdbSearchResult[],
+): readonly IgdbSearchResult[] {
+  const seen = new Set(prefix.map((result) => result.igdbId));
+  return [...prefix, ...words.filter((result) => !seen.has(result.igdbId))].slice(0, SEARCH_LIMIT);
 }
 
 function toProviderError(error: unknown): Error {
@@ -282,7 +301,7 @@ export function createIgdbAdapter({
       const found = await searchExactNames(unique);
 
       for (const title of unique.filter((value) => !found.has(value))) {
-        found.set(title, (await query<IgdbSearchGameDto>("games", searchBody(title))).map(toSearchResult));
+        found.set(title, (await query<IgdbSearchGameDto>("games", importSearchBody(title))).map(toSearchResult));
       }
 
       return found;
@@ -313,9 +332,25 @@ export function createIgdbAdapter({
       return games;
     },
 
+    async getAlternativeNames(igdbIds) {
+      const found: AlternativeNames[] = [];
+
+      for (const ids of chunk([...new Set(igdbIds)], MAX_RESULTS)) {
+        const body = `fields alternative_names.name; where id = (${ids.join(",")}); limit ${MAX_RESULTS};`;
+        found.push(...(await query<IgdbAlternativeNamesDto>("games", body)).map(toAlternativeNames));
+      }
+
+      return found;
+    },
+
+    /**
+     * Dos pedidos, uno detrás del otro y con la espera entre pedidos: `multiquery` no acepta `search` (con una
+     * consulta `search` adentro, IGDB devuelve vacío todo el pedido; verificado contra IGDB real, `06` design.md §13).
+     */
     async search(text, signal) {
-      const games = await query<IgdbSearchGameDto>("games", searchBody(text), signal);
-      return games.map(toSearchResult);
+      const prefix = await query<IgdbSearchGameDto>("games", prefixSearchBody(text), signal);
+      const words = await query<IgdbSearchGameDto>("games", wordsSearchBody(text), signal);
+      return mergeSearchResults(prefix.map(toSearchResult), words.map(toSearchResult));
     },
 
     async getGame(igdbId) {

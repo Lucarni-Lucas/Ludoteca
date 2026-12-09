@@ -13,11 +13,20 @@ export type IgdbInvolvedCompanyDto = Readonly<{
   company?: Readonly<{ name?: string }>;
 }>;
 
+export type IgdbAlternativeNameDto = Readonly<{ name?: string }>;
+
 export type IgdbGameDto = IgdbSearchGameDto &
   Readonly<{
     url?: string;
     involved_companies?: readonly IgdbInvolvedCompanyDto[];
+    alternative_names?: readonly IgdbAlternativeNameDto[];
   }>;
+
+/** Solo los nombres alternativos de un juego, para completar los del catálogo. */
+export type IgdbAlternativeNamesDto = Readonly<{
+  id: number;
+  alternative_names?: readonly IgdbAlternativeNameDto[];
+}>;
 
 export type IgdbTimeToBeatDto = Readonly<{
   normally?: number;

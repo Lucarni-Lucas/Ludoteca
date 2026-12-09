@@ -1,0 +1,62 @@
+/* El bloque «Dónde comprarlo» de Movil-LoTengo y Escritorio-LoTengo. */
+.buy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  padding: var(--space-14);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.label {
+  font: 500 var(--text-10-5) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-warning);
+}
+
+.main {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-10);
+}
+
+.store {
+  font-weight: 600;
+}
+
+.price {
+  font: 500 var(--text-18) / 1 var(--font-mono);
+}
+
+.seen {
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+@media (min-width: 768px) {
+  .buy {
+    padding: var(--space-16);
+  }
+
+  .store {
+    font-size: var(--text-16);
+  }
+
+  .price {
+    font-size: var(--text-22);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}

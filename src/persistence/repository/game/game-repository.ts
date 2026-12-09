@@ -16,10 +16,12 @@ import { toStatus } from "@/persistence/mapper/status/status-mapper";
 import { copy } from "@/persistence/sql/copy/copy";
 import { catalogGame } from "@/persistence/sql/game/catalog-game";
 import { libraryGame } from "@/persistence/sql/game/library-game";
+import { priceSeen } from "@/persistence/sql/game/price-seen";
 import { status } from "@/persistence/sql/status/status";
 import { store } from "@/persistence/sql/store/store";
 
 import { upsertIgdbCatalogs } from "./catalog-writer";
+import { groupPricesSeenByGame, selectPricesSeen } from "./price-seen-repository";
 import { writeStatusChange } from "./status-change-writer";
 
 export type GameRepository = Readonly<{
@@ -34,6 +36,8 @@ export type GameRepository = Readonly<{
   updateScore(userId: string, gameId: string, score: number | null): Promise<void>;
   updatePlayedMinutes(userId: string, gameId: string, minutes: number | null): Promise<void>;
   setHidden(userId: string, gameIds: readonly string[], hidden: boolean): Promise<void>;
+  /** «Avisar si está repetido»; como `setHidden`, ignora los ids que no son del usuario. */
+  setDuplicateWarning(userId: string, gameIds: readonly string[], on: boolean): Promise<void>;
   linkToIgdb(userId: string, game: Pick<LibraryGame, "id" | "catalogGameId">, data: IgdbGameData): Promise<void>;
   updateCatalogFromIgdb(catalogGameId: string, data: IgdbGameData): Promise<void>;
   removeFromLibrary(userId: string, plan: GameRemovalPlan): Promise<void>;
@@ -153,13 +157,17 @@ async function repointToIgdbRow(
 export function createGameRepository(db: Database): GameRepository {
   return {
     async listLibrary(userId) {
-      const [games, copies] = await Promise.all([
+      const [games, copies, prices] = await Promise.all([
         selectGames(db).where(eq(libraryGame.userId, userId)),
         listCopyRows(db, userId),
+        selectPricesSeen(db).where(eq(priceSeen.userId, userId)),
       ]);
       const copiesByGame = groupCopiesByGame(copies);
+      const pricesByGame = groupPricesSeenByGame(prices);
 
-      return games.map((row) => toLibraryGame(row, toStatus(row.status), copiesByGame.get(row.library.id) ?? []));
+      return games.map((row) =>
+        toLibraryGame(row, toStatus(row.status), copiesByGame.get(row.library.id) ?? [], pricesByGame.get(row.library.id)),
+      );
     },
 
     async findById(userId, gameId) {
@@ -171,8 +179,16 @@ export function createGameRepository(db: Database): GameRepository {
         return null;
       }
 
-      const copies = await selectCopies(db).where(and(eq(copy.libraryGameId, gameId), eq(copy.userId, userId)));
-      return toLibraryGame(row, toStatus(row.status), groupCopiesByGame(copies).get(gameId) ?? []);
+      const [copies, prices] = await Promise.all([
+        selectCopies(db).where(and(eq(copy.libraryGameId, gameId), eq(copy.userId, userId))),
+        selectPricesSeen(db).where(and(eq(priceSeen.libraryGameId, gameId), eq(priceSeen.userId, userId))),
+      ]);
+      return toLibraryGame(
+        row,
+        toStatus(row.status),
+        groupCopiesByGame(copies).get(gameId) ?? [],
+        groupPricesSeenByGame(prices).get(gameId),
+      );
     },
 
     async findOwnedMarks(userId, igdbIds) {
@@ -248,6 +264,13 @@ export function createGameRepository(db: Database): GameRepository {
       await db
         .update(libraryGame)
         .set({ hidden })
+        .where(and(eq(libraryGame.userId, userId), inArray(libraryGame.id, [...gameIds])));
+    },
+
+    async setDuplicateWarning(userId, gameIds, on) {
+      await db
+        .update(libraryGame)
+        .set({ warnDuplicate: on })
         .where(and(eq(libraryGame.userId, userId), inArray(libraryGame.id, [...gameIds])));
     },
 

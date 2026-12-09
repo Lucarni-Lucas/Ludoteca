@@ -22,6 +22,8 @@ type IgdbAddDialogProps = Readonly<{
   pending: boolean;
   errorMessage: string | null;
   onSave: (values: EntryValues) => void;
+  /** «Ya lo tengo en otro lado»: arranca con una copia para completar. */
+  startWithCopy?: boolean;
 }>;
 
 /**
@@ -37,9 +39,10 @@ export function IgdbAddDialog({
   pending,
   errorMessage,
   onSave,
+  startWithCopy = false,
 }: IgdbAddDialogProps) {
   const t = useTranslations();
-  const entry = useEntryForm(statusGroups);
+  const entry = useEntryForm(statusGroups, startWithCopy ? 1 : 0);
 
   return (
     <Modal

@@ -36,6 +36,13 @@
   /* La familia de Steam: lo que «no es tuyo» (Escritorio-Tiendas.dc.html). */
   --color-family-border: rgba(255, 198, 107, 0.4);
   --color-family-warning-text: #f4e6cc;
+  /* El aviso de juegos repetidos de la biblioteca (Main.dc.html). */
+  --color-notice-bg: #1c1810;
+  --color-notice-border: #4a3b1e;
+  --color-notice-icon-bg: rgba(255, 198, 107, 0.14);
+  --color-notice-text: #c9bba0;
+  /* El veredicto ámbar de «¿Lo tengo?» (Escritorio-LoTengo.dc.html). */
+  --color-warning-pill-bg: rgba(255, 198, 107, 0.16);
 
   /* Grupos de estados */
   --color-status-in-progress: #c8f25a;
@@ -118,11 +125,13 @@
   --text-28: 28px;
   --text-32: 32px;
   --text-36: 36px;
+  --text-40: 40px;
   --text-44: 44px;
   --text-52: 52px;
   --text-104: 104px;
   --text-page-title: clamp(32px, 4vw, 44px);
   --text-game-title: clamp(36px, 5vw, 60px);
+  --text-check-title: clamp(34px, 4.5vw, 52px);
 
   --tracking-tight: -0.03em;
   --tracking-brand: -0.02em;
@@ -155,7 +164,9 @@
   /* Radios */
   --radius-xs: 6px;
   --radius-sm: 8px;
+  --radius-check-cover-mobile: 9px;
   --radius-md: 10px;
+  --radius-notice: 14px;
   --radius-lg: 12px;
   --radius-field-search: 14px;
   --radius-xl: 16px;
@@ -191,6 +202,20 @@
   --cover-form-height: 128px;
   --cover-detail-width-mobile: 120px;
   --cover-detail-height-mobile: 160px;
+  /* La portada y las filas de un resultado de «¿Lo tengo?» (Movil-LoTengo y Escritorio-LoTengo). */
+  --cover-check-width-mobile: 60px;
+  --cover-check-height-mobile: 80px;
+  --cover-check-width: 108px;
+  --cover-check-height: 144px;
+  --verdict-height-mobile: 26px;
+  --verdict-height: 28px;
+  --check-copy-height: 48px;
+  --check-search-height: 64px;
+  /* El lienzo de «¿Lo tengo?» es más angosto que el de la biblioteca (Escritorio-LoTengo.dc.html). */
+  --check-max-width: 1040px;
+  --notice-icon-size: 40px;
+  /* La lista de monedas se desplaza adentro del diálogo. */
+  --currency-list-max-height: 264px;
   --filter-column-width: 230px;
   --detail-column-max: 340px;
   --dialog-width: 560px;

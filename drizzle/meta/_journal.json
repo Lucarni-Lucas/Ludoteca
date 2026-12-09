@@ -127,6 +127,13 @@
       "when": 1796015366506,
       "tag": "0017_backfill_steam_initial_load",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796851465359,
+      "tag": "0018_add_duplicates_alternative_names_price_seen",
+      "breakpoints": true
     }
   ]
 }

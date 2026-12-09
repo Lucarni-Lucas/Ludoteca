@@ -17,6 +17,7 @@ import { importItem } from "@/persistence/sql/import/import-item";
 import { store } from "@/persistence/sql/store/store";
 import { storeConnection } from "@/persistence/sql/store/store-connection";
 import { chunk } from "@/shared/chunk";
+import { rearmDuplicateWarning } from "@/persistence/repository/game/duplicate-warning-writer";
 
 const INSERT_CHUNK_SIZE = 500;
 
@@ -122,8 +123,13 @@ async function insertCopies(
   });
 
   for (const values of chunk(rows, INSERT_CHUNK_SIZE)) {
-    // Una copia que ya estaba (misma tienda e ID en la tienda) no se duplica.
-    await tx.insert(copy).values(values).onConflictDoNothing();
+    // Una copia que ya estaba (misma tienda e ID en la tienda) no se duplica, ni vuelve a prender el aviso.
+    const inserted = await tx
+      .insert(copy)
+      .values(values)
+      .onConflictDoNothing()
+      .returning({ libraryGameId: copy.libraryGameId, kind: copy.kind });
+    await rearmDuplicateWarning(tx, userId, inserted);
   }
 }
 

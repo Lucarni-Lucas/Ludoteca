@@ -1,6 +1,7 @@
 import type { Copy } from "@/model/copy/copy";
 import type { CatalogGameData, IgdbGameData } from "@/model/game/catalog";
 import type { LibraryGame } from "@/model/game/library-game";
+import type { PriceSeen } from "@/model/game/price-seen";
 import type { Status } from "@/model/status/status";
 import type { catalogGame } from "@/persistence/sql/game/catalog-game";
 import type { libraryGame } from "@/persistence/sql/game/library-game";
@@ -14,7 +15,12 @@ export type GameRow = Readonly<{
   catalog: CatalogRow;
 }>;
 
-export function toLibraryGame({ library, catalog }: GameRow, status: Status, copies: readonly Copy[]): LibraryGame {
+export function toLibraryGame(
+  { library, catalog }: GameRow,
+  status: Status,
+  copies: readonly Copy[],
+  pricesSeen: readonly PriceSeen[] = [],
+): LibraryGame {
   return {
     id: library.id,
     catalogGameId: catalog.id,
@@ -45,6 +51,11 @@ export function toLibraryGame({ library, catalog }: GameRow, status: Status, cop
     ...(library.hltbHours === null ? {} : { hltbHours: library.hltbHours }),
     // Igual que la duración de HowLongToBeat: solo aparece si la tiene.
     ...(library.hundredPercent ? { hundredPercent: true } : {}),
+    // Solo si IGDB trajo alguno: vacío o todavía sin pedir es lo mismo para quien busca.
+    ...(catalog.alternativeNames?.length ? { alternativeNames: catalog.alternativeNames } : {}),
+    // Prendido es lo de siempre: solo aparece si el usuario lo apagó.
+    ...(library.warnDuplicate ? {} : { warnDuplicate: false }),
+    ...(pricesSeen.length > 0 ? { pricesSeen } : {}),
   };
 }
 
@@ -60,8 +71,13 @@ function toCatalogData(data: CatalogGameData) {
   };
 }
 
+/** Una lista vacía es «IGDB no tiene ninguno»: así el relleno no vuelve a pedirlos (`06` design.md §7). */
+function toAlternativeNames(data: IgdbGameData): string[] {
+  return [...(data.alternativeNames ?? [])];
+}
+
 export function toIgdbCatalogRow(data: IgdbGameData): NewCatalogRow {
-  return { ...toCatalogData(data), igdbId: data.igdbId, source: "igdb" };
+  return { ...toCatalogData(data), igdbId: data.igdbId, source: "igdb", alternativeNames: toAlternativeNames(data) };
 }
 
 export function toManualCatalogRow(ownerId: string, data: CatalogGameData): NewCatalogRow {
@@ -69,5 +85,5 @@ export function toManualCatalogRow(ownerId: string, data: CatalogGameData): NewC
 }
 
 export function toCatalogUpdate(data: IgdbGameData) {
-  return toCatalogData(data);
+  return { ...toCatalogData(data), alternativeNames: toAlternativeNames(data) };
 }

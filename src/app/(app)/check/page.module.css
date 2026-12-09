@@ -1,0 +1,191 @@
+/* Movil-LoTengo.dc.html */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  /* El encabezado mide lo que el avatar (44 px): con 3 px, el subtítulo queda a 8 px del título, como en el diseño. */
+  gap: var(--space-3);
+}
+
+/* El título de esta pantalla es más grande que el de las demás (Movil-LoTengo y Escritorio-LoTengo). */
+.heading h1 {
+  font-size: var(--text-check-title);
+  line-height: 1;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-14);
+}
+
+.wideOnly {
+  display: none;
+}
+
+.searchField {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  height: var(--search-height-mobile);
+  padding: 0 var(--space-6) 0 var(--space-16);
+  border-radius: var(--radius-field-search);
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  color: var(--color-text-muted);
+}
+
+.searchField svg {
+  flex: none;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: var(--field-height-mobile);
+  background: transparent;
+  border: 0;
+  color: var(--color-text);
+  font: 500 var(--text-17) / 1 var(--font-body);
+}
+
+.searchInput::placeholder {
+  color: var(--color-text-faint);
+}
+
+/* La cruz propia reemplaza a la del navegador: dos controles no hacen lo mismo. */
+.searchInput::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.columns {
+  margin-top: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+
+.results {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+
+.results:empty {
+  display: none;
+}
+
+.count {
+  margin: 0;
+  font: 500 var(--text-11) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.tooShort {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Con el buscador vacío, el celu muestra las búsquedas recientes y no el aviso. */
+.tooShort[data-empty="true"] {
+  display: none;
+}
+
+.aside[data-searching="true"] {
+  display: none;
+}
+
+/* Escritorio-LoTengo.dc.html */
+@media (min-width: 768px) {
+  .page {
+    width: 100%;
+    max-width: var(--check-max-width);
+    /* El lienzo de esta pantalla arranca 8 px más abajo que el margen general. */
+    margin: var(--space-8) auto 0;
+    gap: var(--space-24);
+  }
+
+  .heading {
+    gap: var(--space-10);
+  }
+
+  .subtitle {
+    max-width: 60ch;
+    font-size: var(--text-15);
+  }
+
+  .narrowOnly {
+    display: none;
+  }
+
+  .wideOnly {
+    display: inline;
+  }
+
+  .searchField {
+    gap: var(--space-14);
+    height: var(--check-search-height);
+    padding: 0 var(--space-8) 0 var(--space-20);
+    border-radius: var(--radius-xl);
+  }
+
+  .searchInput {
+    height: var(--search-input-height);
+    font-size: var(--text-20);
+  }
+
+  .clear {
+    width: var(--score-button-size);
+    height: var(--score-button-size);
+    border-radius: var(--radius-lg);
+  }
+
+  .columns {
+    margin-top: 0;
+    flex-flow: row wrap;
+    align-items: flex-start;
+    gap: var(--space-32);
+  }
+
+  .results {
+    flex: 999 1 560px;
+    gap: var(--space-16);
+  }
+
+  .results:empty {
+    display: flex;
+  }
+
+  .tooShort[data-empty="true"] {
+    display: block;
+  }
+
+  .aside,
+  .aside[data-searching="true"] {
+    flex: 1 1 260px;
+    display: flex;
+    flex-direction: column;
+  }
+}

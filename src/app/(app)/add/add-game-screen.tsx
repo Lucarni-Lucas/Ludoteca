@@ -26,11 +26,21 @@ const SEARCH_ICON_SIZE = 20;
 type AddGameScreenProps = Readonly<{
   stores: readonly Store[];
   statusGroups: readonly StatusGroupView[];
+  /** Desde «¿Lo tengo?»: el texto buscado y si el alta arranca con una copia (`06` design.md §9). */
+  initialQuery?: string;
+  startWithCopy?: boolean;
 }>;
 
-export function AddGameScreen({ stores, statusGroups }: AddGameScreenProps) {
+/** «Cargar a mano» lleva el título buscado y la copia para completar. */
+function manualHref(title: string, startWithCopy: boolean): string {
+  const params = new URLSearchParams({ ...(title ? { title } : {}), ...(startWithCopy ? { copy: "new" } : {}) });
+  const query = params.toString();
+  return query ? `/add/manual?${query}` : "/add/manual";
+}
+
+export function AddGameScreen({ stores, statusGroups, initialQuery = "", startWithCopy = false }: AddGameScreenProps) {
   const t = useTranslations();
-  const search = useIgdbSearch();
+  const search = useIgdbSearch(initialQuery);
   const add = useServerAction(addFromIgdbAction);
   const [addedGames, setAddedGames] = useState<ReadonlyMap<number, string>>(new Map());
   const [adding, setAdding] = useState<MarkedSearchResult | null>(null);
@@ -91,7 +101,7 @@ export function AddGameScreen({ stores, statusGroups }: AddGameScreenProps) {
             <p className={styles.manualInviteText}>
               {t("add.invite.text")}
             </p>
-            <Link href="/add/manual" className={`${controls.secondary} ${styles.manualLink}`}>
+            <Link href={manualHref(initialQuery.trim(), startWithCopy)} className={`${controls.secondary} ${styles.manualLink}`}>
               {t("add.invite.action")}
             </Link>
           </section>
@@ -102,7 +112,12 @@ export function AddGameScreen({ stores, statusGroups }: AddGameScreenProps) {
             <h2 className={styles.panelTitle}>{t("add.manualTitle")}</h2>
             <p className={styles.panelSubtitle}>{t("add.manualSubtitle")}</p>
           </div>
-          <ManualGameSection stores={stores} statusGroups={statusGroups} />
+          <ManualGameSection
+            stores={stores}
+            statusGroups={statusGroups}
+            initialTitle={initialQuery.trim()}
+            startWithCopy={startWithCopy}
+          />
         </section>
       </div>
 
@@ -118,6 +133,7 @@ export function AddGameScreen({ stores, statusGroups }: AddGameScreenProps) {
           pending={add.pending}
           errorMessage={add.errorMessage}
           onSave={(values) => void saveGame(adding, values)}
+          startWithCopy={startWithCopy}
         />
       ) : null}
     </div>

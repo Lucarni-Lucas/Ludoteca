@@ -1,0 +1,197 @@
+/* Movil-LoTengo.dc.html: la portada al lado del título, y debajo las copias, la nota y dónde comprarlo. */
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "cover heading"
+    "copies copies"
+    "notes notes"
+    "buy buy";
+  align-items: center;
+  gap: var(--space-14);
+  padding: var(--space-16);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.card[data-tone="lime"] {
+  border-color: var(--color-accent-border);
+}
+
+.card[data-tone="amber"] {
+  border-color: var(--color-family-border);
+}
+
+.cover {
+  grid-area: cover;
+  display: flex;
+  align-self: start;
+}
+
+.heading {
+  grid-area: heading;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-7);
+}
+
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  height: var(--verdict-height-mobile);
+  padding: 0 var(--space-10);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-chip-lost);
+  color: var(--color-text);
+  font: 600 var(--text-12) / 1 var(--font-body);
+}
+
+.card[data-tone="lime"] .verdict {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.card[data-tone="amber"] .verdict {
+  background: var(--color-warning-pill-bg);
+  border-color: var(--color-family-border);
+  color: var(--color-warning);
+}
+
+.title {
+  margin: 0;
+  font: 700 var(--text-21) / 1.1 var(--font-heading);
+  letter-spacing: var(--tracking-brand);
+}
+
+.titleLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.titleLink:hover {
+  text-decoration: underline;
+}
+
+.year {
+  color: var(--color-text-muted);
+  font-size: var(--text-13);
+  line-height: 1;
+}
+
+.copies {
+  grid-area: copies;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.copy {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-10);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.store {
+  font-weight: 600;
+  font-size: var(--text-15);
+}
+
+.lostStore {
+  composes: store;
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.copyDetail {
+  color: var(--color-text-muted);
+  font-size: var(--text-13);
+  text-align: right;
+}
+
+.notes {
+  grid-area: notes;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.note,
+.hiddenNote {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-13);
+  line-height: 1.45;
+}
+
+.card[data-tone="amber"] .note {
+  color: var(--color-family-warning-text);
+}
+
+.buy {
+  grid-area: buy;
+}
+
+/* Escritorio-LoTengo.dc.html: la portada, el veredicto con la nota, y las copias con dónde comprarlo. */
+@media (min-width: 768px) {
+  .card {
+    grid-template-columns: auto minmax(220px, 1fr) minmax(300px, 1fr);
+    grid-template-areas:
+      "cover heading copies"
+      "cover notes buy";
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: var(--space-10) var(--space-22);
+    padding: var(--space-22);
+    border-radius: var(--radius-2xl);
+  }
+
+  .card:not(:has(.copies)) {
+    grid-template-areas:
+      "cover heading buy"
+      "cover notes buy";
+  }
+
+  .heading {
+    gap: var(--space-10);
+  }
+
+  .verdict {
+    height: var(--verdict-height);
+    padding: 0 var(--space-12);
+    font-size: var(--text-13);
+  }
+
+  .title {
+    font-size: var(--text-28);
+    line-height: 1.05;
+  }
+
+  .year {
+    font-size: var(--text-14);
+    line-height: 1.5;
+  }
+
+  .copy {
+    gap: var(--space-12);
+    min-height: var(--check-copy-height);
+    padding: 0 var(--space-14);
+  }
+
+  .note,
+  .hiddenNote {
+    font-size: var(--text-14);
+    line-height: 1.5;
+  }
+}

@@ -79,7 +79,31 @@
   font-size: var(--text-44);
 }
 
+.check {
+  flex: none;
+  width: var(--cover-check-width-mobile);
+  height: var(--cover-check-height-mobile);
+  padding: var(--space-7);
+  border-radius: var(--radius-check-cover-mobile);
+}
+
+.check .initials {
+  font-size: var(--text-22);
+}
+
 @media (min-width: 768px) {
+  .check {
+    width: var(--cover-check-width);
+    height: var(--cover-check-height);
+    padding: var(--space-12);
+    border-radius: var(--radius-lg);
+  }
+
+  .check .initials {
+    font-size: var(--text-40);
+    letter-spacing: -0.04em;
+  }
+
   .card {
     width: 100%;
     height: auto;

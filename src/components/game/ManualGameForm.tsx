@@ -36,6 +36,9 @@ type ManualGameFormProps = Readonly<{
   uploadError: string | null;
   onUploadCover: (file: File) => Promise<string | undefined>;
   onSubmit: (values: ManualGameValues) => void;
+  /** El título buscado en «¿Lo tengo?» y si arranca con una copia para completar (`06` design.md §9). */
+  initialTitle?: string;
+  startWithCopy?: boolean;
 }>;
 
 export function ManualGameForm({
@@ -47,14 +50,16 @@ export function ManualGameForm({
   uploadError,
   onUploadCover,
   onSubmit,
+  initialTitle = "",
+  startWithCopy = false,
 }: ManualGameFormProps) {
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(initialTitle);
   const [coverUrl, setCoverUrl] = useState("");
   const [pageUrl, setPageUrl] = useState("");
   const [year, setYear] = useState("");
   const [estimatedHours, setEstimatedHours] = useState("");
   const t = useTranslations();
-  const entry = useEntryForm(statusGroups);
+  const entry = useEntryForm(statusGroups, startWithCopy ? 1 : 0);
   const yearId = useId();
   const durationId = useId();
 

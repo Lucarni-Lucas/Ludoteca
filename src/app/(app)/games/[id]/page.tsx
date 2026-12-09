@@ -5,7 +5,10 @@ import { requireSessionUser } from "@/security/session";
 import { getCopyService } from "@/service/copy/instance";
 import { getLibraryService } from "@/service/game/instance";
 import { getStatusService } from "@/service/status/instance";
+import { clock } from "@/shared/clock";
 
+import { BuySection } from "./buy-section";
+import { DuplicateWarningSection } from "./duplicate-warning-section";
 import { GameScreen } from "./game-screen";
 
 // Usa la base: corta mucho antes de los 300 s por defecto de Vercel (design.md §17).
@@ -35,5 +38,14 @@ export default async function GamePage({ params, searchParams }: GamePageProps) 
     notFound();
   }
 
-  return <GameScreen game={game} statusGroups={statusGroups} stores={stores} openCopyDialog={copy === "new"} />;
+  return (
+    <GameScreen
+      game={game}
+      statusGroups={statusGroups}
+      stores={stores}
+      openCopyDialog={copy === "new"}
+      buy={<BuySection game={game} stores={stores} today={clock.today()} />}
+      duplicateWarning={<DuplicateWarningSection gameId={game.id} warnDuplicate={game.warnDuplicate} />}
+    />
+  );
 }

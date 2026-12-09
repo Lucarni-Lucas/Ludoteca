@@ -22,6 +22,8 @@ export const libraryGame = pgTable(
     hidden: boolean("hidden").notNull().default(false),
     // La marca «100%» de un juego en «Completado» (04 design.md §22).
     hundredPercent: boolean("hundred_percent").notNull().default(false),
+    // «Avisar si está repetido» (06 design.md §10): se apaga desde el aviso o la ficha y se prende con cada copia propia nueva.
+    warnDuplicate: boolean("warn_duplicate").notNull().default(true),
     // En minutos, como copy.playtime_minutes; vacío si no hay total a mano.
     playedMinutesManual: integer("played_minutes_manual"),
     estimatedHours: hoursColumn("estimated_hours"),

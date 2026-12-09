@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { EditGameDialog, type EditGameValues } from "@/components/game/EditGameDialog";
 import { GameCover } from "@/components/game/GameCover";
@@ -29,13 +29,16 @@ type GameScreenProps = Readonly<{
   statusGroups: readonly StatusGroupView[];
   stores: readonly Store[];
   openCopyDialog: boolean;
+  /** «Dónde comprarlo» y «Avisar si está repetido» (`06` design.md §1), debajo de las copias. */
+  buy?: ReactNode;
+  duplicateWarning?: ReactNode;
 }>;
 
 function metaText(game: LibraryGame): string {
   return [game.year, game.developer].filter(Boolean).join(" · ");
 }
 
-export function GameScreen({ game, statusGroups, stores, openCopyDialog }: GameScreenProps) {
+export function GameScreen({ game, statusGroups, stores, openCopyDialog, buy, duplicateWarning }: GameScreenProps) {
   const t = useTranslations("game");
   const [statusOpen, setStatusOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -90,6 +93,8 @@ export function GameScreen({ game, statusGroups, stores, openCopyDialog }: GameS
           </div>
           <div className={styles.copies}>
             <CopiesSection gameId={game.id} copies={game.copies} stores={stores} openAddDialog={openCopyDialog} />
+            {duplicateWarning}
+            {buy}
           </div>
           <div className={styles.facts}>
             <GameFacts game={game} onEdit={() => setEditOpen(true)} onEditPlayed={() => setPlayedOpen(true)} />

@@ -30,9 +30,10 @@ async function requestResults(query: string, signal: AbortSignal, failedMessage:
   }
 }
 
-export function useIgdbSearch() {
+/** `initialQuery` es el texto con el que llega desde «¿Lo tengo?» (`06` design.md §9). */
+export function useIgdbSearch(initialQuery = "") {
   const failedMessage = useTranslations("errors")("IGDB_UNAVAILABLE");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [response, setResponse] = useState<SearchResponse | null>(null);
   const trimmed = query.trim();
   const tooShort = trimmed.length < MIN_QUERY_LENGTH;
