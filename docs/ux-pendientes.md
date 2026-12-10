@@ -18,6 +18,7 @@ Cómo anotar: una línea por cosa, en la sección de su pantalla, con qué pasa 
 - No convence la organización general de la pantalla.
 
 - Las etiquetas de copias de cada tarjeta ocupan distinto alto según cuántas tiendas tenga el juego, y la grilla queda despareja. → En vez de listar las tiendas: «Sin copias» o «N copias», y al dejar el mouse encima (o tocar, en el celu) aparece una ventanita con dónde las tenés.
+- El bloque «Dónde comprarlo» debajo de la tarjeta ocupa mucho y deja las filas de la grilla con separaciones distintas. → En la tarjeta, solo un ícono chico de carrito en la misma fila de etiquetas (sin sumar alto), y al pasar el mouse (o tocar, en el celu) aparece una ventanita con dónde comprarlo y el precio. Completo, en la ficha y en «¿Lo tengo?».
 - Hay tarjetas donde el estado y las horas no entran en el mismo renglón (por ejemplo «Quiero jugarlo» y «Sin empezar» en Limbo). → Todas las tarjetas con la misma estructura y el mismo alto.
 
 ## Ficha de un juego (`/games/[id]`)
@@ -36,6 +37,10 @@ Cómo anotar: una línea por cosa, en la sección de su pantalla, con qué pasa 
 ## Tiendas (`/stores`)
 
 - La pantalla aporta poco: «Importadas o a mano» repite lo que ya se ve en la biblioteca (cuántos juegos hay en cada tienda), con un botón por tienda que lleva a Importar o a agregar un juego (que ya está arriba siempre), y «Sin conectar» lista tiendas donde no hay juegos. Lo único útil es la tarjeta de Steam (sincronizar, desconectar) y el panel de la familia. → Pensar si Tiendas desaparece: la tarjeta de Steam pasa a Importar y el panel de la familia («Salí de la familia»), quizás a Ajustes › Cuenta; si no, se piensa otro lugar.
+
+## ¿Lo tengo? (`/check`)
+
+- Cuando el juego no está en la biblioteca, «Agregar a tu biblioteca» y «Ya lo tengo en otro lado» llevan los dos a «Agregar juego» y solo cambia si aparece una fila de copia: hacen casi lo mismo. → Dejar solo «Agregar a tu biblioteca», que abre «Agregar juego» con el nombre buscado; ahí se cargan las copias si lo tenés.
 
 ## Agregar juego (`/add`)
 
