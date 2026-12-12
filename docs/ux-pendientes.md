@@ -11,6 +11,8 @@ Cómo anotar: una línea por cosa, en la sección de su pantalla, con qué pasa 
 - Al rediseñar, los e2e existentes pasan a leer sus textos del catálogo con t(), en vez de frases en español escritas a mano.
 - La interfaz tiene que explicarse sola: cada grupo o sección, una pregunta corta; cada acción, un nombre que diga qué hace. Los usuarios leen poco: no depender de párrafos de explicación ni de «?» en todos lados.
 - Importar está escondido: se llega desde Ajustes o desde Tiendas. → Ponerlo en la navegación de arriba (y en la de abajo del celu), junto a Biblioteca y Tiendas.
+- A Ajustes solo se llega desde el círculo con la inicial. → Un botón con un engranaje en la barra de arriba, junto a Biblioteca, ¿Lo tengo?, etc.
+- Idea para después de que la prueben otras personas: renombrar las etiquetas del puntaje («Excelente» → «Joya»). Se sacó de `07` por ahora.
 - Nombre visible, ícono y dirección más propios: un nombre simple, atrapante y fácil de recordar, y un ícono que lo represente. El proyecto y el repo siguen llamándose Ludoteca. → Si la dirección sigue siendo gratis, es un subdominio nuevo de `vercel.app`; un dominio propio se paga.
 
 ## Biblioteca (`/library`)

@@ -1,15 +1,15 @@
 ## Purpose
 
-Permitir que el usuario adapte los estados y los motivos a su forma de jugar, sin romper los grupos fijos de los que dependen los filtros y las estadísticas, y anotar por qué pausa o deja un juego.
+Permitir que el usuario adapte los estados y los motivos a su forma de jugar, sin romper los grupos fijos de los que dependen los filtros y las estadísticas, y anotar por qué abandona un juego.
 
 ## ADDED Requirements
 
 ### Requirement: Editar estados
-El sistema SHALL permitir renombrar un estado, cambiarle el color y reordenarlo dentro de su grupo. Un estado por defecto renombrado MUST conservar su función (por ejemplo, «Quiero jugarlo» sigue avisando cuando un juego que no tenés está gratis en Epic).
+El sistema SHALL permitir renombrar un estado y reordenarlo dentro de su grupo. Un estado por defecto renombrado MUST conservar su función. El color de un estado es siempre el de su grupo (con las excepciones de `estados`: «Quiero jugarlo» en ámbar, «Backlog» en gris y «Lo probé» en violeta) y no se puede cambiar.
 
 #### Scenario: Renombrar «Quiero jugarlo»
 - **WHEN** el usuario renombra «Quiero jugarlo» a «Lo próximo»
-- **THEN** los juegos sin copias siguen entrando a «Lo quiero» y muestran «Sin comprar»
+- **THEN** los juegos que estaban en «Quiero jugarlo» se ven en «Lo próximo» y los avisos de juegos gratis los siguen teniendo en cuenta
 
 #### Scenario: Orden en el selector de estado
 - **WHEN** el usuario pone «Rejugando» primero en el grupo En curso
@@ -20,11 +20,11 @@ El sistema SHALL permitir renombrar un estado, cambiarle el color y reordenarlo 
 - **THEN** los filtros de la biblioteca muestran ese grupo en el mismo orden
 
 ### Requirement: Crear estados
-El sistema SHALL permitir crear un estado nuevo dentro de un grupo. Los estados creados por el usuario muestran la marca «TUYO».
+El sistema SHALL permitir crear un estado nuevo dentro de un grupo, que toma el color de su grupo y va al final del grupo. Los estados creados por el usuario muestran la marca «TUYO».
 
 #### Scenario: Estado «Rejugando»
 - **WHEN** el usuario crea «Rejugando» en el grupo En curso
-- **THEN** «Rejugando» aparece en En curso con la marca «TUYO» y se puede asignar a cualquier juego
+- **THEN** «Rejugando» aparece al final de En curso, en verde lima, con la marca «TUYO», y se puede asignar a cualquier juego
 
 ### Requirement: Desactivar estados
 El sistema SHALL permitir desactivar y volver a activar cualquier estado. Un estado desactivado no se ofrece al cambiar de estado ni en la importación, pero los juegos que lo tienen lo conservan. Se dice «desactivar» para no confundirlo con ocultar un juego.
@@ -47,31 +47,24 @@ El sistema SHALL arrancar con los motivos Me aburrió, Muy difícil, Problemas t
 - **WHEN** el usuario quita «Muy difícil», que ya usó en Elden Ring
 - **THEN** «Muy difícil» deja de ofrecerse y el diario de Elden Ring lo sigue mostrando
 
-### Requirement: Estados que piden motivo
-Cada estado SHALL tener una marca que indica si pide motivo. Por defecto la tienen «En pausa», «Abandonado» y «Lo probé», y el usuario puede cambiarla en cualquier estado.
+### Requirement: Formulario al abandonar
+Al pasar un juego a «Abandonado», y solo a ese estado, el sistema SHALL mostrar un formulario opcional que pregunta «¿Por qué lo dejás?», con los motivos (selección múltiple) y una nota, y un «Saltear» bien visible. Las horas jugadas de ese momento se guardan solas. Todo queda en el diario.
 
-#### Scenario: Estado propio que pide motivo
-- **WHEN** el usuario activa «pide motivo» en «Rejugando»
-- **THEN** al pasar un juego a «Rejugando» aparece el formulario de motivo
+#### Scenario: Abandonar con motivo
+- **WHEN** el usuario pasa GTA V, con 14 h jugadas, a «Abandonado» y elige «Me aburrió»
+- **THEN** GTA V queda en «Abandonado» y el diario muestra «Pasó a Abandonado · Me aburrió · con 14 h jugadas»
 
-### Requirement: Formulario al pausar o dejar
-Al pasar un juego a un estado que pide motivo, el sistema SHALL mostrar un formulario opcional con horas jugadas, progreso en %, hasta dónde llegó, motivos (selección múltiple) y nota. Todo se guarda en el diario.
+#### Scenario: Saltear
+- **WHEN** el usuario pasa un juego a «Abandonado» y toca «Saltear»
+- **THEN** el cambio de estado se guarda igual, sin motivo ni nota
 
-#### Scenario: Dejar un juego
-- **WHEN** el usuario pasa GTA V a «Abandonado», elige «Me aburrió» y escribe 14 en horas
-- **THEN** GTA V queda en «Abandonado» y el diario muestra «Me aburrió · a las 14 h»
-
-#### Scenario: Sin completar nada
-- **WHEN** el usuario pasa un juego a «En pausa» y guarda sin completar el formulario
-- **THEN** el cambio de estado se guarda igual
-
-#### Scenario: Título según el estado
-- **WHEN** el estado elegido es del grupo En curso
-- **THEN** el formulario pregunta «¿Por qué lo pausás?», y en el grupo Dejado, «¿Por qué lo dejás?»
+#### Scenario: Otros estados
+- **WHEN** el usuario pasa un juego a «En pausa» o a «Lo probé»
+- **THEN** el estado cambia sin mostrar el formulario
 
 ### Requirement: Motivo en la biblioteca
-Los juegos cuyo último cambio de estado tiene motivo o «hasta dónde llegó» SHALL mostrarlo en su tarjeta de la biblioteca.
+Un juego en «Abandonado» con motivo o nota SHALL mostrar en su tarjeta un ícono «i» chico, en la misma fila de etiquetas y sin agregar alto a la tarjeta. Al pasar el mouse, o al tocarlo en el celu, una ventanita muestra el motivo, las horas y la nota.
 
 #### Scenario: Tarjeta con motivo
-- **WHEN** Elden Ring está en «Lo probé» con el motivo «Muy difícil» a las 3 h
-- **THEN** su tarjeta muestra «Muy difícil · a las 3 h»
+- **WHEN** GTA V está en «Abandonado» con el motivo «Me aburrió» y 14 h jugadas
+- **THEN** su tarjeta muestra el ícono «i», del mismo alto que las demás tarjetas de la fila, y al pasar el mouse se ve «Me aburrió · con 14 h jugadas»

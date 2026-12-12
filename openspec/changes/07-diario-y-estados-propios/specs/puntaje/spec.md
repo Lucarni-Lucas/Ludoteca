@@ -9,7 +9,7 @@ El sistema SHALL mostrar el puntaje con su número y un decimal. Solo si el usua
 
 #### Scenario: Puntaje con etiqueta
 - **WHEN** un juego tiene 9.8 y «Mostrar etiqueta del puntaje» está prendido
-- **THEN** su tarjeta y su ficha muestran «9.8 · Excelente»
+- **THEN** su tarjeta muestra «9.8/10 · Excelente» y su ficha, «9.8 · Excelente»
 
 ## ADDED Requirements
 
@@ -38,18 +38,3 @@ Ajustes SHALL tener el interruptor «Mostrar etiqueta del puntaje», apagado por
 #### Scenario: Prender las etiquetas
 - **WHEN** el usuario prende «Mostrar etiqueta del puntaje»
 - **THEN** la biblioteca y las fichas muestran la etiqueta junto a cada puntaje, sin recargar la página
-
-### Requirement: Renombrar las etiquetas
-El sistema SHALL permitir cambiar desde Ajustes el nombre de la etiqueta de cada rango, sin cambiar el rango. Un nombre vacío vuelve a la etiqueta por defecto. Cada nombre tiene hasta 20 caracteres.
-
-#### Scenario: Renombrar «Excelente»
-- **WHEN** el usuario cambia «Excelente» por «Joya»
-- **THEN** un juego con 9.4 muestra «9.4 · Joya»
-
-#### Scenario: Volver a la etiqueta por defecto
-- **WHEN** el usuario borra el nombre «Joya» y guarda
-- **THEN** la etiqueta de 9.0–9.9 vuelve a ser «Excelente»
-
-#### Scenario: Nombre demasiado largo
-- **WHEN** el usuario escribe un nombre de más de 20 caracteres
-- **THEN** ve «La etiqueta puede tener hasta 20 caracteres» y no se guarda
