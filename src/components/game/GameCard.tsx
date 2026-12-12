@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { CopyChips } from "@/components/copy/CopyChips";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { useStatusText } from "@/components/status/status-text";
 import { ClockIcon } from "@/components/ui/icons";
 import { effectiveCover, formatHours, hasPlayedHours, type LibraryGame, playedHours } from "@/model/game/library-game";
+import { useScoreText } from "@/hooks/use-score-text";
 import { showsWhereToBuy } from "@/model/game/price-seen";
 import { formatScore } from "@/model/game/score";
 
+import { AbandonNote } from "./AbandonNote";
 import { BuyNote } from "./BuyNote";
 import { GameCover } from "./GameCover";
 import styles from "./GameCard.module.css";
@@ -20,6 +22,8 @@ type GameCardProps = Readonly<{
   game: LibraryGame;
   /** En el modo de selección la tarjeta es un botón; `selected` indica si está elegida. */
   selection?: Readonly<{ selected: boolean; onToggle: () => void }>;
+  /** «Mostrar etiqueta del puntaje»: «9.8/10 · Excelente» (`07` design.md §11). */
+  showScoreLabel?: boolean;
 }>;
 
 type CardTranslator = ReturnType<typeof useTranslations<"library.card">>;
@@ -33,8 +37,9 @@ function playedText(game: LibraryGame, t: CardTranslator): string | null {
   return hours > 0 ? t("hours", { hours: formatHours(hours) }) : t("notStarted");
 }
 
-function CardContents({ game }: Readonly<{ game: LibraryGame }>) {
+function CardContents({ game, showScoreLabel = false }: Readonly<{ game: LibraryGame; showScoreLabel?: boolean }>) {
   const t = useTranslations("library.card");
+  const scoreLabel = useScoreText(showScoreLabel).label(game.score);
   const statusText = useStatusText();
   // Cualquier juego sin copias, esté en el estado que esté (`04` design.md §19).
   const notBought = game.copies.length === 0;
@@ -56,6 +61,7 @@ function CardContents({ game }: Readonly<{ game: LibraryGame }>) {
             <span className={styles.score}>
               {formatScore(game.score)}
               <span className={styles.scoreOutOf}>/10</span>
+              {scoreLabel ? <span className={styles.scoreLabel}>{` · ${scoreLabel}`}</span> : null}
             </span>
           )}
         </span>
@@ -74,6 +80,8 @@ function CardContents({ game }: Readonly<{ game: LibraryGame }>) {
           {game.source === "manual" ? <span className={styles.badge}>{t("manual")}</span> : null}
           {game.hidden ? <span className={styles.badge}>{t("hidden")}</span> : null}
           <CopyChips copies={game.copies} notBought={notBought} />
+          {/* El lugar del «i»: el botón va fuera del link y se ubica encima (`07` design.md §8). */}
+          {game.abandonment ? <span className={styles.abandonSpace} aria-hidden="true" /> : null}
         </span>
         {showsWhereToBuy(game) ? <BuyNote prices={game.pricesSeen ?? []} /> : null}
       </span>
@@ -106,12 +114,15 @@ function Wrapper({ game, selection, children }: GameCardProps & Readonly<{ child
 }
 
 /** Un solo DOM para los dos anchos: el CSS la pasa de fila de lista a tarjeta de grilla. */
-export function GameCard({ game, selection }: GameCardProps) {
+export function GameCard({ game, selection, showScoreLabel }: GameCardProps) {
+  const anchor = game.abandonment ? ({ "--abandon-anchor": `--abandon-${game.id}` } as CSSProperties) : undefined;
+
   return (
-    <article className={styles.item}>
+    <article className={styles.item} style={anchor}>
       <Wrapper game={game} selection={selection}>
-        <CardContents game={game} />
+        <CardContents game={game} showScoreLabel={showScoreLabel} />
       </Wrapper>
+      {game.abandonment ? <AbandonNote title={game.title} abandonment={game.abandonment} /> : null}
     </article>
   );
 }

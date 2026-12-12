@@ -1,6 +1,7 @@
 import type { Copy } from "@/model/copy/copy";
 import type { CatalogSource } from "@/model/game/catalog";
 import type { PriceSeen } from "@/model/game/price-seen";
+import type { JournalName } from "@/model/journal/journal-entry";
 import type { Status } from "@/model/status/status";
 
 const MINUTES_PER_HOUR = 60;
@@ -44,6 +45,21 @@ export type LibraryGame = Readonly<{
   warnDuplicate?: boolean;
   /** Dónde comprarlo; solo si hay algo anotado, lo más reciente primero (`06` design.md §11). */
   pricesSeen?: readonly PriceSeen[];
+  /** La suma de las sesiones del diario; solo si hay alguna (`07` design.md §3). */
+  sessionMinutes?: number;
+  /** Lo anotado al pasar a «Abandonado»; solo si el juego sigue ahí y hay motivo o nota (`07` design.md §3). */
+  abandonment?: Abandonment;
+  /** La reseña; solo si tiene (`07` design.md §9). */
+  review?: string;
+  /** Las etiquetas libres; solo si tiene alguna (`07` design.md §10). */
+  tags?: readonly string[];
+}>;
+
+/** El motivo, las horas y la nota del último paso a «Abandonado», con los nombres ya resueltos. */
+export type Abandonment = Readonly<{
+  reasons: readonly JournalName[];
+  playedMinutes: number | null;
+  note: string | null;
 }>;
 
 type GameData = Pick<LibraryGame, "catalog" | "corrections" | "hltbHours">;
@@ -123,18 +139,28 @@ export function toCorrections(game: GameData, form: CorrectionsForm): GameCorrec
   };
 }
 
-type PlayedData = Pick<LibraryGame, "copies" | "manualPlayedMinutes">;
+type PlayedData = Pick<LibraryGame, "copies" | "manualPlayedMinutes" | "sessionMinutes">;
 
-/** El total a mano manda; si no hay, lo que dicen las copias. `07` suma las sesiones del diario. */
-export function playedHours(game: PlayedData): number {
-  const minutes =
-    game.manualPlayedMinutes ?? game.copies.reduce((total, copy) => total + (copy.playtimeMinutes ?? 0), 0);
-  return minutes / MINUTES_PER_HOUR;
+/**
+ * El total a mano manda; si no hay, lo que informan las tiendas; si ninguna informa más de 0 h, la suma de las
+ * sesiones del diario (`07` design.md §5). Una copia en 0 h no tapa las sesiones: el juego se jugó en otro lado.
+ */
+export function playedMinutes(game: PlayedData): number {
+  if (game.manualPlayedMinutes !== null) {
+    return game.manualPlayedMinutes;
+  }
+
+  const store = game.copies.reduce((total, copy) => total + (copy.playtimeMinutes ?? 0), 0);
+  return store > 0 ? store : (game.sessionMinutes ?? store);
 }
 
-/** Un juego sin copias ni total a mano no tiene horas que mostrar, filtrar ni ordenar. */
+export function playedHours(game: PlayedData): number {
+  return playedMinutes(game) / MINUTES_PER_HOUR;
+}
+
+/** Un juego sin copias, sin total a mano y sin sesiones no tiene horas que mostrar, filtrar ni ordenar. */
 export function hasPlayedHours(game: PlayedData): boolean {
-  return game.manualPlayedMinutes !== null || game.copies.length > 0;
+  return game.manualPlayedMinutes !== null || game.copies.length > 0 || game.sessionMinutes !== undefined;
 }
 
 export function isManual(game: Pick<LibraryGame, "source">): boolean {

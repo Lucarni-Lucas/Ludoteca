@@ -150,3 +150,23 @@
     top: calc(var(--space-14) + var(--status-badge-height));
   }
 }
+
+/* El «i» del abandono: su lugar al final de la fila de copias y el ancla del botón (`07` design.md §8). */
+.item {
+  position: relative;
+  --abandon-mark-size: 18px;
+}
+
+.abandonSpace {
+  flex: none;
+  align-self: center;
+  width: var(--abandon-mark-size);
+  height: var(--abandon-mark-size);
+  anchor-name: var(--abandon-anchor);
+}
+
+/* « · Excelente», con el interruptor prendido, después del puntaje de siempre. */
+.scoreLabel {
+  color: var(--color-text-muted);
+  font: 500 var(--text-12) / 1 var(--font-body);
+}

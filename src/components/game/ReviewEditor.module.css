@@ -1,0 +1,39 @@
+/* «Tu reseña» de Movil-Juego (etiqueta chica) y Escritorio-Juego (título de sección). */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.title {
+  color: var(--color-text-muted);
+  font: 500 var(--text-11) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.text {
+  padding: var(--space-14);
+  border-radius: var(--radius-notice);
+  line-height: 1.45;
+}
+
+.save {
+  align-self: flex-start;
+}
+
+@media (min-width: 768px) {
+  .title {
+    color: var(--color-text);
+    font: 700 var(--text-22) / 1.2 var(--font-heading);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .text {
+    padding: var(--space-16);
+    border-radius: var(--radius-xl);
+    line-height: 1.5;
+  }
+}

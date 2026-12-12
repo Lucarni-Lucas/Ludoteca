@@ -9,17 +9,22 @@ import { GameFacts, GameHeaderFacts } from "@/components/game/GameFacts";
 import { PlayedHoursDialog } from "@/components/game/PlayedHoursDialog";
 import { ScoreControl } from "@/components/game/ScoreControl";
 import { BackLink } from "@/components/layout/BackLink";
+import type { AbandonFormValues } from "@/components/status/AbandonForm";
 import { StatusCard } from "@/components/status/StatusCard";
 import { StatusDialog } from "@/components/status/StatusDialog";
 import { HELP } from "@/components/ui/help-texts";
 import { HelpTip } from "@/components/ui/HelpTip";
 import { useServerAction } from "@/hooks/use-server-action";
 import { effectiveCover, effectiveEndless, isManual, type LibraryGame } from "@/model/game/library-game";
-import type { MarkChoice, StatusGroupView } from "@/model/status/status";
+import type { Reason } from "@/model/status/reason";
+import { isAbandoned, type MarkChoice, type StatusGroupView } from "@/model/status/status";
+import { selectableStatuses } from "@/model/status/status-edit";
 import type { Store } from "@/model/store/store";
+import type { ActionResult } from "@/shared/action-result";
 
 import { uploadCoverAction } from "../../add/actions";
 import { changeStatusAction, setPlayedHoursAction, setScoreAction, updateCorrectionsAction } from "./actions";
+import type { AbandonNoteFormInput } from "./game-schemas";
 import { AdminSection } from "./admin-section";
 import { CopiesSection } from "./copies-section";
 import styles from "./page.module.css";
@@ -32,19 +37,49 @@ type GameScreenProps = Readonly<{
   /** «Dónde comprarlo» y «Avisar si está repetido» (`06` design.md §1), debajo de las copias. */
   buy?: ReactNode;
   duplicateWarning?: ReactNode;
+  /** El diario (`07` design.md §4), debajo del estado y el puntaje. */
+  journal?: ReactNode;
+  /** Las etiquetas, debajo del título, y la reseña, debajo del diario (`07` design.md §1). */
+  tags?: ReactNode;
+  review?: ReactNode;
+  /** «Mostrar etiqueta del puntaje», de los ajustes de la cuenta. */
+  showScoreLabel?: boolean;
+  /**
+   * Los motivos vigentes y la acción de «¿Por qué lo dejás?» (`07` design.md §7). Sin ellos, pasar a «Abandonado»
+   * cierra la ventana como cualquier otro estado.
+   */
+  abandon?: Readonly<{ reasons: readonly Reason[]; note: NoteAbandon }>;
 }>;
+
+type NoteAbandon = (gameId: string, values: AbandonNoteFormInput) => Promise<ActionResult<void>>;
+
+const NO_NOTE: NoteAbandon = async () => ({ ok: true, data: undefined });
 
 function metaText(game: LibraryGame): string {
   return [game.year, game.developer].filter(Boolean).join(" · ");
 }
 
-export function GameScreen({ game, statusGroups, stores, openCopyDialog, buy, duplicateWarning }: GameScreenProps) {
+export function GameScreen({
+  game,
+  statusGroups,
+  stores,
+  openCopyDialog,
+  buy,
+  duplicateWarning,
+  journal,
+  tags,
+  review,
+  showScoreLabel = false,
+  abandon,
+}: GameScreenProps) {
   const t = useTranslations("game");
   const [statusOpen, setStatusOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [playedOpen, setPlayedOpen] = useState(false);
   const savePlayed = useServerAction(setPlayedHoursAction);
   const changeStatus = useServerAction(changeStatusAction);
+  const noteAbandon = useServerAction(abandon?.note ?? NO_NOTE);
+  const [abandoning, setAbandoning] = useState(false);
   const setScore = useServerAction(setScoreAction);
   const saveCorrections = useServerAction(updateCorrectionsAction);
   const upload = useServerAction(uploadCoverAction);
@@ -61,8 +96,34 @@ export function GameScreen({ game, statusGroups, stores, openCopyDialog, buy, du
     // Sin marcas la acción se llama como siempre: no cambia ninguna.
     const result = await (marks ? changeStatus.run(game.id, statusId, marks) : changeStatus.run(game.id, statusId));
 
-    if (result.ok) {
+    if (!result.ok) {
+      return;
+    }
+
+    const target = statusGroups.flatMap(({ statuses }) => statuses).find(({ id }) => id === statusId);
+    const asksWhy = abandon !== undefined && target !== undefined && isAbandoned(target) && statusId !== game.status.id;
+
+    if (asksWhy) {
+      noteAbandon.clearError();
+      setAbandoning(true);
+    } else {
       setStatusOpen(false);
+    }
+  }
+
+  function closeStatus(open: boolean): void {
+    setStatusOpen(open);
+
+    if (!open) {
+      setAbandoning(false);
+    }
+  }
+
+  async function saveAbandonNote(values: AbandonFormValues): Promise<void> {
+    const result = await noteAbandon.run(game.id, { reasonIds: [...values.reasonIds], note: values.note });
+
+    if (result.ok) {
+      closeStatus(false);
     }
   }
 
@@ -112,6 +173,7 @@ export function GameScreen({ game, statusGroups, stores, openCopyDialog, buy, du
               </span>
             ) : null}
             <GameHeaderFacts game={game} onEdit={() => setEditOpen(true)} onEditPlayed={() => setPlayedOpen(true)} />
+            {tags}
           </div>
 
           <div className={styles.cards}>
@@ -121,11 +183,15 @@ export function GameScreen({ game, statusGroups, stores, openCopyDialog, buy, du
             <div className={styles.score}>
               <ScoreControl
                 score={game.score}
+                showLabel={showScoreLabel}
                 errorMessage={setScore.errorMessage}
                 onSave={(score) => void setScore.run(game.id, score)}
               />
             </div>
           </div>
+
+          {journal ? <div className={styles.journal}>{journal}</div> : null}
+          {review ? <div className={styles.review}>{review}</div> : null}
 
           <AdminSection game={game} onEdit={() => setEditOpen(true)} />
         </div>
@@ -134,15 +200,26 @@ export function GameScreen({ game, statusGroups, stores, openCopyDialog, buy, du
       {statusOpen ? (
         <StatusDialog
           open
-          onOpenChange={setStatusOpen}
+          onOpenChange={closeStatus}
           title={game.title}
           current={game.status}
-          groups={statusGroups}
+          groups={selectableStatuses(statusGroups, game.status.id)}
           endless={effectiveEndless(game)}
           hundredPercent={game.hundredPercent ?? false}
           pending={changeStatus.pending}
           errorMessage={changeStatus.errorMessage}
           onSave={(statusId, marks) => void saveStatus(statusId, marks)}
+          abandonStep={
+            abandoning && abandon
+              ? {
+                  reasons: abandon.reasons,
+                  pending: noteAbandon.pending,
+                  errorMessage: noteAbandon.errorMessage,
+                  onSave: (values) => void saveAbandonNote(values),
+                  onSkip: () => closeStatus(false),
+                }
+              : undefined
+          }
         />
       ) : null}
 

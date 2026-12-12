@@ -1,5 +1,6 @@
-import { effectiveEndless, type GameCorrections, type LibraryGame } from "@/model/game/library-game";
+import { effectiveEndless, type GameCorrections, type LibraryGame, playedMinutes } from "@/model/game/library-game";
 import {
+  ABANDONED_KEY,
   COMPLETED_KEY,
   type MarkChoice,
   planStatusChange,
@@ -24,6 +25,22 @@ export type GameStatusChange = Readonly<{
 
 type MarkedGame = Pick<LibraryGame, "catalog" | "corrections" | "hundredPercent" | "hltbHours">;
 
+type PlayedGame = Pick<LibraryGame, "copies" | "manualPlayedMinutes" | "sessionMinutes">;
+
+/**
+ * Al pasar a «Abandonado», el cambio guarda las horas jugadas de ese momento, si el juego tiene alguna
+ * (`07` design.md §7). Busca el estado por su clave: un «Abandonado» renombrado también las guarda.
+ */
+function withPlayedMinutes(plan: StatusChangePlan | null, game: PlayedGame, target: Pick<Status, "systemKey">) {
+  const minutes = playedMinutes(game);
+
+  if (plan === null || target.systemKey !== ABANDONED_KEY || minutes <= 0) {
+    return plan;
+  }
+
+  return { ...plan, entry: { ...plan.entry, playedMinutes: minutes } };
+}
+
 export function currentMarks(game: MarkedGame): StatusMarks {
   return { endless: effectiveEndless(game), hundredPercent: game.hundredPercent ?? false };
 }
@@ -39,7 +56,7 @@ function sameMarks(a: StatusMarks, b: StatusMarks): boolean {
 
 /** El cambio de estado y de marcas juntos: el servicio lo guarda en una sola operación. */
 export function planGameStatusChange(
-  game: MarkedGame & Readonly<{ status: Pick<Status, "id"> }>,
+  game: MarkedGame & PlayedGame & Readonly<{ status: Pick<Status, "id"> }>,
   target: Pick<Status, "id" | "systemKey">,
   today: string,
   choice: MarkChoice = {},
@@ -48,7 +65,7 @@ export function planGameStatusChange(
   const after = statusMarks(before, target, choice);
 
   return {
-    plan: planStatusChange(game, target, today),
+    plan: withPlayedMinutes(planStatusChange(game, target, today), game, target),
     marks: sameMarks(before, after) ? null : toMarksUpdate(game, after),
   };
 }

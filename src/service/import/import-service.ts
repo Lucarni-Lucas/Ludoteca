@@ -22,7 +22,7 @@ import { parseSteamAccount } from "@/model/store/steam-account";
 import { hasPendingSteamReview } from "@/model/store/steam-sync";
 import type { NewStoreConnection, StoreConnection } from "@/model/store/store-connection";
 import { findStoreByName, STEAM_SLUG, type Store } from "@/model/store/store";
-import type { Status } from "@/model/status/status";
+import { isActive, type Status } from "@/model/status/status";
 import type { StoreResolver } from "@/service/copy/store-resolver";
 import { appDateOf, type Clock } from "@/shared/clock";
 import { InvalidRequestError } from "@/shared/app-error";
@@ -173,10 +173,10 @@ export function createImportService(deps: ImportServiceDependencies): ImportServ
 
   /**
    * Los estados activos; `listStatuses` crea los de fábrica si el usuario todavía no tiene, así cada respuesta
-   * tiene un id para guardar. Hasta la `07` todos los estados son activos (design.md §9).
+   * tiene un id para guardar. Un estado desactivado no se ofrece (design.md §9, `07` design.md §6).
    */
-  function activeStatusesOf(userId: string): Promise<readonly Status[]> {
-    return statusService.listStatuses(userId);
+  async function activeStatusesOf(userId: string): Promise<readonly Status[]> {
+    return (await statusService.listStatuses(userId)).filter(isActive);
   }
 
   async function reviewGamesOf(userId: string, entryIds: readonly string[]): Promise<readonly ReviewGame[]> {

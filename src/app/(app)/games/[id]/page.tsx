@@ -2,14 +2,20 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { requireSessionUser } from "@/security/session";
+import { getPreferencesService } from "@/service/account/instance";
 import { getCopyService } from "@/service/copy/instance";
-import { getLibraryService } from "@/service/game/instance";
-import { getStatusService } from "@/service/status/instance";
+import { getLibraryService, getTagService } from "@/service/game/instance";
+import { getJournalService } from "@/service/journal/instance";
+import { getReasonService, getStatusService } from "@/service/status/instance";
 import { clock } from "@/shared/clock";
 
+import { noteAbandonAction } from "./actions";
 import { BuySection } from "./buy-section";
 import { DuplicateWarningSection } from "./duplicate-warning-section";
 import { GameScreen } from "./game-screen";
+import { JournalSection } from "./journal-section";
+import { ReviewSection } from "./review-section";
+import { TagsSection } from "./tags-section";
 
 // Usa la base: corta mucho antes de los 300 s por defecto de Vercel (design.md §17).
 export const maxDuration = 20;
@@ -28,15 +34,21 @@ export default async function GamePage({ params, searchParams }: GamePageProps) 
     notFound();
   }
 
-  const [game, statusGroups, stores] = await Promise.all([
+  const [game, statusGroups, stores, journal, reasons, usedTags, preferences] = await Promise.all([
     getLibraryService().findGame(user.id, id),
     getStatusService().listGrouped(user.id),
     getCopyService().listStores(user.id),
+    getJournalService().listForGame(user.id, id),
+    getReasonService().listReasons(user.id),
+    getTagService().listUsedTags(user.id),
+    getPreferencesService().getPreferences(user.id),
   ]);
 
   if (!game) {
     notFound();
   }
+
+  const today = clock.today();
 
   return (
     <GameScreen
@@ -44,8 +56,13 @@ export default async function GamePage({ params, searchParams }: GamePageProps) 
       statusGroups={statusGroups}
       stores={stores}
       openCopyDialog={copy === "new"}
-      buy={<BuySection game={game} stores={stores} today={clock.today()} />}
+      buy={<BuySection game={game} stores={stores} today={today} />}
       duplicateWarning={<DuplicateWarningSection gameId={game.id} warnDuplicate={game.warnDuplicate} />}
+      journal={<JournalSection gameId={game.id} entries={journal} today={today} />}
+      tags={<TagsSection gameId={game.id} tags={game.tags ?? []} usedTags={usedTags} />}
+      review={<ReviewSection gameId={game.id} review={game.review ?? null} />}
+      showScoreLabel={preferences.showScoreLabel}
+      abandon={{ reasons, note: noteAbandonAction }}
     />
   );
 }

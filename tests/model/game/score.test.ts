@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ScoreOutOfRangeError } from "@/model/game/errors";
-import { formatScore, normalizeScore, SCORE_STEP, scoreLabel, stepScore } from "@/model/game/score";
+import { formatScore, normalizeScore, SCORE_STEP, scoreRange, stepScore } from "@/model/game/score";
 
 describe("normalizeScore", () => {
   it("Más de un decimal", () => {
@@ -29,48 +29,52 @@ describe("normalizeScore", () => {
   });
 });
 
-describe("scoreLabel", () => {
-  it("Excelente", () => {
-    const score = 9.8;
+describe("scoreRange", () => {
+  it.each([
+    { name: "Excelente", score: 9.8, expected: "excellent" },
+    { name: "Obra maestra", score: 10, expected: "masterpiece" },
+    { name: "Puntaje cero", score: 0, expected: "horrible" },
+  ])("$name", ({ score, expected }) => {
+    const value = score;
 
-    const label = scoreLabel(score);
+    const range = scoreRange(value);
 
-    expect(label).toBe("Excelente");
+    expect(range).toBe(expected);
   });
 
-  it("Obra maestra", () => {
-    const score = 10;
+  it("Borde de un rango", () => {
+    const scores = [8.9, 9];
 
-    const label = scoreLabel(score);
+    const ranges = scores.map(scoreRange);
 
-    expect(label).toBe("Obra maestra");
+    expect(ranges).toEqual(["veryGood", "excellent"]);
   });
 
   it.each([
-    { score: 0, expected: "Horrible" },
-    { score: 1.9, expected: "Horrible" },
-    { score: 2, expected: "Muy malo" },
-    { score: 2.9, expected: "Muy malo" },
-    { score: 3, expected: "Malo" },
-    { score: 3.9, expected: "Malo" },
-    { score: 4, expected: "Flojo" },
-    { score: 4.9, expected: "Flojo" },
-    { score: 5, expected: "Regular" },
-    { score: 5.9, expected: "Regular" },
-    { score: 6, expected: "Pasable" },
-    { score: 6.9, expected: "Pasable" },
-    { score: 7, expected: "Bueno" },
-    { score: 7.9, expected: "Bueno" },
-    { score: 8, expected: "Muy bueno" },
-    { score: 8.9, expected: "Muy bueno" },
-    { score: 9, expected: "Excelente" },
-    { score: 9.9, expected: "Excelente" },
+    { score: 0, expected: "horrible" },
+    { score: 1.9, expected: "horrible" },
+    { score: 2, expected: "veryBad" },
+    { score: 2.9, expected: "veryBad" },
+    { score: 3, expected: "bad" },
+    { score: 3.9, expected: "bad" },
+    { score: 4, expected: "weak" },
+    { score: 4.9, expected: "weak" },
+    { score: 5, expected: "average" },
+    { score: 5.9, expected: "average" },
+    { score: 6, expected: "passable" },
+    { score: 6.9, expected: "passable" },
+    { score: 7, expected: "good" },
+    { score: 7.9, expected: "good" },
+    { score: 8, expected: "veryGood" },
+    { score: 8.9, expected: "veryGood" },
+    { score: 9, expected: "excellent" },
+    { score: 9.9, expected: "excellent" },
   ])("$score es «$expected»", ({ score, expected }) => {
     const value = score;
 
-    const label = scoreLabel(value);
+    const range = scoreRange(value);
 
-    expect(label).toBe(expected);
+    expect(range).toBe(expected);
   });
 });
 

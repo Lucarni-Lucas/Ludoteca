@@ -1,6 +1,7 @@
 import { useId } from "react";
 
 import { chosenOrBacklog, type StatusGroupView } from "@/model/status/status";
+import { selectableStatuses } from "@/model/status/status-edit";
 
 import styles from "./StatusSelect.module.css";
 import { useStatusText } from "./status-text";
@@ -15,7 +16,7 @@ type StatusSelectProps = Readonly<{
 }>;
 
 /**
- * Todos los estados (`04` design.md §22). Debajo va la línea del estado elegido: un `<select>` no puede
+ * Los estados activos (`04` design.md §22, `07` §6). Debajo va la línea del estado elegido: un `<select>` no puede
  * mostrar una por opción.
  */
 export function StatusSelect({ id, className, groups, value, onChange }: StatusSelectProps) {
@@ -23,6 +24,8 @@ export function StatusSelect({ id, className, groups, value, onChange }: StatusS
   const meaningId = useId();
   const chosen = chosenOrBacklog(groups.flatMap(({ statuses }) => statuses), value);
   const meaning = chosen ? statusText.meaning(chosen) : null;
+  // Los desactivados no se ofrecen; el elegido (o el Backlog de entrada) sigue a la vista aunque lo esté.
+  const offered = selectableStatuses(groups, chosen?.id);
 
   return (
     <>
@@ -33,7 +36,7 @@ export function StatusSelect({ id, className, groups, value, onChange }: StatusS
         aria-describedby={meaning ? meaningId : undefined}
         onChange={(event) => onChange(event.target.value)}
       >
-        {groups.map(({ group, statuses }) => (
+        {offered.map(({ group, statuses }) => (
           <optgroup key={group} label={statusText.group(group)}>
             {statuses.map((status) => (
               <option key={status.id} value={status.id}>

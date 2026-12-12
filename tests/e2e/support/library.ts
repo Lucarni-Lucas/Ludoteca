@@ -59,3 +59,14 @@ export async function openManualForm(page: Page): Promise<void> {
 export function gameCard(page: Page, title: string): Locator {
   return page.getByRole("article").filter({ has: page.getByText(title, { exact: true }) });
 }
+
+/** Carga un juego a mano, abre su ficha desde la biblioteca y devuelve su ruta. */
+export async function addManualGame(page: Page, title: string): Promise<string> {
+  await openManualForm(page);
+  await page.getByRole("textbox", { name: "Título" }).fill(title);
+  await page.getByRole("button", { name: "Guardar juego" }).click();
+  await page.waitForURL("**/library");
+  await page.getByRole("link", { name: `Ver la ficha de ${title}` }).click();
+  await page.waitForURL("**/games/**");
+  return new URL(page.url()).pathname;
+}

@@ -13,6 +13,7 @@ import { validateReleaseYear } from "@/model/game/release-year";
 import { playedMinutesFromHours } from "@/model/game/played-hours";
 import { normalizeOptionalScore } from "@/model/game/score";
 import { initialMarks } from "@/model/game/game-status";
+import { normalizeLogNote } from "@/model/journal/journal-entry";
 import type { MarkChoice, Status } from "@/model/status/status";
 import type { StoreChoice, StoreResolver } from "@/service/copy/store-resolver";
 
@@ -28,6 +29,8 @@ export type LibraryEntryInput = Readonly<{
   /** El aviso de «Sin fin» aceptado y la casilla «Lo completé al 100%» (`04` design.md §22). */
   acceptEndless?: boolean;
   hundredPercent?: boolean;
+  /** Opcional: queda en el diario del juego. */
+  note?: string | null;
 }>;
 
 export const EMPTY_ENTRY_INPUT: LibraryEntryInput = { statusId: null, copies: [], score: null };
@@ -68,6 +71,7 @@ type ValidEntry = Readonly<{
   score: number | null;
   playedMinutes: number | null;
   marks: MarkChoice;
+  note: string | null;
 }>;
 
 /** Todo lo que se puede rechazar sin tocar la base va primero: así un error no deja una tienda «Otra» creada. */
@@ -78,6 +82,7 @@ function validateEntry(input: LibraryEntryInput): ValidEntry {
     score: normalizeOptionalScore(input.score),
     playedMinutes: playedMinutesFromHours(input.playedHours ?? null),
     marks: { acceptEndless: input.acceptEndless, hundredPercent: input.hundredPercent },
+    note: normalizeLogNote(input.note),
   };
 }
 
@@ -108,7 +113,15 @@ export function createCatalogService({
 
     const played = entry.playedMinutes === null ? {} : { playedMinutes: entry.playedMinutes };
     const marks = initialMarks(status, entry.marks);
-    return { statusId: status.id, statusSince: today, copies, score: entry.score, ...played, ...(marks ? { marks } : {}) };
+    return {
+      statusId: status.id,
+      statusSince: today,
+      copies,
+      score: entry.score,
+      ...played,
+      ...(marks ? { marks } : {}),
+      ...(entry.note === null ? {} : { note: entry.note }),
+    };
   }
 
   return {

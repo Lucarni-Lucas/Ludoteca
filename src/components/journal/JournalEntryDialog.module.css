@@ -1,0 +1,25 @@
+.time {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  margin-bottom: var(--space-6);
+  padding: 0;
+  color: var(--color-text-soft);
+  font-size: var(--text-13);
+}
+
+.unit {
+  flex: 1 1 120px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-text-soft);
+  font: 500 var(--text-14) / 1 var(--font-mono);
+}

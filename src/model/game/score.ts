@@ -6,19 +6,6 @@ export const SCORE_STEP = 0.1;
 
 const DECIMAL_FACTOR = 10;
 
-const SCORE_LABELS: ReadonlyArray<readonly [minimum: number, label: string]> = [
-  [10, "Obra maestra"],
-  [9, "Excelente"],
-  [8, "Muy bueno"],
-  [7, "Bueno"],
-  [6, "Pasable"],
-  [5, "Regular"],
-  [4, "Flojo"],
-  [3, "Malo"],
-  [2, "Muy malo"],
-  [MIN_SCORE, "Horrible"],
-];
-
 function roundToDecimal(value: number): number {
   return Math.round(value * DECIMAL_FACTOR) / DECIMAL_FACTOR;
 }
@@ -37,8 +24,38 @@ export function normalizeOptionalScore(value: number | null): number | null {
   return value === null ? null : normalizeScore(value);
 }
 
-export function scoreLabel(score: number): string {
-  return SCORE_LABELS.find(([minimum]) => score >= minimum)?.[1] ?? "";
+export const SCORE_RANGES = [
+  "horrible",
+  "veryBad",
+  "bad",
+  "weak",
+  "average",
+  "passable",
+  "good",
+  "veryGood",
+  "excellent",
+  "masterpiece",
+] as const;
+
+/** La clave de cada rango; el nombre sale del catálogo, en `score.labels.<clave>` (`07` design.md §11). */
+export type ScoreRange = (typeof SCORE_RANGES)[number];
+
+/** Desde qué puntaje empieza cada rango: 0.0–1.9 Horrible, …, 9.0–9.9 Excelente y 10.0 Obra maestra. */
+const RANGE_MINIMUMS: ReadonlyArray<readonly [minimum: number, range: ScoreRange]> = [
+  [10, "masterpiece"],
+  [9, "excellent"],
+  [8, "veryGood"],
+  [7, "good"],
+  [6, "passable"],
+  [5, "average"],
+  [4, "weak"],
+  [3, "bad"],
+  [2, "veryBad"],
+  [MIN_SCORE, "horrible"],
+];
+
+export function scoreRange(score: number): ScoreRange {
+  return RANGE_MINIMUMS.find(([minimum]) => score >= minimum)?.[1] ?? "horrible";
 }
 
 /** Lo que escribe el usuario en el campo: acepta coma decimal. `null` si todavía no es un puntaje válido. */

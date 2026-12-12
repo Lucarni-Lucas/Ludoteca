@@ -1,24 +1,41 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 
 import { AccountPanel } from "@/components/account/AccountPanel";
 import { LanguagePicker } from "@/components/account/LanguagePicker";
+import { Toggle } from "@/components/ui/Toggle";
 import { useLocaleChoice } from "@/hooks/use-locale-choice";
+import { useServerAction } from "@/hooks/use-server-action";
 import { useSignOut } from "@/hooks/use-sign-out";
 
-import { chooseLocaleAction, signOutAction } from "./actions";
+import { chooseLocaleAction, setShowScoreLabelAction, signOutAction } from "./actions";
 
-export function AccountScreen({ email }: Readonly<{ email: string }>) {
+type AccountScreenProps = Readonly<{ email: string; showScoreLabel?: boolean }>;
+
+export function AccountScreen({ email, showScoreLabel = false }: AccountScreenProps) {
+  const t = useTranslations("settings");
+  const scoreLabel = useServerAction(setShowScoreLabelAction);
+  const [labelOn, setLabelOn] = useState(showScoreLabel);
   const signOut = useSignOut(signOutAction);
   const localeChoice = useLocaleChoice(chooseLocaleAction);
   const locale = useLocale();
+
+  async function toggleScoreLabel(on: boolean): Promise<void> {
+    setLabelOn(on);
+    const result = await scoreLabel.run(on);
+
+    if (!result.ok) {
+      setLabelOn(!on);
+    }
+  }
 
   return (
     <AccountPanel
       email={email}
       pending={signOut.pending}
-      errorMessage={signOut.errorMessage ?? localeChoice.errorMessage}
+      errorMessage={signOut.errorMessage ?? localeChoice.errorMessage ?? scoreLabel.errorMessage}
       onSignOut={signOut.signOut}
     >
       <LanguagePicker
@@ -27,6 +44,7 @@ export function AccountScreen({ email }: Readonly<{ email: string }>) {
         change={localeChoice.change}
         onChoose={localeChoice.choose}
       />
+      <Toggle label={t("scoreLabel")} checked={labelOn} disabled={scoreLabel.pending} onCheckedChange={(on) => void toggleScoreLabel(on)} />
     </AccountPanel>
   );
 }

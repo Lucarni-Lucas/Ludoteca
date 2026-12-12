@@ -15,6 +15,8 @@ export type NewLibraryEntry = Readonly<{
   playedMinutes?: number;
   /** Solo si el estado elegido pone una marca: «Jugado» pone «Sin fin» y la casilla, «100%». */
   marks?: MarksUpdate;
+  /** Solo si se escribió: va al diario como nota, con la fecha del alta (`07` design.md §4). */
+  note?: string;
 }>;
 
 /** «Ya lo tenés» no es un fallo: la pantalla ofrece agregar una copia al juego existente. */

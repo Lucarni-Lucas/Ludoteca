@@ -1,6 +1,8 @@
 import { COPY_KINDS, isLost } from "@/model/copy/copy";
 import { type CopyKindFilter, GAME_MARKS, type GameMark, type HiddenFilter, LOST_KIND, marksOf, visibleGames } from "@/model/game/filters";
 import type { LibraryGame } from "@/model/game/library-game";
+import { normalizeText } from "@/model/game/normalize-text";
+import { usedTags } from "@/model/game/tags";
 import { isWishlist } from "@/model/status/status";
 import type { StatusGroup } from "@/model/status/status-group";
 
@@ -88,4 +90,13 @@ export function listStoreOptions(games: readonly LibraryGame[]): readonly StoreO
   return [...stores]
     .map(([id, name]) => ({ id, name }))
     .toSorted((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1));
+}
+
+export type TagOption = Readonly<{ tag: string; count: number }>;
+
+/** Las etiquetas de los juegos que se ven según «Ocultos», con su cantidad; vacío si ninguno tiene (`07` design.md §10). */
+export function listTagOptions(games: readonly LibraryGame[], hidden: HiddenFilter): readonly TagOption[] {
+  const visible = visibleGames(games, hidden);
+  const counts = countGamesWith(visible, (game) => (game.tags ?? []).map(normalizeText));
+  return usedTags(visible).map((tag) => ({ tag, count: counts[normalizeText(tag)] ?? 0 }));
 }

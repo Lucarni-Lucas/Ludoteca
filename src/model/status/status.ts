@@ -26,9 +26,15 @@ export type Status = Readonly<{
   color: StatusColor;
   position: number;
   systemKey: string | null;
+  /** Desactivado es «no me lo ofrezcas» (`07` design.md §6); vacío es activo, como los estados de siempre. */
+  active?: boolean;
 }>;
 
-export type DefaultStatus = Omit<Status, "id">;
+export type DefaultStatus = Omit<Status, "id" | "active">;
+
+export function isActive(status: Pick<Status, "active">): boolean {
+  return status.active !== false;
+}
 
 /**
  * Los nombres en español son la marca de «no lo renombró», no texto para mostrar: lo que se ve sale del
@@ -163,4 +169,9 @@ export function statusSince(status: Pick<Status, "group">, since: string): Statu
 export function hasDefaultName(status: Pick<Status, "name" | "systemKey">): boolean {
   const original = DEFAULT_STATUSES.find((value) => value.systemKey === status.systemKey);
   return status.systemKey !== null && original?.name === status.name;
+}
+
+/** «Abandonado», también renombrado: el único estado que pregunta por qué (`07` design.md §7). */
+export function isAbandoned(status: Pick<Status, "systemKey">): boolean {
+  return status.systemKey === ABANDONED_KEY;
 }

@@ -17,6 +17,8 @@ import { createDuplicateService, type DuplicateService } from "@/service/game/du
 import { createLibraryService, type LibraryService } from "@/service/game/library-service";
 import { createPlayedHoursService, type PlayedHoursService } from "@/service/game/played-hours-service";
 import { createPriceSeenService, type PriceSeenService } from "@/service/game/price-seen-service";
+import { createReviewService, type ReviewService } from "@/service/game/review-service";
+import { createTagService, type TagService } from "@/service/game/tag-service";
 import { getStatusService } from "@/service/status/instance";
 import { clock } from "@/shared/clock";
 
@@ -31,6 +33,8 @@ let playedHoursService: PlayedHoursService | undefined;
 let duplicateService: DuplicateService | undefined;
 let priceSeenService: PriceSeenService | undefined;
 let alternativeNamesService: AlternativeNamesService | undefined;
+let reviewService: ReviewService | undefined;
+let tagService: TagService | undefined;
 
 export function getIgdbAdapter(): IgdbAdapter {
   if (!igdbAdapter) {
@@ -105,4 +109,14 @@ export function getAlternativeNamesService(): AlternativeNamesService {
     igdb: getIgdbAdapter(),
   });
   return alternativeNamesService;
+}
+
+export function getReviewService(): ReviewService {
+  reviewService ??= createReviewService({ gameRepo: getGameRepository() });
+  return reviewService;
+}
+
+export function getTagService(): TagService {
+  tagService ??= createTagService({ gameRepo: getGameRepository() });
+  return tagService;
 }

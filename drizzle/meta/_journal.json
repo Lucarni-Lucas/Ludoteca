@@ -134,6 +134,13 @@
       "when": 1796851465359,
       "tag": "0018_add_duplicates_alternative_names_price_seen",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796872721694,
+      "tag": "0019_add_journal_reasons_review_tags",
+      "breakpoints": true
     }
   ]
 }

@@ -20,7 +20,50 @@
       "updated": "Idioma actualizado",
       "unchanged": "Ya estaba en español"
     },
-    "import": "Importar"
+    "import": "Importar",
+    "statusesLink": "Estados y motivos",
+    "statuses": {
+      "title": "Tus estados",
+      "description": "Renombralos, reordenalos, desactivalos o creá nuevos. Cada estado vive dentro de un grupo fijo, así las estadísticas y los filtros siguen funcionando.",
+      "hints": {
+        "in_progress": "Cuenta como «jugando»",
+        "not_started": "Lo que todavía no empezaste",
+        "finished": "Cuenta como completado",
+        "dropped": "Abandonado pide motivo"
+      },
+      "name": "Nombre de {name}",
+      "own": "TUYO",
+      "up": "Subir {name}",
+      "down": "Bajar {name}",
+      "deactivate": "Desactivar {name}",
+      "remove": "Borrar {name}",
+      "add": "Nuevo estado en «{group}»",
+      "newName": "Nombre",
+      "create": "Crear estado",
+      "removeTitle": "Borrar «{name}»",
+      "removeDescription": "El estado deja de existir. El diario sigue mostrando los cambios que ya tuvo.",
+      "removeConfirm": "Borrar",
+      "renamed": "Estado renombrado",
+      "deactivated": "«{name}» quedó desactivado",
+      "activated": "«{name}» quedó activo",
+      "created": "Creaste «{name}»",
+      "removed": "Estado borrado",
+      "unchanged": "Ya estaba así"
+    },
+    "reasons": {
+      "title": "Motivos para dejar un juego",
+      "description": "Aparecen cuando pasás un juego a «Abandonado».",
+      "name": "Motivo {name}",
+      "remove": "Quitar motivo {name}",
+      "add": "Agregar motivo",
+      "newName": "Motivo",
+      "create": "Agregar",
+      "added": "Agregaste «{name}»",
+      "renamed": "Motivo renombrado",
+      "removed": "Quitaste «{name}»",
+      "unchanged": "Ya estaba así"
+    },
+    "scoreLabel": "Mostrar etiqueta del puntaje"
   },
   "errors": {
     "INVALID_REQUEST": "El pedido no es válido.",
@@ -65,7 +108,25 @@
     "INVALID_CURRENCY": "Elegí una moneda de la lista.",
     "PRICE_CURRENCY_MISSING": "Elegí la moneda del precio",
     "PRICE_SEEN_DATE_IN_FUTURE": "La fecha en que lo viste no puede ser posterior a hoy",
-    "PRICE_SEEN_NOT_FOUND": "No encontramos lo que anotaste."
+    "PRICE_SEEN_NOT_FOUND": "No encontramos lo que anotaste.",
+    "EMPTY_JOURNAL_ENTRY": "Anotá cuánto jugaste o escribí algo",
+    "JOURNAL_DATE_IN_FUTURE": "La fecha no puede ser posterior a hoy",
+    "JOURNAL_DURATION_OUT_OF_RANGE": "Poné las horas de 0 a {maxHours} y los minutos de 0 a 59",
+    "JOURNAL_ENTRY_NOT_FOUND": "No encontramos esa entrada del diario.",
+    "STATUS_NAME_REQUIRED": "Poné un nombre para el estado",
+    "STATUS_NAME_TOO_LONG": "El nombre puede tener hasta {max} caracteres",
+    "STATUS_NAME_TAKEN": "Ya tenés un estado con ese nombre",
+    "DEFAULT_STATUS_REMOVAL": "Los estados de fábrica no se borran: desactivalo si no lo usás",
+    "STATUS_IN_USE": "{count, plural, one {Primero pasá este juego a otro estado} other {Primero pasá estos # juegos a otro estado}}",
+    "REASON_NAME_REQUIRED": "Poné un nombre para el motivo",
+    "REASON_NAME_TOO_LONG": "El motivo puede tener hasta {max} caracteres",
+    "REASON_NAME_TAKEN": "Ya tenés un motivo con ese nombre",
+    "REASON_NOT_FOUND": "No encontramos ese motivo.",
+    "NOT_ABANDONED": "Este juego ya no está en «Abandonado».",
+    "REVIEW_TOO_LONG": "La reseña puede tener hasta {max} caracteres",
+    "TAG_REQUIRED": "Escribí la etiqueta",
+    "TAG_TOO_LONG": "Una etiqueta puede tener hasta {max} caracteres",
+    "TOO_MANY_TAGS": "Un juego puede tener hasta {max} etiquetas"
   },
   "validation": {
     "titleRequired": "Poné el título del juego",
@@ -74,7 +135,13 @@
     "yearInvalid": "Revisá el año",
     "durationInvalid": "Revisá la duración",
     "storeRequired": "Elegí una tienda",
-    "imageRequired": "Elegí una imagen."
+    "imageRequired": "Elegí una imagen.",
+    "logDuration": "Poné las horas de 0 a 9999 y los minutos de 0 a 59",
+    "logNoteTooLong": "El texto puede tener hasta 2000 caracteres",
+    "statusName": "Poné un nombre de hasta 30 caracteres",
+    "reasonName": "Poné un motivo de hasta 30 caracteres",
+    "reviewTooLong": "La reseña puede tener hasta 10000 caracteres",
+    "tagTooLong": "Escribí una etiqueta de hasta 40 caracteres"
   },
   "copy": {
     "kinds": {
@@ -180,7 +247,8 @@
       "12": "dic"
     },
     "dayMonth": "{day} {month}",
-    "monthYear": "{month} {year}"
+    "monthYear": "{month} {year}",
+    "dayMonthYear": "{day} {month} {year}"
   },
   "filters": {
     "duration": "Duración estimada",
@@ -219,7 +287,8 @@
       "title": "Marcas",
       "endless": "Sin fin",
       "hundred_percent": "100%"
-    }
+    },
+    "tags": "Etiquetas"
   },
   "status": {
     "groups": {
@@ -257,7 +326,8 @@
       "saveAs": "Guardar como «{status}»",
       "finishedTitle": "¡Terminado!",
       "finishedNote": "Guardamos la fecha de hoy como fecha de fin. Después podés ponerle puntaje.",
-      "note": "El cambio queda registrado con la fecha de hoy."
+      "note": "El cambio queda registrado con la fecha de hoy.",
+      "editStatuses": "Editar o crear estados"
     },
     "hundredPercent": "Lo completé al 100%",
     "withHundredPercent": "{status} · 100%",
@@ -266,6 +336,16 @@
       "add": "{count, plural, one {Esto le pone la marca «Sin fin» al juego. ¿Estás de acuerdo?} other {Esto le pone la marca «Sin fin» a # juegos. ¿Estás de acuerdo?}}",
       "remove": "{count, plural, one {Esto le saca la marca «Sin fin» al juego. ¿Estás de acuerdo?} other {Esto le saca la marca «Sin fin» a # juegos. ¿Estás de acuerdo?}}",
       "accept": "Aceptar"
+    },
+    "abandon": {
+      "title": "¿Por qué lo dejás?",
+      "saved": "Guardamos «{status}».",
+      "hint": "Todo es opcional. Queda en el diario del juego.",
+      "reasons": "Motivo (podés elegir varios)",
+      "note": "Nota",
+      "notePlaceholder": "Lo que quieras recordar para cuando lo retomes.",
+      "skip": "Saltear",
+      "save": "Guardar"
     }
   },
   "library": {
@@ -275,7 +355,8 @@
       "manual": "A MANO",
       "hidden": "OCULTO",
       "select": "Seleccionar {title}",
-      "open": "Ver la ficha de {title}"
+      "open": "Ver la ficha de {title}",
+      "abandonInfo": "Por qué dejaste {title}"
     },
     "title": "Biblioteca",
     "wideTitle": "Tu biblioteca",
@@ -431,6 +512,22 @@
         "currency": "Moneda (opcional)",
         "seenOn": "Visto el (opcional)"
       }
+    },
+    "review": {
+      "title": "Tu reseña",
+      "placeholder": "¿Qué te pareció? Podés escribirla cuando lo termines.",
+      "save": "Guardar reseña",
+      "saved": "Reseña guardada",
+      "cleared": "Reseña borrada"
+    },
+    "tags": {
+      "label": "Etiquetas",
+      "add": "Etiqueta",
+      "input": "Etiqueta nueva",
+      "confirm": "Agregar",
+      "cancel": "Cancelar",
+      "remove": "Quitar etiqueta {tag}",
+      "suggestions": "Etiquetas que ya usás"
     }
   },
   "login": {
@@ -504,7 +601,8 @@
       "played": "Horas jugadas",
       "status": "Estado",
       "manualHint": "Queda marcado como «agregado a mano». Si algún día aparece en IGDB, lo podés vincular sin perder tu puntaje ni tu historial.",
-      "save": "Guardar juego"
+      "save": "Guardar juego",
+      "note": "Nota (opcional)"
     }
   },
   "import": {
@@ -872,5 +970,61 @@
     "search": "Buscar moneda",
     "list": "Monedas",
     "none": "No hay monedas con ese nombre."
+  },
+  "journal": {
+    "title": "Diario",
+    "summary": "{count, plural, one {# sesión} other {# sesiones}} · {duration}",
+    "add": "Anotar en el diario",
+    "duration": {
+      "minutes": "{minutes} min",
+      "hours": "{hours} h",
+      "hoursMinutes": "{hours} h {minutes} min"
+    },
+    "statusChange": "Pasó a {status}",
+    "playedWith": "con {duration} jugadas",
+    "edit": "Editar",
+    "editLabel": "Editar la entrada del {date}",
+    "remove": "Borrar",
+    "removeLabel": "Borrar la entrada del {date}",
+    "removeTitle": "Borrar la entrada",
+    "removeDescription": "Se borra lo que anotaste el {date}.",
+    "saved": "Anotado en el diario",
+    "updated": "Entrada actualizada",
+    "removed": "Entrada borrada",
+    "dialog": {
+      "title": "Anotar en el diario",
+      "editTitle": "Editar la entrada",
+      "date": "Fecha",
+      "time": "Tiempo jugado (opcional)",
+      "hours": "Horas",
+      "minutes": "Minutos",
+      "hoursUnit": "h",
+      "minutesUnit": "min",
+      "note": "Texto (opcional)"
+    }
+  },
+  "reasons": {
+    "defaults": {
+      "bored": "Me aburrió",
+      "too_hard": "Muy difícil",
+      "technical": "Problemas técnicos",
+      "no_time": "Me falta tiempo",
+      "later": "Lo retomo después",
+      "no_people": "Sin gente para jugar"
+    }
+  },
+  "score": {
+    "labels": {
+      "horrible": "Horrible",
+      "veryBad": "Muy malo",
+      "bad": "Malo",
+      "weak": "Flojo",
+      "average": "Regular",
+      "passable": "Pasable",
+      "good": "Bueno",
+      "veryGood": "Muy bueno",
+      "excellent": "Excelente",
+      "masterpiece": "Obra maestra"
+    }
   }
 }

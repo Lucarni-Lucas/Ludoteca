@@ -144,3 +144,16 @@
     font-size: var(--text-15);
   }
 }
+
+/* «Editar o crear estados», al pie como en Escritorio-Estado y Movil-Estado. */
+.editLink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: var(--touch-target);
+  color: var(--color-accent);
+  font-size: var(--text-14);
+  font-weight: 600;
+  text-decoration: none;
+}

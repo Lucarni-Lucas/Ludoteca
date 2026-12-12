@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { type CSSProperties, useState } from "react";
 
 import controls from "@/components/ui/controls.module.css";
+import { useScoreText } from "@/hooks/use-score-text";
 import {
   formatScore,
   MAX_SCORE,
@@ -22,13 +23,17 @@ export type ScoreChangeSource = "step" | "text" | "slide" | "release" | "clear";
 type ScoreInputProps = Readonly<{
   value: number | null;
   errorMessage?: string | null;
+  /** «Mostrar etiqueta del puntaje»: « · Excelente» al lado del número (`07` design.md §11). */
+  showLabel?: boolean;
   onChange: (next: number | null, source: ScoreChangeSource) => void;
 }>;
 
 
 /** Controlado: muestra el puntaje y avisa cada cambio, sin guardar nada. Lo usan la ficha y el formulario de alta. */
-export function ScoreInput({ value, errorMessage = null, onChange }: ScoreInputProps) {
+export function ScoreInput({ value, errorMessage = null, showLabel = false, onChange }: ScoreInputProps) {
   const t = useTranslations("game.score");
+  const rangeLabel = useScoreText(showLabel).label(value);
+  const labelText = rangeLabel ? ` · ${rangeLabel}` : "";
   const [draft, setDraft] = useState<string | null>(null);
 
   function step(delta: number): void {
@@ -74,14 +79,14 @@ export function ScoreInput({ value, errorMessage = null, onChange }: ScoreInputP
             onBlur={() => setDraft(null)}
           />
           {/* Siempre presente, para que el número no salte cuando se define el puntaje. */}
-          <span className={styles.label}>{value === null ? t("none") : ""}</span>
+          <span className={styles.label}>{value === null ? t("none") : labelText}</span>
         </div>
         <button type="button" className={styles.step} aria-label={t("up")} onClick={() => step(SCORE_STEP)}>
           +.1
         </button>
       </div>
       {/* Solo el número: la etiqueta («Excelente») vuelve en 07 como opción de Ajustes (design.md §11). */}
-      <output className={controls.visuallyHidden}>{value === null ? t("none") : formatScore(value)}</output>
+      <output className={controls.visuallyHidden}>{value === null ? t("none") : `${formatScore(value)}${labelText}`}</output>
       <div className={styles.sliderBlock}>
         <Slider.Root
           className={styles.slider}

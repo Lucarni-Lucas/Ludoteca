@@ -72,6 +72,14 @@ function readMarks(params: URLSearchParams): readonly GameMark[] {
   return GAME_MARKS.filter((mark) => values.includes(MARK_PARAMS[mark]));
 }
 
+/** Una etiqueta puede tener comas: va repetida, una vez por etiqueta (`07` design.md §10). */
+const TAG_PARAM = "etiqueta";
+
+function readTags(params: URLSearchParams): Readonly<{ tags?: readonly string[] }> {
+  const tags = params.getAll(TAG_PARAM).filter((tag) => tag.trim() !== "");
+  return tags.length > 0 ? { tags } : {};
+}
+
 /** Un parámetro inválido se ignora: la URL se puede editar a mano y nunca tiene que romper la pantalla. */
 export function parseLibraryView(search: string): LibraryView {
   const params = new URLSearchParams(search);
@@ -88,6 +96,7 @@ export function parseLibraryView(search: string): LibraryView {
       title: params.get("q") ?? "",
       hidden: readHidden(params),
       marks: readMarks(params),
+      ...readTags(params),
     },
     sort: readSort(params),
   };
@@ -125,6 +134,10 @@ export function serializeLibraryView({ filters, sort }: LibraryView): string {
   }
 
   writeList(params, "marcas", filters.marks.map((mark) => MARK_PARAMS[mark]));
+
+  for (const tag of filters.tags ?? []) {
+    params.append(TAG_PARAM, tag);
+  }
 
   if (sort !== DEFAULT_SORT) {
     params.set("sort", sort);

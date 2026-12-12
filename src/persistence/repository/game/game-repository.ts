@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
 import type { MarksUpdate } from "@/model/game/game-status";
 
 import type { Copy } from "@/model/copy/copy";
@@ -12,11 +12,19 @@ import type { StatusChangePlan } from "@/model/status/status";
 import type { Database } from "@/persistence/db";
 import { toCopy, toNewCopyRow } from "@/persistence/mapper/copy/copy-mapper";
 import { toCatalogUpdate, toLibraryGame, toManualCatalogRow } from "@/persistence/mapper/game/game-mapper";
+import { toNewLogRow } from "@/persistence/mapper/journal/journal-mapper";
 import { toStatus } from "@/persistence/mapper/status/status-mapper";
+import {
+  abandonmentsByGame,
+  groupSessionMinutes,
+  sessionMinutesForGame,
+  sessionMinutesForUser,
+} from "@/persistence/repository/journal/journal-repository";
 import { copy } from "@/persistence/sql/copy/copy";
 import { catalogGame } from "@/persistence/sql/game/catalog-game";
 import { libraryGame } from "@/persistence/sql/game/library-game";
 import { priceSeen } from "@/persistence/sql/game/price-seen";
+import { journalEntry } from "@/persistence/sql/journal/journal-entry";
 import { status } from "@/persistence/sql/status/status";
 import { store } from "@/persistence/sql/store/store";
 
@@ -35,6 +43,10 @@ export type GameRepository = Readonly<{
   updateCorrections(userId: string, gameId: string, corrections: GameCorrections): Promise<void>;
   updateScore(userId: string, gameId: string, score: number | null): Promise<void>;
   updatePlayedMinutes(userId: string, gameId: string, minutes: number | null): Promise<void>;
+  updateReview(userId: string, gameId: string, review: string | null): Promise<void>;
+  updateTags(userId: string, gameId: string, tags: readonly string[]): Promise<void>;
+  /** Las etiquetas de todos los juegos del usuario, tal como están guardadas; las junta el modelo. */
+  listTagLists(userId: string): Promise<readonly (readonly string[])[]>;
   setHidden(userId: string, gameIds: readonly string[], hidden: boolean): Promise<void>;
   /** «Avisar si está repetido»; como `setHidden`, ignora los ids que no son del usuario. */
   setDuplicateWarning(userId: string, gameIds: readonly string[], on: boolean): Promise<void>;
@@ -74,6 +86,15 @@ function groupCopiesByGame(rows: Awaited<ReturnType<typeof listCopyRows>>): Read
 
 function listCopyRows(db: Database, userId: string) {
   return selectCopies(db).where(eq(copy.userId, userId));
+}
+
+/** La nota del alta va al diario como entrada anotada sin tiempo, con la fecha del alta (`07` design.md §4). */
+async function insertAddNote(tx: Database, userId: string, gameId: string, entry: NewLibraryEntry): Promise<void> {
+  if (entry.note !== undefined) {
+    await tx
+      .insert(journalEntry)
+      .values(toNewLogRow(userId, gameId, { occurredOn: entry.statusSince, durationMinutes: null, note: entry.note }));
+  }
 }
 
 async function upsertIgdbCatalog(tx: Database, data: IgdbGameData): Promise<string> {
@@ -157,16 +178,22 @@ async function repointToIgdbRow(
 export function createGameRepository(db: Database): GameRepository {
   return {
     async listLibrary(userId) {
-      const [games, copies, prices] = await Promise.all([
+      const [games, copies, prices, sessions, abandonments] = await Promise.all([
         selectGames(db).where(eq(libraryGame.userId, userId)),
         listCopyRows(db, userId),
         selectPricesSeen(db).where(eq(priceSeen.userId, userId)),
+        sessionMinutesForUser(db, userId),
+        abandonmentsByGame(db, userId),
       ]);
       const copiesByGame = groupCopiesByGame(copies);
       const pricesByGame = groupPricesSeenByGame(prices);
+      const sessionsByGame = groupSessionMinutes(sessions);
 
       return games.map((row) =>
-        toLibraryGame(row, toStatus(row.status), copiesByGame.get(row.library.id) ?? [], pricesByGame.get(row.library.id)),
+        toLibraryGame(row, toStatus(row.status), copiesByGame.get(row.library.id) ?? [], pricesByGame.get(row.library.id), {
+          sessionMinutes: sessionsByGame.get(row.library.id),
+          abandonment: abandonments.get(row.library.id),
+        }),
       );
     },
 
@@ -179,15 +206,18 @@ export function createGameRepository(db: Database): GameRepository {
         return null;
       }
 
-      const [copies, prices] = await Promise.all([
+      const [copies, prices, sessions, abandonments] = await Promise.all([
         selectCopies(db).where(and(eq(copy.libraryGameId, gameId), eq(copy.userId, userId))),
         selectPricesSeen(db).where(and(eq(priceSeen.libraryGameId, gameId), eq(priceSeen.userId, userId))),
+        sessionMinutesForGame(db, userId, gameId),
+        abandonmentsByGame(db, userId, gameId),
       ]);
       return toLibraryGame(
         row,
         toStatus(row.status),
         groupCopiesByGame(copies).get(gameId) ?? [],
         groupPricesSeenByGame(prices).get(gameId),
+        { sessionMinutes: groupSessionMinutes(sessions).get(gameId), abandonment: abandonments.get(gameId) },
       );
     },
 
@@ -218,6 +248,7 @@ export function createGameRepository(db: Database): GameRepository {
         }
 
         await insertCopies(tx, userId, gameId, entry.copies);
+        await insertAddNote(tx, userId, gameId, entry);
         return { kind: "added", gameId };
       });
     },
@@ -232,6 +263,7 @@ export function createGameRepository(db: Database): GameRepository {
         const gameId = (await insertLibraryEntry(tx, userId, catalogRow.id, entry)) ?? "";
 
         await insertCopies(tx, userId, gameId, entry.copies);
+        await insertAddNote(tx, userId, gameId, entry);
         return gameId;
       });
     },
@@ -258,6 +290,23 @@ export function createGameRepository(db: Database): GameRepository {
 
     updatePlayedMinutes(userId, gameId, minutes) {
       return updateOwnGame(db, userId, gameId, { playedMinutesManual: minutes });
+    },
+
+    updateReview(userId, gameId, review) {
+      return updateOwnGame(db, userId, gameId, { review });
+    },
+
+    updateTags(userId, gameId, tags) {
+      // Sin etiquetas queda vacío, como los juegos de siempre.
+      return updateOwnGame(db, userId, gameId, { tags: tags.length > 0 ? [...tags] : null });
+    },
+
+    async listTagLists(userId) {
+      const rows = await db
+        .select({ tags: libraryGame.tags })
+        .from(libraryGame)
+        .where(and(eq(libraryGame.userId, userId), isNotNull(libraryGame.tags)));
+      return rows.map(({ tags }) => tags ?? []);
     },
 
     async setHidden(userId, gameIds, hidden) {

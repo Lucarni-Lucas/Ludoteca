@@ -32,6 +32,8 @@ export type LibraryFilters = Readonly<{
   title: string;
   hidden: HiddenFilter;
   marks: readonly GameMark[];
+  /** Las etiquetas libres (`07` design.md §10); vacío o sin el campo es «sin filtro». */
+  tags?: readonly string[];
 }>;
 
 export const NO_FILTERS: LibraryFilters = {
@@ -108,6 +110,12 @@ function matchesKind(game: LibraryGame, kinds: readonly CopyKindFilter[]): boole
   return kinds.length === 0 || game.copies.some((copy) => kinds.some((kind) => copyMatchesKind(copy, kind)));
 }
 
+/** Como las tiendas: varias etiquetas valen «cualquiera de ellas». */
+function matchesTags(game: LibraryGame, tags: readonly string[]): boolean {
+  const own = (game.tags ?? []).map(normalizeText);
+  return tags.length === 0 || tags.some((tag) => own.includes(normalizeText(tag)));
+}
+
 function matchesTitle(game: LibraryGame, title: string): boolean {
   return normalizeText(game.title).includes(normalizeText(title));
 }
@@ -147,6 +155,7 @@ export function filterLibrary(games: readonly LibraryGame[], filters: LibraryFil
       matchesRange(playedValue(game), filters.played) &&
       matchesRange(game.score, filters.score) &&
       matchesMarks(game, filters.marks) &&
+      matchesTags(game, filters.tags ?? []) &&
       matchesTitle(game, filters.title),
   );
 }
@@ -161,6 +170,7 @@ export function hasActiveFilters(filters: LibraryFilters): boolean {
     isRangeActive(filters.played) ||
     isRangeActive(filters.score) ||
     filters.marks.length > 0 ||
+    (filters.tags?.length ?? 0) > 0 ||
     filters.hidden === "only" ||
     filters.title.trim() !== ""
   );

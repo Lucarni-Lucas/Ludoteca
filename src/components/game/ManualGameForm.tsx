@@ -14,6 +14,7 @@ import type { StatusGroupView } from "@/model/status/status";
 import type { Store } from "@/model/store/store";
 
 import { CoverField } from "./CoverField";
+import { EntryNoteField } from "./EntryNoteField";
 import { EntryStatusExtras } from "./EntryStatusExtras";
 import styles from "./ManualGameForm.module.css";
 import { ScoreInput } from "./ScoreInput";
@@ -187,6 +188,8 @@ export function ManualGameForm({
       />
 
       <ScoreInput value={entry.score} onChange={entry.setScore} />
+
+      <EntryNoteField value={entry.note} onChange={entry.setNote} />
 
       <p className={controls.hint}>
         {t("add.form.manualHint")}

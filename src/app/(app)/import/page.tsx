@@ -1,5 +1,6 @@
 import { avatarInitial } from "@/model/account/avatar";
 import { IMPORT_SOURCES, type ImportSource } from "@/model/import/import-row";
+import { isActive } from "@/model/status/status";
 import { requireSessionUser } from "@/security/session";
 import { getImportService } from "@/service/import/instance";
 import { getStatusService } from "@/service/status/instance";
@@ -31,7 +32,7 @@ export default async function ImportPage({ searchParams }: ImportPageProps) {
     <ImportScreen
       initial={overview}
       expired={expired}
-      statuses={statuses}
+      statuses={statuses.filter(isActive)}
       avatarInitial={avatarInitial(user)}
       focusSource={sourceOf(params.source)}
     />

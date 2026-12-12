@@ -17,6 +17,8 @@ export type EntryValues = Readonly<{
   /** El aviso de «Sin fin» aceptado y la casilla «Lo completé al 100%» (`04` design.md §22). */
   acceptEndless?: boolean;
   hundredPercent?: boolean;
+  /** Solo si se escribió algo: va al diario del juego (`07` design.md §4). */
+  note?: string;
 }>;
 
 /** Arranca sin copias (o con las filas vacías pedidas), en Backlog y sin puntaje: los valores del prototipo no son iniciales. */
@@ -26,6 +28,7 @@ export function useEntryForm(statusGroups: readonly StatusGroupView[], initialCo
   const [score, setScore] = useState<number | null>(null);
   const [playedHours, setPlayedHours] = useState("");
   const [hundredPercent, setHundredPercent] = useState(false);
+  const [note, setNote] = useState("");
   const [confirmingEndless, setConfirmingEndless] = useState(false);
   const chosen = chosenOrBacklog(statusGroups.flatMap(({ statuses }) => statuses), statusId);
   const completed = chosen?.systemKey === COMPLETED_KEY;
@@ -41,6 +44,7 @@ export function useEntryForm(statusGroups: readonly StatusGroupView[], initialCo
       ...played,
       ...(completed && hundredPercent ? { hundredPercent: true } : {}),
       ...(acceptEndless ? { acceptEndless: true } : {}),
+      ...(note.trim() === "" ? {} : { note }),
     };
   }
 
@@ -65,6 +69,8 @@ export function useEntryForm(statusGroups: readonly StatusGroupView[], initialCo
     completed,
     hundredPercent,
     setHundredPercent,
+    note,
+    setNote,
     endlessChange,
     confirmingEndless,
     cancelEndless: () => setConfirmingEndless(false),

@@ -1,0 +1,94 @@
+/* La sección de motivos de Escritorio-Estados y Movil-Estados. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  min-width: 0;
+}
+
+/* En el celu, el título es una etiqueta chica, como Movil-Estados. */
+.title {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 500 var(--text-11) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.description {
+  margin: var(--space-6) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-14);
+}
+
+@media (min-width: 768px) {
+  .section {
+    gap: var(--space-12);
+  }
+
+  .title {
+    color: var(--color-text);
+    font: 700 var(--text-22) / 1.2 var(--font-heading);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .description {
+    font-size: var(--text-15);
+  }
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  /* 44 px más el borde: el diseño no declara box-sizing y la pastilla mide 46. */
+  min-height: calc(var(--touch-target) + 2px);
+  padding: 0 var(--space-2) 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+}
+
+.name {
+  /* Del ancho del texto donde el navegador lo sabe; si no, el del atributo size. */
+  field-sizing: content;
+  min-width: 4ch;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-body);
+  font: 400 var(--text-14) / 1 var(--font-body);
+}
+
+/* 44 px de alto como la pastilla: la zona táctil la da el botón entero. */
+.remove {
+  flex: none;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin: -1px 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.add {
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+}

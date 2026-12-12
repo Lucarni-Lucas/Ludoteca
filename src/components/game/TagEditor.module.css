@@ -1,0 +1,72 @@
+/* Las etiquetas de Escritorio-Juego, debajo del título; en el celu, en el mismo lugar. */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  /* Como el diseño: las pastillas de 32 px van arriba, al lado del botón de 44 px. */
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 0 0 var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-body);
+  font-size: var(--text-13);
+  overflow-wrap: anywhere;
+}
+
+/* 44 px para el dedo sin agrandar la pastilla de 32 px. */
+.remove {
+  flex: none;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin-block: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: var(--touch-target);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-pill);
+  border: 1px dashed var(--color-border-strong);
+  background: transparent;
+  color: var(--color-text-soft);
+  font: 500 var(--text-13) / 1 var(--font-body);
+  cursor: pointer;
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.form input {
+  flex: 1 1 200px;
+  width: auto;
+}

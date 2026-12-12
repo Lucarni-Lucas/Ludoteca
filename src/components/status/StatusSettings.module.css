@@ -1,0 +1,178 @@
+/*
+ * Celu (Movil-Estados): el título del grupo arriba y una tarjeta con las filas debajo.
+ * PC (Escritorio-Estados): el grupo entero es la tarjeta, con el título adentro.
+ * Los diseños no declaran box-sizing: las alturas con borde suman 1 px.
+ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 26px var(--space-16);
+  align-items: start;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-10);
+}
+
+.groupTitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 500 var(--text-11) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.hint {
+  color: var(--color-text-faint);
+  font-size: var(--text-12);
+}
+
+.body {
+  border-radius: var(--radius-notice);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 57px;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.icon {
+  flex: none;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+/* «Subir» y «Bajar» ocupan el lugar del asa de arrastre, con su color. */
+.move {
+  color: var(--color-text-faint);
+}
+
+.icon:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.dot {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--status-dot);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  height: var(--touch-target);
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: 500 var(--text-15) / 1 var(--font-body);
+}
+
+.row[data-active="false"] .dot {
+  opacity: 0.35;
+}
+
+.row[data-active="false"] .name {
+  color: var(--color-text-faint);
+  text-decoration: line-through;
+}
+
+.own {
+  flex: none;
+  padding: var(--space-4) var(--space-6);
+  border-radius: 5px;
+  background: var(--color-border);
+  color: var(--color-text-soft);
+  font: 500 var(--text-10) / 1 var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: var(--field-height-mobile);
+  padding: 0 var(--space-16);
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: 600 var(--text-14) / 1 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    gap: var(--space-16);
+  }
+
+  .group {
+    gap: 0;
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+  }
+
+  .header {
+    padding: var(--space-16) var(--space-16) var(--space-12);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .groupTitle {
+    color: var(--color-text-body);
+    font-size: var(--text-12);
+  }
+
+  .hint {
+    color: var(--color-text-muted);
+  }
+
+  .body {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .row {
+    min-height: 53px;
+    padding: 0 var(--space-6);
+  }
+}

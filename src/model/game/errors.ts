@@ -55,3 +55,35 @@ export class ReleaseYearOutOfRangeError extends AppError {
     super(`Poné un año entre ${range.min} y ${range.max}`, { params: range });
   }
 }
+
+export class ReviewTooLongError extends AppError {
+  readonly code = "REVIEW_TOO_LONG";
+
+  constructor(range: Readonly<{ max: number }>) {
+    super(`La reseña puede tener hasta ${range.max} caracteres`, { params: range });
+  }
+}
+
+export class TagRequiredError extends AppError {
+  readonly code = "TAG_REQUIRED";
+
+  constructor() {
+    super("Escribí la etiqueta");
+  }
+}
+
+export class TagTooLongError extends AppError {
+  readonly code = "TAG_TOO_LONG";
+
+  constructor(range: Readonly<{ max: number }>) {
+    super(`Una etiqueta puede tener hasta ${range.max} caracteres`, { params: range });
+  }
+}
+
+export class TooManyTagsError extends AppError {
+  readonly code = "TOO_MANY_TAGS";
+
+  constructor(range: Readonly<{ max: number }>) {
+    super(`Un juego puede tener hasta ${range.max} etiquetas`, { params: range });
+  }
+}

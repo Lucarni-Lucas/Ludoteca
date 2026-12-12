@@ -10,6 +10,7 @@ import { type EntryValues, useEntryForm } from "@/hooks/use-entry-form";
 import type { StatusGroupView } from "@/model/status/status";
 import type { Store } from "@/model/store/store";
 
+import { EntryNoteField } from "./EntryNoteField";
 import { EntryStatusExtras } from "./EntryStatusExtras";
 import { ScoreInput } from "./ScoreInput";
 
@@ -101,6 +102,7 @@ export function IgdbAddDialog({
         />
       </label>
       <ScoreInput value={entry.score} onChange={entry.setScore} />
+      <EntryNoteField value={entry.note} onChange={entry.setNote} />
       {errorMessage ? <p className={controls.error}>{errorMessage}</p> : null}
     </Modal>
   );

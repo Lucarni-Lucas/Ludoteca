@@ -128,7 +128,7 @@ test.describe("ficha", () => {
     await dialog.getByRole("button", { name: "Guardar como «Completado»" }).click();
 
     await expect(dialog).toBeHidden();
-    await expect(page.getByText("Completado")).toBeVisible();
+    await expect(page.getByText("Completado", { exact: true })).toBeVisible();
     await expect(page.getByText(/Terminado · lo terminaste el/)).toBeVisible();
   });
 

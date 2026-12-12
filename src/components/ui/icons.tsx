@@ -76,3 +76,47 @@ export function AlertIcon({ size }: IconProps) {
     </svg>
   );
 }
+
+export function ArrowUpIcon({ size }: IconProps) {
+  return (
+    <svg width={size} height={size} {...STROKE_PROPS}>
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </svg>
+  );
+}
+
+export function ArrowDownIcon({ size }: IconProps) {
+  return (
+    <svg width={size} height={size} {...STROKE_PROPS}>
+      <path d="M12 5v14M6 13l6 6 6-6" />
+    </svg>
+  );
+}
+
+/** El ojo de Escritorio-Estados: estado activo. */
+export function EyeIcon({ size }: IconProps) {
+  return (
+    <svg width={size} height={size} {...STROKE_PROPS}>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+/** El ojo tachado: estado desactivado. */
+export function EyeOffIcon({ size }: IconProps) {
+  return (
+    <svg width={size} height={size} {...STROKE_PROPS}>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+      <path d="M3 3l18 18" />
+    </svg>
+  );
+}
+
+export function PencilIcon({ size }: IconProps) {
+  return (
+    <svg width={size} height={size} {...STROKE_PROPS}>
+      <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+    </svg>
+  );
+}

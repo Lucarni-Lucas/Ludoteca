@@ -1,16 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type CSSProperties, useId, useState } from "react";
 
 import { Checkbox } from "@/components/ui/Checkbox";
 import controls from "@/components/ui/controls.module.css";
+import { PencilIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
 import { COMPLETED_KEY, endlessChangeOf, type MarkChoice, type Status, type StatusGroupView } from "@/model/status/status";
 
+import { AbandonForm, type AbandonFormProps } from "./AbandonForm";
 import { EndlessConfirm } from "./EndlessConfirm";
 import styles from "./StatusDialog.module.css";
 import { useStatusText } from "./status-text";
+
+const EDIT_ICON_SIZE = 15;
 
 type StatusDialogProps = Readonly<{
   open: boolean;
@@ -26,6 +31,11 @@ type StatusDialogProps = Readonly<{
   errorMessage: string | null;
   /** Sin `marks` no cambia ninguna marca: así se llama como siempre cuando no hay nada que decir. */
   onSave: (statusId: string, marks?: MarkChoice) => void;
+  /**
+   * El segundo paso, con «Abandonado» ya guardado: la misma ventana pasa a «¿Por qué lo dejás?» (`07` design.md §7).
+   * Cerrarla es saltear.
+   */
+  abandonStep?: Omit<AbandonFormProps, "statusName">;
 }>;
 
 type StatusOptionProps = Readonly<{ status: Status; selected: boolean; onPick: () => void }>;
@@ -72,6 +82,7 @@ export function StatusDialog({
   pending,
   errorMessage,
   onSave,
+  abandonStep,
 }: StatusDialogProps) {
   const t = useTranslations();
   const statusText = useStatusText();
@@ -99,6 +110,14 @@ export function StatusDialog({
     }
 
     setConfirming(true);
+  }
+
+  if (abandonStep) {
+    return (
+      <Modal open={open} onOpenChange={(next) => (next ? undefined : abandonStep.onSkip())} title={t("status.abandon.title")} wide>
+        <AbandonForm statusName={statusText.name(selected)} {...abandonStep} />
+      </Modal>
+    );
   }
 
   return (
@@ -145,6 +164,10 @@ export function StatusDialog({
           {errorMessage ? <p className={controls.error}>{errorMessage}</p> : null}
         </div>
       </div>
+      <Link href="/settings/statuses" className={styles.editLink}>
+        <PencilIcon size={EDIT_ICON_SIZE} />
+        {t("status.dialog.editStatuses")}
+      </Link>
       {confirming && endlessChange !== null ? (
         <EndlessConfirm
           endless={endlessChange}

@@ -13,7 +13,7 @@ import {
   PLAYED_PRESETS,
   toggleOption,
 } from "@/model/game/filters";
-import type { LibraryCounts, StoreOption } from "@/model/game/summary";
+import type { LibraryCounts, StoreOption, TagOption } from "@/model/game/summary";
 
 import { HiddenFilter } from "./HiddenFilter";
 import { OptionFilter } from "./OptionFilter";
@@ -27,10 +27,12 @@ export type FilterPanelProps = Readonly<{
   filters: LibraryFilters;
   counts: LibraryCounts;
   stores: readonly StoreOption[];
+  /** Sin etiquetas en los juegos que se ven, el filtro no aparece. */
+  tags?: readonly TagOption[];
   onChange: (changes: Partial<LibraryFilters>) => void;
 }>;
 
-export function FilterPanel({ filters, counts, stores, onChange }: FilterPanelProps) {
+export function FilterPanel({ filters, counts, stores, tags = [], onChange }: FilterPanelProps) {
   const t = useTranslations("filters");
   const copyText = useCopyText();
   const kindLabel = (kind: CopyKindFilter) => (kind === LOST_KIND ? t("lost") : copyText.kind(kind));
@@ -88,6 +90,14 @@ export function FilterPanel({ filters, counts, stores, onChange }: FilterPanelPr
         selected={filters.marks}
         onToggle={(id) => onChange({ marks: toggleOption(filters.marks, id as GameMark) })}
       />
+      {tags.length > 0 ? (
+        <OptionFilter
+          title={t("tags")}
+          options={tags.map(({ tag, count }) => ({ id: tag, label: tag, count }))}
+          selected={filters.tags ?? []}
+          onToggle={(id) => onChange({ tags: toggleOption(filters.tags ?? [], id) })}
+        />
+      ) : null}
       <HiddenFilter value={filters.hidden} onChange={(hidden) => onChange({ hidden })} />
     </>
   );

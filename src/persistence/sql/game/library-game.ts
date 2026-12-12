@@ -31,6 +31,9 @@ export const libraryGame = pgTable(
     coverUrl: text("cover_url"),
     // La duración principal de HowLongToBeat que trajo IGN: no es una corrección, así que no va en estimated_hours.
     hltbHours: hoursColumn("hltb_hours"),
+    review: text("review"),
+    // Vacío y `[]` son «sin etiquetas»: un default `'{}'` pediría SQL en el default (07 design.md §3).
+    tags: text("tags").array(),
     ...timestamps(),
   },
   (table) => [

@@ -30,7 +30,7 @@ Lo que se decidió en la etapa técnica (5 y 6 de noviembre de 2026), sobre lo q
 | 4 | `04-importacion` | Importar IGN, Playnite y la cuenta de Steam, con pantalla de revisión. |
 | 5 | `05-tiendas-y-steam` | Pantalla de Tiendas, sincronización diaria con Steam y familia de Steam. |
 | 6 | `06-lo-tengo` | «¿Lo tengo?», aviso de duplicados y «dónde comprarlo». |
-| 7 | `07-diario-y-estados-propios` | Diario con sesiones y notas, horas jugadas, formulario de pausa y abandono, estados y motivos editables, reseña, etiquetas y etiquetas del puntaje. |
+| 7 | `07-diario-y-estados-propios` | Diario con sesiones y notas, horas jugadas, formulario al abandonar, estados y motivos editables, reseña, etiquetas y etiquetas del puntaje. |
 | 8 | `08-pwa` | App instalable y lectura sin conexión. |
 | 9 | `09-suscripciones-y-avisos` | Suscripciones, totales por moneda, avisos por notificación y mail. |
 | 10 | `10-rediseno` | Rediseño de la interfaz y la navegación con todas las pantallas ya construidas, a partir de `docs/ux-pendientes.md` y de un diseño nuevo. Nombre visible, ícono y dirección nuevos; el proyecto y el repo siguen llamándose Ludoteca. El cambio se escribe cuando esté el diseño. |
@@ -130,23 +130,24 @@ store               las conocidas son de todos (user_id vacío); las «otra» so
 
 status              estados de cada usuario
   group: in_progress | not_started | finished | dropped   ← fijo, vive en el código
-  name, color, position, hidden, asks_reason, system_key
+  name, color (el de su grupo, no se cambia), position, system_key,
+  active (desactivado: no se ofrece), removed_at (borrado: el diario lo sigue nombrando)
 
-reason              motivos para pausar o dejar: name, position, archived
+reason              motivos para dejar un juego: name, position, system_key (los de fábrica),
+                    removed_at (quitado: no se ofrece y el diario lo sigue nombrando)
 
 journal_entry       el diario
-  library_game_id, kind: session | note | status_change, occurred_on, note,
-  duration_minutes (sesión),
-  from_status_id, to_status_id, hours, progress_pct, reached (cambio de estado)
-journal_entry_reason  muchos a muchos con reason
+  library_game_id, kind: log | status_change, occurred_on, note,
+  duration_minutes (lo anotado: con tiempo es una sesión y sin tiempo, una nota),
+  from_status_id, to_status_id, played_minutes (cambio de estado; las horas al abandonar)
+journal_entry_reason  los motivos de un abandono, muchos a muchos con reason
 
-tag, game_tag       etiquetas libres
+library_game        suma review (texto libre) y tags text[] (etiquetas libres; vacío es «sin etiquetas»)
 price_seen          dónde comprarlo: library_game_id, store_id (lo único obligatorio), url, price con su currency, seen_on
 subscription        name, price, currency, period_months, renews,
                     next_charge_on, expires_on, started_on, ended_on
 
-user_settings       idioma, etiquetas del puntaje prendidas, días de aviso, canal y avisos prendidos
-score_label         nombre propio de la etiqueta de un rango del puntaje: user_id, range_start, name
+user_settings       idioma, show_score_label (etiquetas del puntaje prendidas), días de aviso, canal y avisos prendidos
 push_subscription   una por dispositivo
 notification_log    avisos ya mandados (para que el cron no los repita)
 store_connection    una cuenta por tienda y usuario: store_id, account_id (SteamID64), last_synced_at,
@@ -171,8 +172,8 @@ import_entry        un juego a revisar por cada juego de IGDB (o por fila que no
    - El puntaje, el estado, las horas, el diario y la reseña son del juego: perder una copia no toca nada de eso.
    - Aunque se pierdan todas las copias, el juego queda en la biblioteca con todo.
 4. **«Sin fin» es algo del juego**, no un estado. Un juego sin fin no tiene duración estimada, pero sí horas jugadas. Desde `04-importacion` no hay estado «Sin fin»: un juego sin fin que ya no jugás queda en «Jugado», con la marca.
-5. **Horas jugadas:** si cargaste un total a mano, vale ese. Si no, se suma lo que dicen las tiendas. Si ninguna tienda lo sabe, se suman las sesiones del diario. Así no se cuentan dos veces.
-6. **Estados con `system_key`:** aunque renombres un estado por defecto, la app sabe cuál es (ej. cuál es «Quiero jugarlo», aunque le cambies el nombre). La clave de «Quiero jugarlo» sigue siendo `wishlist`, aunque ya no sea la wishlist: es un nombre interno. Que un estado pida motivo depende de su propia marca `asks_reason`.
+5. **Horas jugadas:** si cargaste un total a mano, vale ese. Si no, se suma lo que dicen las tiendas, si alguna informa más de 0 h. Si no, se suman las sesiones del diario: una copia en 0 h (comprado en Steam y jugado en otro lado) no tapa las sesiones. Así no se cuentan dos veces.
+6. **Estados con `system_key`:** aunque renombres un estado por defecto, la app sabe cuál es (ej. cuál es «Quiero jugarlo», aunque le cambies el nombre). La clave de «Quiero jugarlo» sigue siendo `wishlist`, aunque ya no sea la wishlist: es un nombre interno. Solo «Abandonado» pregunta por qué, y lo busca por su clave.
 7. **La importación se guarda en tablas aparte** hasta que la confirmás, así la revisión se puede hacer en varias tandas. No hay `import_batch`: la revisión abierta son las filas sin `confirmed_at`, y las confirmadas quedan como historia para reconocerlas al reimportar (`04` design.md §4).
 
 **No se guardan, se calculan:** el veredicto de «¿Lo tengo?», el aviso de duplicado, los totales por moneda, el «vence pronto» y las horas del mes de cada suscripción.
@@ -191,11 +192,13 @@ import_entry        un juego a revisar por cada juego de IGDB (o por fila que no
 | Filtro por marcas | «Sin fin» y «100%», con la cantidad de cada una, y se combina con los demás filtros. |
 | «Ya no lo tengo» | Marca de la copia, con motivo (salí de la familia, terminó la suscripción, lo vendí u otro). En los filtros sigue apareciendo como «Ya no lo tengo». |
 | Comprar algo de «Quiero jugarlo» | Desde `04`, agregar una copia no cambia el estado: «Quiero jugarlo» es una prioridad, no la wishlist. Un juego sin copias muestra «Sin comprar», esté en el estado que esté. Un juego nuevo entra en Backlog, tenga copias o no. |
-| Puntaje | Puede quedar vacío; vacío no es 0.0. Se muestra solo el número. Las etiquetas por rango (0.0–1.9 Horrible, 2.0–2.9 Muy malo, 3.0–3.9 Malo, 4.0–4.9 Flojo, 5.0–5.9 Regular, 6.0–6.9 Pasable, 7.0–7.9 Bueno, 8.0–8.9 Muy bueno, 9.0–9.9 Excelente, 10.0 Obra maestra) se prenden en Ajustes, apagadas por defecto, con rangos fijos y nombres editables (`07`). |
+| Puntaje | Puede quedar vacío; vacío no es 0.0. Se muestra solo el número. Las etiquetas por rango (0.0–1.9 Horrible, 2.0–2.9 Muy malo, 3.0–3.9 Malo, 4.0–4.9 Flojo, 5.0–5.9 Regular, 6.0–6.9 Pasable, 7.0–7.9 Bueno, 8.0–8.9 Muy bueno, 9.0–9.9 Excelente, 10.0 Obra maestra) se prenden en Ajustes › Cuenta, apagadas por defecto, con rangos y nombres fijos (`07`). Renombrarlas quedó en `docs/ux-pendientes.md`. |
 | Tipo de copia «Otro» | Para lo que no entra en los demás tipos, con un detalle opcional (ej. «Regalo»). Cuenta como propio, igual que Comprado, Gratis y Físico. |
 | Formulario de agregar | Varias copias, una fila por copia con «Agregar otra copia»; puntaje y horas jugadas opcionales; «Año de lanzamiento» opcional, entre 1950 y el año que viene; los campos opcionales lo dicen. Nota opcional desde `07`. |
 | Ayuda «?» | Junto a los términos propios: Oculto, Año de lanzamiento, Duración, Familia, Otro, A mano, Ya no lo tengo y Sin fin. |
-| Notas del diario | Entradas con fecha y texto, sin duración. El diario va de la entrada más nueva a la más vieja (`07`). |
+| Diario (desde `07`) | «Anotar en el diario»: fecha (hoy por defecto), tiempo jugado opcional y texto opcional; con tiempo es una sesión y sin tiempo, una nota. Lo anotado se edita y se borra; los cambios de estado, no. Va de la entrada más nueva a la más vieja, y en el mismo día la última cargada arriba. |
+| Estados y motivos (desde `07`) | Se renombran, se reordenan con «Subir» y «Bajar», se desactivan y se crean dentro de los grupos fijos; cada estado toma el color de su grupo y no se cambia. Un estado propio se borra solo si ningún juego lo tiene. Un desactivado no se ofrece al cambiar de estado, al agregar ni en la importación, pero los destinos automáticos lo siguen usando: un juego nuevo sin estado elegido entra en Backlog y la sincronización de Steam suma en Jugando o Backlog aunque estén desactivados. |
+| Formulario al abandonar (desde `07`) | Solo para «Abandonado», en dos pasos en la misma ventana: primero se guarda el estado y después «¿Por qué lo dejás?», con los motivos, la nota, «Saltear» y «Guardar». Las horas jugadas se guardan solas al cambiar de estado. En la biblioteca, un «i» con el motivo. |
 | Idiomas | Español rioplatense e inglés (`03`). Por defecto, español si el navegador está en español y si no inglés; se cambia en Ajustes. |
 | Filtros en PC | Todos permiten elegir varias opciones, y se suma el rango de puntaje (como en el celu). |
 | Estadísticas | Oculta en el menú hasta que exista. |
@@ -284,7 +287,6 @@ Decisiones chicas que tomé para poder escribir las specs. Si alguna no te cierr
 - **Aviso antes de agregar algo que ya tenés:** pasa a `09`, apagado por defecto. `06` solo avisa en la biblioteca los juegos que ya están repetidos.
 - **Sin conexión:** se puede leer todo, pero las acciones que guardan cambios quedan deshabilitadas, con un aviso.
 - **Detalle de una copia «Otro»:** hasta 40 caracteres.
-- **Nombre propio de una etiqueta del puntaje:** hasta 20 caracteres; vacío vuelve al nombre por defecto.
 - **Base que no responde:** la pantalla avisa y ofrece «Reintentar» en menos de 15 segundos.
 
 ---

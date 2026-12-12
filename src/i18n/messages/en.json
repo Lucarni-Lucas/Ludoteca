@@ -20,7 +20,50 @@
       "updated": "Language updated",
       "unchanged": "Already in English"
     },
-    "import": "Import"
+    "import": "Import",
+    "statusesLink": "Statuses and reasons",
+    "statuses": {
+      "title": "Your statuses",
+      "description": "Rename them, reorder them, turn them off or create new ones. Each status lives inside a fixed group, so stats and filters keep working.",
+      "hints": {
+        "in_progress": "Counts as «playing»",
+        "not_started": "What you haven't started yet",
+        "finished": "Counts as completed",
+        "dropped": "Abandoned asks for a reason"
+      },
+      "name": "Name of {name}",
+      "own": "YOURS",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "deactivate": "Turn off {name}",
+      "remove": "Delete {name}",
+      "add": "New status in «{group}»",
+      "newName": "Name",
+      "create": "Create status",
+      "removeTitle": "Delete «{name}»",
+      "removeDescription": "The status stops existing. The journal still shows the changes it already had.",
+      "removeConfirm": "Delete",
+      "renamed": "Status renamed",
+      "deactivated": "«{name}» is now off",
+      "activated": "«{name}» is now on",
+      "created": "You created «{name}»",
+      "removed": "Status deleted",
+      "unchanged": "It was already like that"
+    },
+    "reasons": {
+      "title": "Reasons for dropping a game",
+      "description": "They show up when you move a game to «Abandoned».",
+      "name": "Reason {name}",
+      "remove": "Remove reason {name}",
+      "add": "Add reason",
+      "newName": "Reason",
+      "create": "Add",
+      "added": "You added «{name}»",
+      "renamed": "Reason renamed",
+      "removed": "You removed «{name}»",
+      "unchanged": "It was already like that"
+    },
+    "scoreLabel": "Show score label"
   },
   "errors": {
     "INVALID_REQUEST": "The request isn’t valid.",
@@ -65,7 +108,25 @@
     "INVALID_CURRENCY": "Choose a currency from the list.",
     "PRICE_CURRENCY_MISSING": "Choose the price’s currency",
     "PRICE_SEEN_DATE_IN_FUTURE": "The date you saw it can’t be after today",
-    "PRICE_SEEN_NOT_FOUND": "We couldn’t find what you noted."
+    "PRICE_SEEN_NOT_FOUND": "We couldn’t find what you noted.",
+    "EMPTY_JOURNAL_ENTRY": "Log how long you played or write something",
+    "JOURNAL_DATE_IN_FUTURE": "The date can't be later than today",
+    "JOURNAL_DURATION_OUT_OF_RANGE": "Enter hours from 0 to {maxHours} and minutes from 0 to 59",
+    "JOURNAL_ENTRY_NOT_FOUND": "We couldn't find that journal entry.",
+    "STATUS_NAME_REQUIRED": "Enter a name for the status",
+    "STATUS_NAME_TOO_LONG": "The name can be up to {max} characters",
+    "STATUS_NAME_TAKEN": "You already have a status with that name",
+    "DEFAULT_STATUS_REMOVAL": "Built-in statuses can't be deleted: turn it off if you don't use it",
+    "STATUS_IN_USE": "{count, plural, one {First move this game to another status} other {First move these # games to another status}}",
+    "REASON_NAME_REQUIRED": "Enter a name for the reason",
+    "REASON_NAME_TOO_LONG": "The reason can be up to {max} characters",
+    "REASON_NAME_TAKEN": "You already have a reason with that name",
+    "REASON_NOT_FOUND": "We couldn't find that reason.",
+    "NOT_ABANDONED": "This game is no longer «Abandoned».",
+    "REVIEW_TOO_LONG": "The review can be up to {max} characters",
+    "TAG_REQUIRED": "Type the tag",
+    "TAG_TOO_LONG": "A tag can be up to {max} characters",
+    "TOO_MANY_TAGS": "A game can have up to {max} tags"
   },
   "validation": {
     "titleRequired": "Enter the game’s title",
@@ -74,7 +135,13 @@
     "yearInvalid": "Check the year",
     "durationInvalid": "Check the length",
     "storeRequired": "Choose a store",
-    "imageRequired": "Choose an image."
+    "imageRequired": "Choose an image.",
+    "logDuration": "Enter hours from 0 to 9999 and minutes from 0 to 59",
+    "logNoteTooLong": "The text can be up to 2000 characters",
+    "statusName": "Enter a name of up to 30 characters",
+    "reasonName": "Enter a reason of up to 30 characters",
+    "reviewTooLong": "The review can be up to 10000 characters",
+    "tagTooLong": "Type a tag of up to 40 characters"
   },
   "copy": {
     "kinds": {
@@ -180,7 +247,8 @@
       "12": "Dec"
     },
     "dayMonth": "{month} {day}",
-    "monthYear": "{month} {year}"
+    "monthYear": "{month} {year}",
+    "dayMonthYear": "{month} {day}, {year}"
   },
   "filters": {
     "duration": "Estimated length",
@@ -219,7 +287,8 @@
       "title": "Marks",
       "endless": "Endless",
       "hundred_percent": "100%"
-    }
+    },
+    "tags": "Tags"
   },
   "status": {
     "groups": {
@@ -257,7 +326,8 @@
       "saveAs": "Save as “{status}”",
       "finishedTitle": "Finished!",
       "finishedNote": "We save today’s date as the end date. You can score it afterwards.",
-      "note": "The change is recorded with today’s date."
+      "note": "The change is recorded with today’s date.",
+      "editStatuses": "Edit or create statuses"
     },
     "hundredPercent": "I completed it 100%",
     "withHundredPercent": "{status} · 100%",
@@ -266,6 +336,16 @@
       "add": "{count, plural, one {This adds the “Endless” mark to the game. Do you agree?} other {This adds the “Endless” mark to # games. Do you agree?}}",
       "remove": "{count, plural, one {This removes the “Endless” mark from the game. Do you agree?} other {This removes the “Endless” mark from # games. Do you agree?}}",
       "accept": "Accept"
+    },
+    "abandon": {
+      "title": "Why are you dropping it?",
+      "saved": "We saved «{status}».",
+      "hint": "Everything is optional. It goes into the game's journal.",
+      "reasons": "Reason (you can pick several)",
+      "note": "Note",
+      "notePlaceholder": "Whatever you want to remember if you pick it up again.",
+      "skip": "Skip",
+      "save": "Save"
     }
   },
   "library": {
@@ -275,7 +355,8 @@
       "manual": "BY HAND",
       "hidden": "HIDDEN",
       "select": "Select {title}",
-      "open": "Open {title}"
+      "open": "Open {title}",
+      "abandonInfo": "Why you dropped {title}"
     },
     "title": "Library",
     "wideTitle": "Your library",
@@ -431,6 +512,22 @@
         "currency": "Currency (optional)",
         "seenOn": "Seen on (optional)"
       }
+    },
+    "review": {
+      "title": "Your review",
+      "placeholder": "What did you think? You can write it when you finish it.",
+      "save": "Save review",
+      "saved": "Review saved",
+      "cleared": "Review deleted"
+    },
+    "tags": {
+      "label": "Tags",
+      "add": "Tag",
+      "input": "New tag",
+      "confirm": "Add",
+      "cancel": "Cancel",
+      "remove": "Remove tag {tag}",
+      "suggestions": "Tags you already use"
     }
   },
   "login": {
@@ -504,7 +601,8 @@
       "played": "Hours played",
       "status": "Status",
       "manualHint": "It’s marked as “added by hand”. If it ever shows up on IGDB, you can link it without losing your score or your history.",
-      "save": "Save game"
+      "save": "Save game",
+      "note": "Note (optional)"
     }
   },
   "import": {
@@ -872,5 +970,61 @@
     "search": "Search currency",
     "list": "Currencies",
     "none": "No currencies with that name."
+  },
+  "journal": {
+    "title": "Journal",
+    "summary": "{count, plural, one {# session} other {# sessions}} · {duration}",
+    "add": "Add to journal",
+    "duration": {
+      "minutes": "{minutes} min",
+      "hours": "{hours} h",
+      "hoursMinutes": "{hours} h {minutes} min"
+    },
+    "statusChange": "Moved to {status}",
+    "playedWith": "with {duration} played",
+    "edit": "Edit",
+    "editLabel": "Edit the entry from {date}",
+    "remove": "Delete",
+    "removeLabel": "Delete the entry from {date}",
+    "removeTitle": "Delete the entry",
+    "removeDescription": "What you wrote on {date} will be deleted.",
+    "saved": "Added to journal",
+    "updated": "Entry updated",
+    "removed": "Entry deleted",
+    "dialog": {
+      "title": "Add to journal",
+      "editTitle": "Edit the entry",
+      "date": "Date",
+      "time": "Time played (optional)",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "hoursUnit": "h",
+      "minutesUnit": "min",
+      "note": "Text (optional)"
+    }
+  },
+  "reasons": {
+    "defaults": {
+      "bored": "Got bored",
+      "too_hard": "Too hard",
+      "technical": "Technical problems",
+      "no_time": "No time",
+      "later": "I'll pick it up later",
+      "no_people": "No one to play with"
+    }
+  },
+  "score": {
+    "labels": {
+      "horrible": "Awful",
+      "veryBad": "Very bad",
+      "bad": "Bad",
+      "weak": "Weak",
+      "average": "Average",
+      "passable": "Passable",
+      "good": "Good",
+      "veryGood": "Very good",
+      "excellent": "Excellent",
+      "masterpiece": "Masterpiece"
+    }
   }
 }

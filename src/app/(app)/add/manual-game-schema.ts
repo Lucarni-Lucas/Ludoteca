@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { ValidationKey } from "@/i18n/messages";
 import { COPY_KINDS, type CopyKind } from "@/model/copy/copy";
+import { MAX_LOG_NOTE_LENGTH } from "@/model/journal/journal-entry";
 import type { LibraryEntryInput, ManualGameInput, NewCopyInput } from "@/service/game/catalog-service";
 
 const MAX_HOURS = 99_999.9;
@@ -15,6 +16,7 @@ const TITLE_REQUIRED: ValidationKey = "titleRequired";
 const YEAR_INVALID: ValidationKey = "yearInvalid";
 const DURATION_INVALID: ValidationKey = "durationInvalid";
 export const PLAYED_HOURS_INVALID: ValidationKey = "playedHours";
+const NOTE_TOO_LONG: ValidationKey = "logNoteTooLong";
 
 function emptyToNull(value: unknown): unknown {
   if (typeof value !== "string") {
@@ -53,6 +55,8 @@ const entryShape = {
   // El aviso de «Sin fin» y la casilla «Lo completé al 100%»: qué vale lo decide el modelo.
   acceptEndless: z.boolean().optional(),
   hundredPercent: z.boolean().optional(),
+  // La nota va al diario (`07` design.md §4); vacía no viaja.
+  note: optional(z.string().max(MAX_LOG_NOTE_LENGTH, { error: NOTE_TOO_LONG })).optional(),
 };
 
 const manualGameSchema = z.object({
@@ -83,6 +87,7 @@ export type EntryFormValues = Readonly<{
   playedHours?: string;
   acceptEndless?: boolean;
   hundredPercent?: boolean;
+  note?: string;
 }>;
 
 export type ManualGameFormValues = EntryFormValues &
@@ -124,6 +129,7 @@ function toEntryInput(input: z.output<z.ZodObject<typeof entryShape>>): LibraryE
     ...(input.playedHours == null ? {} : { playedHours: input.playedHours }),
     ...(input.acceptEndless === undefined ? {} : { acceptEndless: input.acceptEndless }),
     ...(input.hundredPercent === undefined ? {} : { hundredPercent: input.hundredPercent }),
+    ...(input.note == null ? {} : { note: input.note }),
   };
 }
 

@@ -10,11 +10,21 @@ import { GameNotFoundError } from "@/model/game/errors";
 import { toCorrections } from "@/model/game/library-game";
 import { requireSessionUser } from "@/security/session";
 import { getCopyService } from "@/service/copy/instance";
-import { getLibraryService, getPlayedHoursService } from "@/service/game/instance";
+import { getLibraryService, getPlayedHoursService, getReviewService, getTagService } from "@/service/game/instance";
+import type { ReviewChange } from "@/service/game/review-service";
+import { getJournalService } from "@/service/journal/instance";
 import { type ActionFailure, type ActionResult, toActionResult } from "@/shared/action-result";
 import { parseInput } from "@/shared/parse-input";
 
 import { httpsUrlSchema, PLAYED_HOURS_INVALID } from "../../add/manual-game-schema";
+import {
+  type AbandonNoteFormInput,
+  abandonNoteSchema,
+  type JournalEntryFormInput,
+  journalEntrySchema,
+  reviewSchema,
+  tagSchema,
+} from "./game-schemas";
 
 const MAX_HOURS = 99_999.9;
 const MAX_TEXT_LENGTH = 200;
@@ -175,6 +185,43 @@ export async function setGameHiddenAction(gameId: string, hidden: boolean): Prom
   return runGameAction(gameId, (userId, id) =>
     getLibraryService().setHidden(userId, [id], parseInput(z.boolean(), hidden)),
   );
+}
+
+export async function addJournalEntryAction(gameId: string, values: JournalEntryFormInput): Promise<ActionResult<void>> {
+  return runGameAction(gameId, (userId, id) =>
+    getJournalService().addEntry(userId, id, parseInput(journalEntrySchema, values)),
+  );
+}
+
+export async function updateJournalEntryAction(
+  gameId: string,
+  entryId: string,
+  values: JournalEntryFormInput,
+): Promise<ActionResult<void>> {
+  return runGameAction(gameId, (userId) =>
+    getJournalService().updateEntry(userId, parseInput(idSchema, entryId), parseInput(journalEntrySchema, values)),
+  );
+}
+
+export async function removeJournalEntryAction(gameId: string, entryId: string): Promise<ActionResult<void>> {
+  return runGameAction(gameId, (userId) => getJournalService().removeEntry(userId, parseInput(idSchema, entryId)));
+}
+
+/** Lo que se anota al pasar a «Abandonado», después de guardar el estado (`07` design.md §7). */
+export async function noteAbandonAction(gameId: string, values: AbandonNoteFormInput): Promise<ActionResult<void>> {
+  return runGameAction(gameId, (userId, id) => getJournalService().noteAbandon(userId, id, parseInput(abandonNoteSchema, values)));
+}
+
+export async function saveReviewAction(gameId: string, text: string): Promise<ActionResult<ReviewChange>> {
+  return runGameAction(gameId, (userId, id) => getReviewService().saveReview(userId, id, parseInput(reviewSchema, text)));
+}
+
+export async function addTagAction(gameId: string, name: string): Promise<ActionResult<readonly string[]>> {
+  return runGameAction(gameId, (userId, id) => getTagService().addTag(userId, id, parseInput(tagSchema, name)));
+}
+
+export async function removeTagAction(gameId: string, name: string): Promise<ActionResult<readonly string[]>> {
+  return runGameAction(gameId, (userId, id) => getTagService().removeTag(userId, id, parseInput(tagSchema, name)));
 }
 
 export async function removeFromLibraryAction(gameId: string): Promise<ActionFailure> {

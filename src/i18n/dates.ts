@@ -20,6 +20,10 @@ export function useDateFormat() {
       const { month, day } = dateParts(date);
       return t("dayMonth", { day, month: monthName(month) });
     },
+    dayMonthYear(date: string): string {
+      const { year, month, day } = dateParts(date);
+      return t("dayMonthYear", { day, month: monthName(month), year: String(year) });
+    },
     monthYear(date: string): string {
       const { year, month } = dateParts(date);
       return t("monthYear", { year: String(year), month: monthName(month) });

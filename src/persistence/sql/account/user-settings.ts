@@ -1,4 +1,4 @@
-import { pgEnum, pgTable, uuid } from "drizzle-orm/pg-core";
+import { boolean, pgEnum, pgTable, uuid } from "drizzle-orm/pg-core";
 
 import { LOCALES } from "../../../model/account/locale";
 import { primaryId, timestamps } from "../columns";
@@ -10,5 +10,6 @@ export const userSettings = pgTable("user_settings", {
   id: primaryId(),
   userId: uuid("user_id").notNull().unique(),
   locale: appLocaleEnum("locale"),
+  showScoreLabel: boolean("show_score_label").notNull().default(false),
   ...timestamps(),
 }).enableRLS();

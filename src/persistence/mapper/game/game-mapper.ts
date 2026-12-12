@@ -1,6 +1,6 @@
 import type { Copy } from "@/model/copy/copy";
 import type { CatalogGameData, IgdbGameData } from "@/model/game/catalog";
-import type { LibraryGame } from "@/model/game/library-game";
+import type { Abandonment, LibraryGame } from "@/model/game/library-game";
 import type { PriceSeen } from "@/model/game/price-seen";
 import type { Status } from "@/model/status/status";
 import type { catalogGame } from "@/persistence/sql/game/catalog-game";
@@ -15,11 +15,15 @@ export type GameRow = Readonly<{
   catalog: CatalogRow;
 }>;
 
+/** Lo que sale del diario de cada juego (`07` design.md §3). */
+export type JournalFacts = Readonly<{ sessionMinutes?: number; abandonment?: Abandonment }>;
+
 export function toLibraryGame(
   { library, catalog }: GameRow,
   status: Status,
   copies: readonly Copy[],
   pricesSeen: readonly PriceSeen[] = [],
+  journal: JournalFacts = {},
 ): LibraryGame {
   return {
     id: library.id,
@@ -56,6 +60,12 @@ export function toLibraryGame(
     // Prendido es lo de siempre: solo aparece si el usuario lo apagó.
     ...(library.warnDuplicate ? {} : { warnDuplicate: false }),
     ...(pricesSeen.length > 0 ? { pricesSeen } : {}),
+    ...(library.review === null ? {} : { review: library.review }),
+    // Vacío y `[]` son lo mismo: «sin etiquetas» (`07` design.md §3).
+    ...(library.tags?.length ? { tags: library.tags } : {}),
+    // Solo si hay sesiones: un juego sin diario conserva su forma de siempre.
+    ...(journal.sessionMinutes === undefined ? {} : { sessionMinutes: journal.sessionMinutes }),
+    ...(journal.abandonment === undefined ? {} : { abandonment: journal.abandonment }),
   };
 }
 

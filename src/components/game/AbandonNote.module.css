@@ -1,0 +1,79 @@
+/*
+ * El botón mide 44 × 44 px para el dedo y se centra sobre el lugar que la fila de copias le reserva
+ * (`GameCard.module.css`, `.abandonSpace`): lo que sobra es transparente y no empuja nada (`07` design.md §8).
+ */
+.button {
+  position: absolute;
+  z-index: 1;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  /* Sin anclas, abajo a la derecha de la tarjeta: la fila de copias ya le dejó ese lugar libre. */
+  right: calc((var(--abandon-mark-size) - var(--touch-target)) / 2);
+  bottom: calc(var(--space-12) + (var(--abandon-mark-size) - var(--touch-target)) / 2);
+}
+
+@supports (anchor-name: --a) {
+  .button {
+    position-anchor: var(--abandon-anchor);
+    top: anchor(center);
+    left: anchor(center);
+    right: auto;
+    bottom: auto;
+    translate: -50% -50%;
+  }
+}
+
+/* Del alto de las etiquetas de copia, para que la fila no crezca. */
+.mark {
+  display: grid;
+  place-items: center;
+  width: var(--abandon-mark-size);
+  height: var(--abandon-mark-size);
+  border: 1px solid var(--color-border-chip);
+  border-radius: var(--radius-pill);
+  font: 600 var(--text-11) / 1 var(--font-mono);
+}
+
+.button:hover .mark {
+  color: var(--color-text);
+  border-color: var(--color-text-muted);
+}
+
+.popover {
+  max-width: min(var(--help-popover-max-width), calc(100vw - 2 * var(--space-16)));
+  padding: var(--space-12) var(--space-14);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: var(--text-14);
+  line-height: 1.45;
+}
+
+.summary,
+.note {
+  margin: 0;
+}
+
+.note {
+  margin-top: var(--space-6);
+  color: var(--color-text-soft);
+  white-space: pre-line;
+}
+
+@supports (position-area: block-end) {
+  .popover {
+    inset: auto;
+    margin: var(--space-6) 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}

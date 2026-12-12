@@ -9,11 +9,12 @@ const SAVE_DELAY_MS = 400;
 type ScoreControlProps = Readonly<{
   score: number | null;
   errorMessage: string | null;
+  showLabel?: boolean;
   onSave: (score: number | null) => void;
 }>;
 
 /** El puntaje de la ficha: `ScoreInput` más el guardado, al soltar la barra o con una espera breve. */
-export function ScoreControl({ score, errorMessage, onSave }: ScoreControlProps) {
+export function ScoreControl({ score, errorMessage, showLabel, onSave }: ScoreControlProps) {
   const [value, setValue] = useState(score);
   const [previousScore, setPreviousScore] = useState(score);
   const pendingSave = useRef<{ timer: ReturnType<typeof setTimeout>; value: number | null } | null>(null);
@@ -77,5 +78,5 @@ export function ScoreControl({ score, errorMessage, onSave }: ScoreControlProps)
     saveBySource[source]?.(next);
   }
 
-  return <ScoreInput value={value} errorMessage={errorMessage} onChange={handleChange} />;
+  return <ScoreInput value={value} errorMessage={errorMessage} showLabel={showLabel} onChange={handleChange} />;
 }

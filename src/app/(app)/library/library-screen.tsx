@@ -22,8 +22,9 @@ import { useServerAction } from "@/hooks/use-server-action";
 import { filterLibrary, visibleGames } from "@/model/game/filters";
 import type { LibraryGame } from "@/model/game/library-game";
 import { sortLibrary } from "@/model/game/sort";
-import { countLibraryOptions, listStoreOptions, summarizeLibrary } from "@/model/game/summary";
+import { countLibraryOptions, listStoreOptions, listTagOptions, summarizeLibrary } from "@/model/game/summary";
 import type { StatusGroupView } from "@/model/status/status";
+import { filterableStatuses } from "@/model/status/status-edit";
 
 import { setHiddenAction } from "./actions";
 import styles from "./page.module.css";
@@ -33,6 +34,8 @@ const FILTER_ICON_SIZE = 20;
 type LibraryScreenProps = Readonly<{
   games: readonly LibraryGame[];
   statusGroups: readonly StatusGroupView[];
+  /** «Mostrar etiqueta del puntaje», de los ajustes de la cuenta (`07` design.md §11). */
+  showScoreLabel?: boolean;
   avatarInitial: string;
   initialSearch: string;
   /** El aviso de juegos repetidos (`06` design.md §10), arriba de la grilla. */
@@ -64,12 +67,21 @@ function Header({
   );
 }
 
-export function LibraryScreen({ games, statusGroups, avatarInitial, initialSearch, notice }: LibraryScreenProps) {
+export function LibraryScreen({
+  games,
+  statusGroups,
+  avatarInitial,
+  initialSearch,
+  notice,
+  showScoreLabel = false,
+}: LibraryScreenProps) {
   const t = useTranslations("library");
   const { filters, sort, setFilters, setSort, clearFilters } = useLibraryFilters(initialSearch);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const selection = useSelection();
   const hidden = useServerAction(setHiddenAction);
+  // Un estado desactivado sigue en los filtros mientras algún juego lo tenga (`07` design.md §6).
+  const filterGroups = useMemo(() => filterableStatuses(statusGroups, games), [statusGroups, games]);
 
   const results = useMemo(() => sortLibrary(filterLibrary(games, filters), sort), [games, filters, sort]);
   const counts = useMemo(
@@ -79,6 +91,7 @@ export function LibraryScreen({ games, statusGroups, avatarInitial, initialSearc
   // Las tiendas que ofrece el filtro son las de los juegos que se ven según «Ocultos» (`05` design.md §19).
   const stores = useMemo(() => listStoreOptions(visibleGames(games, filters.hidden)), [games, filters.hidden]);
   const summary = useMemo(() => summarizeLibrary(games), [games]);
+  const tags = useMemo(() => listTagOptions(games, filters.hidden), [games, filters.hidden]);
 
   if (games.length === 0) {
     return (
@@ -89,7 +102,7 @@ export function LibraryScreen({ games, statusGroups, avatarInitial, initialSearc
     );
   }
 
-  const panel = { filters, counts, stores, onChange: setFilters };
+  const panel = { filters, counts, stores, tags, onChange: setFilters };
   const selectedGames = results.filter((game) => selection.selectedIds.has(game.id));
   // Si todo lo elegido ya está oculto, la acción útil es volver a mostrarlo.
   const unmark = selectedGames.length > 0 && selectedGames.every((game) => game.hidden);
@@ -141,15 +154,16 @@ export function LibraryScreen({ games, statusGroups, avatarInitial, initialSearc
 
         <div className={styles.results}>
           <div className={styles.wideOnly}>
-            <StatusFilters groups={statusGroups} filters={filters} counts={counts} onChange={setFilters} />
+            <StatusFilters groups={filterGroups} filters={filters} counts={counts} onChange={setFilters} />
           </div>
           <div className={styles.narrowOnly}>
-            <GroupTabs groups={statusGroups} filters={filters} counts={counts} onChange={setFilters} />
+            <GroupTabs groups={filterGroups} filters={filters} counts={counts} onChange={setFilters} />
           </div>
 
           {results.length > 0 ? (
             <LibraryGrid
               games={results}
+              showScoreLabel={showScoreLabel}
               selectedIds={selection.active ? selection.selectedIds : undefined}
               onToggleSelected={selection.active ? selection.toggle : undefined}
             />
@@ -163,7 +177,7 @@ export function LibraryScreen({ games, statusGroups, avatarInitial, initialSearc
         {...panel}
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
-        groups={statusGroups}
+        groups={filterGroups}
         resultCount={results.length}
         onClear={clearFilters}
       />

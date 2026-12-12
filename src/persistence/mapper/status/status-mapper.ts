@@ -12,6 +12,8 @@ export function toStatus(row: StatusRow): Status {
     color: row.color,
     position: row.position,
     systemKey: row.systemKey,
+    // Activo es lo de siempre: solo aparece si el usuario lo desactivó.
+    ...(row.active ? {} : { active: false }),
   };
 }
 
