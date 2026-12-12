@@ -51,9 +51,11 @@
       "unchanged": "Ya estaba así",
       "restore": "Restaurar nombre de {name}",
       "restored": "Nombre restaurado",
-      "moveQuestion": "{count, plural, one {¿A qué estado pasa su juego?} other {¿A qué estado pasan sus # juegos?}}",
       "moveAndRemove": "Pasar y borrar",
-      "removedMoved": "Estado borrado. Sus juegos pasaron a «{status}»"
+      "removedMoved": "{count, plural, one {Estado borrado. Su juego pasó a «{status}»} other {Estado borrado. Sus juegos pasaron a «{status}»}}",
+      "moveExplanation": "«{name}» {count, plural, one {tiene # juego. Para borrarlo, primero elegí a qué estado lo pasás.} other {tiene # juegos. Para borrarlo, primero elegí a qué estado los pasás.}}",
+      "moveTo": "{count, plural, one {Pasarlo a} other {Pasarlos a}}",
+      "movePlaceholder": "Elegí un estado"
     },
     "reasons": {
       "title": "Motivos para dejar un juego",

@@ -9,7 +9,6 @@ import { Modal } from "@/components/ui/Modal";
 import { removalTargets } from "@/model/status/status-edit";
 import type { Status, StatusGroupView } from "@/model/status/status";
 
-import { StatusOptions } from "./StatusOptions";
 import { useStatusText } from "./status-text";
 
 type RemoveStatusDialogProps = Readonly<{
@@ -25,14 +24,23 @@ type RemoveStatusDialogProps = Readonly<{
 }>;
 
 /**
- * Borrar un estado propio (`07` design.md §6). Con juegos pregunta a qué estado pasan, con los activos y sin
- * ninguno elegido: «Pasar y borrar» se habilita recién al elegir.
+ * Borrar un estado propio (`07` design.md §6). Con juegos, la misma ventana chica explica por qué hay que elegir
+ * y ofrece un selector cerrado, sin nada elegido, con los estados activos: «Pasar y borrar» se habilita al elegir.
  */
-export function RemoveStatusDialog({ status, games, groups, pending, errorMessage, onOpenChange, onConfirm }: RemoveStatusDialogProps) {
+export function RemoveStatusDialog({
+  status,
+  games,
+  groups,
+  pending,
+  errorMessage,
+  onOpenChange,
+  onConfirm,
+}: RemoveStatusDialogProps) {
   const t = useTranslations();
   const statusText = useStatusText();
-  const [target, setTarget] = useState<Status | null>(null);
-  const title = t("settings.statuses.removeTitle", { name: statusText.name(status) });
+  const [targetId, setTargetId] = useState("");
+  const name = statusText.name(status);
+  const title = t("settings.statuses.removeTitle", { name });
 
   if (games === 0) {
     return (
@@ -54,7 +62,7 @@ export function RemoveStatusDialog({ status, games, groups, pending, errorMessag
       open
       onOpenChange={onOpenChange}
       title={title}
-      description={t("settings.statuses.moveQuestion", { count: games })}
+      description={t("settings.statuses.moveExplanation", { name, count: games })}
       footer={
         <>
           <button type="button" className={controls.secondary} onClick={() => onOpenChange(false)}>
@@ -63,15 +71,32 @@ export function RemoveStatusDialog({ status, games, groups, pending, errorMessag
           <button
             type="button"
             className={controls.danger}
-            disabled={target === null || pending}
-            onClick={() => (target ? onConfirm(target.id) : undefined)}
+            disabled={targetId === "" || pending}
+            onClick={() => onConfirm(targetId)}
           >
             {t("settings.statuses.moveAndRemove")}
           </button>
         </>
       }
     >
-      <StatusOptions groups={removalTargets(groups, status.id)} selectedId={target?.id ?? null} onPick={setTarget} />
+      <label className={controls.field}>
+        {t("settings.statuses.moveTo", { count: games })}
+        <select className={controls.select} value={targetId} onChange={(event) => setTargetId(event.target.value)}>
+          {/* Una pregunta no viene contestada de antemano: arranca en «Elegí un estado», que no se puede volver a elegir. */}
+          <option value="" disabled>
+            {t("settings.statuses.movePlaceholder")}
+          </option>
+          {removalTargets(groups, status.id).map(({ group, statuses }) => (
+            <optgroup key={group} label={statusText.group(group)}>
+              {statuses.map((target) => (
+                <option key={target.id} value={target.id}>
+                  {statusText.name(target)}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
       {errorMessage ? <p className={controls.error}>{errorMessage}</p> : null}
     </Modal>
   );

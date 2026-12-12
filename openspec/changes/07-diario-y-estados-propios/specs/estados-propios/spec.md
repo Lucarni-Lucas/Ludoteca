@@ -53,7 +53,7 @@ El sistema SHALL permitir borrar un estado creado por el usuario. Si algún jueg
 
 #### Scenario: Estado en uso
 - **WHEN** el usuario quiere borrar «Rejugando» y 2 juegos lo tienen
-- **THEN** ve «¿A qué estado pasan sus 2 juegos?», sin ningún estado elegido, y «Pasar y borrar» no se habilita hasta que elige uno
+- **THEN** ve «Rejugando» tiene 2 juegos. Para borrarlo, primero elegí a qué estado los pasás., con un selector «Pasarlos a» cerrado que dice «Elegí un estado» y ofrece los estados activos agrupados, sin «Rejugando», y «Pasar y borrar» no se habilita hasta que elige uno
 
 #### Scenario: Pasar y borrar
 - **WHEN** el usuario borra «Rejugando», elige «Jugando» y toca «Pasar y borrar»

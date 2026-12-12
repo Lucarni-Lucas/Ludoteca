@@ -102,7 +102,9 @@ export function StatusesScreen({ groups, gameCounts = {}, reasons }: StatusesScr
     if (result.ok) {
       setRemoving(null);
       toast.show(
-        target ? t("settings.statuses.removedMoved", { status: statusText.name(target) }) : t("settings.statuses.removed"),
+        target
+          ? t("settings.statuses.removedMoved", { status: statusText.name(target), count: gameCounts[status.id] ?? 0 })
+          : t("settings.statuses.removed"),
       );
     }
   }

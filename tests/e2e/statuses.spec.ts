@@ -171,11 +171,12 @@ test.describe("estados propios", () => {
 
     const dialog = await openRemoveReplaying(page);
 
-    await expect(dialog.getByText("¿A qué estado pasan sus 2 juegos?")).toBeVisible();
-    await expect(dialog.getByRole("button", { pressed: true })).toHaveCount(0);
-    await expect(dialog.getByRole("button", { name: "Rejugando", exact: true })).toHaveCount(0);
+    await expect(dialog.getByText("«Rejugando» tiene 2 juegos. Para borrarlo, primero elegí a qué estado los pasás.")).toBeVisible();
+    const select = dialog.getByRole("combobox", { name: "Pasarlos a" });
+    await expect(select).toHaveValue("");
+    await expect(select.locator("option", { hasText: "Rejugando" })).toHaveCount(0);
     await expect(dialog.getByRole("button", { name: "Pasar y borrar" })).toBeDisabled();
-    await dialog.getByRole("button", { name: "Jugando", exact: true }).click();
+    await select.selectOption({ label: "Jugando" });
     await expect(dialog.getByRole("button", { name: "Pasar y borrar" })).toBeEnabled();
   });
 
@@ -183,7 +184,7 @@ test.describe("estados propios", () => {
     await signInAsNewAccount(page);
     const games = await replayingWithTwoGames(page);
     const dialog = await openRemoveReplaying(page);
-    await dialog.getByRole("button", { name: "Jugando", exact: true }).click();
+    await dialog.getByRole("combobox", { name: "Pasarlos a" }).selectOption({ label: "Jugando" });
 
     await dialog.getByRole("button", { name: "Pasar y borrar" }).click();
 
@@ -205,7 +206,7 @@ test.describe("estados propios", () => {
     await changeStatus(page, gta, "Rejugando");
     await openStatuses(page);
     const dialog = await openRemoveReplaying(page);
-    await dialog.getByRole("button", { name: "Abandonado", exact: true }).click();
+    await dialog.getByRole("combobox", { name: "Pasarlo a" }).selectOption({ label: "Abandonado" });
 
     await dialog.getByRole("button", { name: "Pasar y borrar" }).click();
 

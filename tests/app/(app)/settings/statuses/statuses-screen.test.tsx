@@ -86,28 +86,38 @@ describe("StatusesScreen", () => {
 
     const dialog = await openRemove();
 
-    expect(dialog.getByText("¿A qué estado pasan sus 2 juegos?")).toBeInTheDocument();
-    expect(dialog.queryAllByRole("button", { pressed: true })).toEqual([]);
+    expect(dialog.getByText("«Rejugando» tiene 2 juegos. Para borrarlo, primero elegí a qué estado los pasás.")).toBeInTheDocument();
+    expect(dialog.getByRole("combobox", { name: "Pasarlos a" })).toHaveDisplayValue("Elegí un estado");
     expect(dialog.getByRole("button", { name: "Pasar y borrar" })).toBeDisabled();
     expect(actions.removeStatusAction).not.toHaveBeenCalled();
   });
 
-  it("ofrece los estados activos, sin el que se borra", async () => {
+  it("con un solo juego habla en singular", async () => {
+    renderScreen([...STATUSES, REPLAYING], { rejugando: 1 });
+
+    const dialog = await openRemove();
+
+    expect(dialog.getByText("«Rejugando» tiene 1 juego. Para borrarlo, primero elegí a qué estado lo pasás.")).toBeInTheDocument();
+    expect(dialog.getByRole("combobox", { name: "Pasarlo a" })).toBeInTheDocument();
+  });
+
+  it("el selector ofrece los estados activos agrupados, sin el que se borra", async () => {
     renderWithReplayingGames();
 
     const dialog = await openRemove();
 
-    const offered = ["Jugando", "En pausa", "Quiero jugarlo", "Backlog", "Completado", "Jugado", "Abandonado"];
-    expect(dialog.getAllByRole("button", { pressed: false })).toHaveLength(offered.length);
-    offered.forEach((name) => expect(dialog.getByRole("button", { name })).toBeInTheDocument());
-    expect(dialog.queryByRole("button", { name: "Rejugando" })).not.toBeInTheDocument();
-    expect(dialog.queryByRole("button", { name: "Lo probé" })).not.toBeInTheDocument();
+    const select = dialog.getByRole("combobox", { name: "Pasarlos a" });
+    const groups = within(select).getAllByRole("group").map((group) => group.getAttribute("label"));
+    const options = within(select).getAllByRole("option").map((option) => option.textContent);
+    expect(groups).toEqual(["En curso", "Sin empezar", "Terminado", "Dejado"]);
+    expect(options).toEqual(["Elegí un estado", "Jugando", "En pausa", "Quiero jugarlo", "Backlog", "Completado", "Jugado", "Abandonado"]);
+    expect(within(select).getByRole("option", { name: "Elegí un estado" })).toBeDisabled();
   });
 
   it("Pasar y borrar", async () => {
     renderWithReplayingGames();
     const dialog = await openRemove();
-    await userEvent.click(dialog.getByRole("button", { name: "Jugando" }));
+    await userEvent.selectOptions(dialog.getByRole("combobox", { name: "Pasarlos a" }), "Jugando");
 
     await userEvent.click(dialog.getByRole("button", { name: "Pasar y borrar" }));
 
@@ -119,7 +129,7 @@ describe("StatusesScreen", () => {
   it("Pasar a «Abandonado»: no aparece el formulario de motivos", async () => {
     renderWithReplayingGames();
     const dialog = await openRemove();
-    await userEvent.click(dialog.getByRole("button", { name: "Abandonado" }));
+    await userEvent.selectOptions(dialog.getByRole("combobox", { name: "Pasarlos a" }), "Abandonado");
 
     await userEvent.click(dialog.getByRole("button", { name: "Pasar y borrar" }));
 
@@ -135,7 +145,7 @@ describe("StatusesScreen", () => {
     });
     renderWithReplayingGames();
     const dialog = await openRemove();
-    await userEvent.click(dialog.getByRole("button", { name: "Jugando" }));
+    await userEvent.selectOptions(dialog.getByRole("combobox", { name: "Pasarlos a" }), "Jugando");
 
     await userEvent.click(dialog.getByRole("button", { name: "Pasar y borrar" }));
 

@@ -51,9 +51,11 @@
       "unchanged": "It was already like that",
       "restore": "Restore the name of {name}",
       "restored": "Name restored",
-      "moveQuestion": "{count, plural, one {Which status does its game move to?} other {Which status do its # games move to?}}",
       "moveAndRemove": "Move and delete",
-      "removedMoved": "Status deleted. Its games moved to “{status}”"
+      "removedMoved": "{count, plural, one {Status deleted. Its game moved to “{status}”} other {Status deleted. Its games moved to “{status}”}}",
+      "moveExplanation": "«{name}» {count, plural, one {has # game. To delete it, first choose which status to move it to.} other {has # games. To delete it, first choose which status to move them to.}}",
+      "moveTo": "{count, plural, one {Move it to} other {Move them to}}",
+      "movePlaceholder": "Choose a status"
     },
     "reasons": {
       "title": "Reasons for dropping a game",
