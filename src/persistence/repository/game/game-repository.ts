@@ -30,7 +30,7 @@ import { store } from "@/persistence/sql/store/store";
 
 import { upsertIgdbCatalogs } from "./catalog-writer";
 import { groupPricesSeenByGame, selectPricesSeen } from "./price-seen-repository";
-import { writeStatusChange } from "./status-change-writer";
+import { writeGameStatusChange } from "./status-change-writer";
 
 export type GameRepository = Readonly<{
   listLibrary(userId: string): Promise<readonly LibraryGame[]>;
@@ -269,15 +269,7 @@ export function createGameRepository(db: Database): GameRepository {
     },
 
     applyStatusChange(userId, gameId, plan, marks) {
-      return db.transaction(async (tx) => {
-        if (plan) {
-          await writeStatusChange(tx, userId, gameId, plan);
-        }
-
-        if (marks) {
-          await updateOwnGame(tx, userId, gameId, marks);
-        }
-      });
+      return db.transaction((tx) => writeGameStatusChange(tx, userId, gameId, { plan, marks }));
     },
 
     updateCorrections(userId, gameId, corrections) {

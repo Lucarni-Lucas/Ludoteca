@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
+import { useStatusNames } from "@/components/status/status-names";
+
 import type { HelpText } from "./help-texts";
 import styles from "./HelpTip.module.css";
 
@@ -17,6 +19,8 @@ export const OPEN_HELP_SELECTOR = '[data-help-open="true"]';
  */
 export function HelpTip({ help }: HelpTipProps) {
   const t = useTranslations("help");
+  // Una ayuda puede nombrar un estado de fábrica: dice su nombre actual («queda «Jugado»», `07` design.md §17).
+  const names = useStatusNames();
   const id = useId();
   const [open, setOpen] = useState(false);
 
@@ -34,7 +38,7 @@ export function HelpTip({ help }: HelpTipProps) {
         data-help-open={open}
         onToggle={(event) => setOpen(event.newState === "open")}
       >
-        {t(`${help}.text`)}
+        {t(`${help}.text`, names)}
       </div>
     </>
   );

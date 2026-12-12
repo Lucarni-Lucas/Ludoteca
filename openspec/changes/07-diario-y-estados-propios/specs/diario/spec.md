@@ -58,7 +58,7 @@ El formulario para agregar un juego, desde IGDB o a mano, SHALL permitir escribi
 - **THEN** el diario del juego no tiene entradas anotadas
 
 ### Requirement: Cambios de estado en el diario
-Cada cambio de estado SHALL aparecer en el diario con su fecha y el estado nuevo, junto con lo que se haya anotado al abandonar el juego.
+Cada cambio de estado SHALL aparecer en el diario con su fecha y el estado nuevo, junto con lo que se haya anotado al abandonar el juego. Un cambio de estado se puede borrar del diario, con confirmación, pero no editar. Borrarlo no cambia el estado actual del juego ni desde cuándo está en él; si tenía motivos o nota del abandono, se borran con él.
 
 #### Scenario: Abandonado con motivo
 - **WHEN** el usuario pasó GTA V a «Abandonado» con el motivo «Me aburrió», con 14 h jugadas
@@ -90,3 +90,11 @@ Las horas jugadas de un juego SHALL ser: el total cargado a mano si existe; si n
 #### Scenario: Borrar el total a mano
 - **WHEN** el usuario borra el total a mano de Hades
 - **THEN** Hades vuelve a mostrar las 64 h de Steam
+
+#### Scenario: Borrar un cambio de estado
+- **WHEN** el usuario borra «Pasó a Quiero jugarlo» del diario de Petit Planet, que hoy está en Backlog, y confirma
+- **THEN** esa línea desaparece del diario y Petit Planet sigue en Backlog, desde la misma fecha
+
+#### Scenario: Borrar un abandono con motivo
+- **WHEN** el usuario borra «Pasó a Abandonado · Me aburrió · con 14 h jugadas» del diario de GTA V, que sigue en «Abandonado»
+- **THEN** la confirmación avisa que también se borran los motivos, y después de confirmar GTA V sigue en «Abandonado» y su tarjeta ya no muestra el ícono «i»

@@ -8,8 +8,10 @@ import {
   removeStatusAction,
   renameReasonAction,
   renameStatusAction,
+  restoreStatusNameAction,
   setStatusActiveAction,
 } from "@/app/(app)/settings/statuses/actions";
+import { StatusInUseError } from "@/model/status/errors";
 
 const { requireSessionUser, service, reasons, revalidatePath } = vi.hoisted(() => ({
   reasons: {
@@ -20,6 +22,7 @@ const { requireSessionUser, service, reasons, revalidatePath } = vi.hoisted(() =
   requireSessionUser: vi.fn(async () => ({ id: "usuario", email: "lucas@example.com", name: null })),
   service: {
     rename: vi.fn(async () => "renamed"),
+    restoreName: vi.fn(async () => "renamed"),
     move: vi.fn(async () => "moved"),
     setActive: vi.fn(async () => undefined),
     create: vi.fn(async () => ({ id: "nuevo" })),
@@ -79,11 +82,18 @@ describe("acciones de Ajustes › Estados y motivos", () => {
   it("rechaza un id que no es uuid", async () => {
     const id = "rejugando";
 
-    const results = [await removeStatusAction(id), await setStatusActiveAction(id, false), await moveStatusAction(id, "up")];
+    const results = [
+      await removeStatusAction(id),
+      await removeStatusAction(STATUS_ID, id),
+      await setStatusActiveAction(id, false),
+      await moveStatusAction(id, "up"),
+      await restoreStatusNameAction(id),
+    ];
 
     expect(results.every((result) => !result.ok)).toBe(true);
     expect(service.remove).not.toHaveBeenCalled();
     expect(service.setActive).not.toHaveBeenCalled();
+    expect(service.restoreName).not.toHaveBeenCalled();
   });
 
   it("rechaza un grupo que no existe", async () => {
@@ -122,10 +132,30 @@ describe("acciones de Ajustes › Estados y motivos", () => {
     await setStatusActiveAction(STATUS_ID, false);
     await createStatusAction("dropped", "Lo dejé por ahora");
     await removeStatusAction(STATUS_ID);
+    await restoreStatusNameAction(STATUS_ID);
 
     expect(service.move).toHaveBeenCalledWith("usuario", STATUS_ID, "down");
     expect(service.setActive).toHaveBeenCalledWith("usuario", STATUS_ID, false);
     expect(service.create).toHaveBeenCalledWith("usuario", "dropped", "Lo dejé por ahora");
-    expect(service.remove).toHaveBeenCalledWith("usuario", STATUS_ID);
+    expect(service.remove).toHaveBeenCalledWith("usuario", STATUS_ID, null);
+    expect(service.restoreName).toHaveBeenCalledWith("usuario", STATUS_ID);
+  });
+
+  it("borra pasando los juegos al estado elegido", async () => {
+    const target = "00000000-0000-4000-8000-0000000000c2";
+
+    const result = await removeStatusAction(STATUS_ID, target);
+
+    expect(result).toEqual({ ok: true, data: undefined });
+    expect(service.remove).toHaveBeenCalledWith("usuario", STATUS_ID, target);
+  });
+
+  it("si no pudo borrar, igual refresca la pantalla para traer la cantidad de juegos nueva", async () => {
+    service.remove.mockRejectedValueOnce(new StatusInUseError({ count: 3 }));
+
+    const result = await removeStatusAction(STATUS_ID);
+
+    expect(result).toMatchObject({ ok: false, error: { code: "STATUS_IN_USE" } });
+    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 });

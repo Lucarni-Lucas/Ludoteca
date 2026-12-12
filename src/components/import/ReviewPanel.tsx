@@ -357,7 +357,7 @@ export function ReviewPanel({
         <h2 id={headingId} tabIndex={-1} className={styles.question}>
           {t(`groups.${group}.name`)}
         </h2>
-        <p className={styles.explanation}>{t(`groups.${group}.explanation`)}</p>
+        <p className={styles.explanation}>{text.groupExplanation(group)}</p>
         {isQuestionGroup(group) ? null : <p className={styles.rule}>{group === "ready" ? tReview("readyRule") : tReview("rule")}</p>}
         {awaiting ? <p className={styles.awaiting}>{tReview("awaitingSteam")}</p> : null}
       </div>

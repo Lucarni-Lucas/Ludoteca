@@ -1,26 +1,45 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { DefaultStatusRemovalError, StatusInUseError, StatusNameTakenError, StatusNotFoundError } from "@/model/status/errors";
-import type { NewStatus, StatusPosition } from "@/model/status/status-edit";
+import type { LibraryGame } from "@/model/game/library-game";
+import {
+  DefaultStatusRemovalError,
+  OwnStatusRestoreError,
+  StatusInUseError,
+  StatusNameTakenError,
+  StatusNotFoundError,
+} from "@/model/status/errors";
+import type { GameMove, NewStatus, StatusPosition } from "@/model/status/status-edit";
 import { DEFAULT_STATUSES, type Status } from "@/model/status/status";
 import { createStatusSettingsService } from "@/service/status/status-settings-service";
+
+import { buildGame } from "../../model/game/library-fixtures";
 
 const USER_ID = "usuario";
 const STATUSES: readonly Status[] = DEFAULT_STATUSES.map((value) => ({ ...value, id: value.systemKey ?? "" }));
 const REPLAYING: Status = { id: "rejugando", group: "in_progress", name: "Rejugando", color: "lime", position: 3, systemKey: null };
 
-function buildService(statuses: readonly Status[] = [...STATUSES, REPLAYING], gamesInStatus = 0) {
+const TODAY = "2026-12-12";
+
+function buildService(statuses: readonly Status[] = [...STATUSES, REPLAYING], games: readonly LibraryGame[] = []) {
   const statusRepo = {
     listByUser: vi.fn(async () => statuses),
     rename: vi.fn(async (_userId: string, _statusId: string, _name: string) => undefined),
     savePositions: vi.fn(async (_userId: string, _positions: readonly StatusPosition[]) => undefined),
     setActive: vi.fn(async (_userId: string, _statusId: string, _active: boolean) => undefined),
     insert: vi.fn(async (_userId: string, value: NewStatus): Promise<Status> => ({ ...value, id: "nuevo" })),
-    markRemoved: vi.fn(async (_userId: string, _statusId: string) => undefined),
-    countGames: vi.fn(async (_userId: string, _statusId: string) => gamesInStatus),
+    markRemoved: vi.fn(async (_userId: string, _statusId: string, _moves: readonly GameMove[]) => undefined),
+    countGamesByStatus: vi.fn(async (_userId: string) => new Map([["rejugando", 2]])),
   };
-  return { service: createStatusSettingsService({ statusRepo }), statusRepo };
+  const gameRepo = { listLibrary: vi.fn(async (_userId: string) => games) };
+  const clock = { today: () => TODAY };
+  return { service: createStatusSettingsService({ statusRepo, gameRepo, clock }), statusRepo };
 }
+
+const REPLAYING_GAMES = [
+  buildGame({ id: "hades", title: "Hades", status: REPLAYING }),
+  buildGame({ id: "celeste", title: "Celeste", status: REPLAYING }),
+  buildGame({ id: "frostpunk", title: "Frostpunk" }),
+];
 
 describe("rename", () => {
   it("guarda el nombre nuevo sin los espacios de los bordes", async () => {
@@ -138,37 +157,105 @@ describe("create", () => {
 
 describe("remove", () => {
   it("Estado en uso", async () => {
-    const { service, statusRepo } = buildService(undefined, 2);
+    const { service, statusRepo } = buildService(undefined, REPLAYING_GAMES);
 
-    const remove = service.remove(USER_ID, "rejugando");
+    const remove = service.remove(USER_ID, "rejugando", null);
 
     await expect(remove).rejects.toThrow(StatusInUseError);
+    await expect(remove).rejects.toMatchObject({ params: { count: 2 } });
     expect(statusRepo.markRemoved).not.toHaveBeenCalled();
+  });
+
+  it("Pasar y borrar", async () => {
+    const { service, statusRepo } = buildService(undefined, REPLAYING_GAMES);
+
+    await service.remove(USER_ID, "rejugando", "playing");
+
+    const [, statusId, moves] = statusRepo.markRemoved.mock.calls[0];
+    expect(statusId).toBe("rejugando");
+    expect(moves.map(({ gameId, plan }) => [gameId, plan?.statusId, plan?.statusSince])).toEqual([
+      ["hades", "playing", TODAY],
+      ["celeste", "playing", TODAY],
+    ]);
+  });
+
+  it("Estado sin juegos", async () => {
+    const { service, statusRepo } = buildService();
+
+    await service.remove(USER_ID, "rejugando", null);
+
+    expect(statusRepo.markRemoved).toHaveBeenCalledWith(USER_ID, "rejugando", []);
   });
 
   it("un estado de fábrica no se borra", async () => {
     const { service, statusRepo } = buildService();
 
-    const remove = service.remove(USER_ID, "tried");
+    const remove = service.remove(USER_ID, "tried", null);
 
     await expect(remove).rejects.toThrow(DefaultStatusRemovalError);
     expect(statusRepo.markRemoved).not.toHaveBeenCalled();
   });
 
-  it("uno propio sin juegos se borra", async () => {
-    const { service, statusRepo } = buildService();
+  it.each([
+    { name: "el estado a borrar", statusId: "ajeno", targetId: null },
+    { name: "el destino", statusId: "rejugando", targetId: "ajeno" },
+  ])("un id de otro usuario en $name da StatusNotFoundError", async ({ statusId, targetId }) => {
+    const { service, statusRepo } = buildService(undefined, REPLAYING_GAMES);
 
-    await service.remove(USER_ID, "rejugando");
-
-    expect(statusRepo.markRemoved).toHaveBeenCalledWith(USER_ID, "rejugando");
-  });
-
-  it("un id de otro usuario da StatusNotFoundError", async () => {
-    const { service, statusRepo } = buildService();
-
-    const remove = service.remove(USER_ID, "ajeno");
+    const remove = service.remove(USER_ID, statusId, targetId);
 
     await expect(remove).rejects.toThrow(StatusNotFoundError);
     expect(statusRepo.markRemoved).not.toHaveBeenCalled();
+  });
+});
+
+describe("restoreName", () => {
+  const renamed = STATUSES.map((status) => (status.systemKey === "abandoned" ? { ...status, name: "Lo dejé" } : status));
+
+  it("Restaurar «Abandonado»", async () => {
+    const { service, statusRepo } = buildService(renamed);
+
+    const result = await service.restoreName(USER_ID, "abandoned");
+
+    expect(result).toBe("renamed");
+    expect(statusRepo.rename).toHaveBeenCalledWith(USER_ID, "abandoned", "Abandonado");
+  });
+
+  it("con su nombre de fábrica no escribe y lo informa", async () => {
+    const { service, statusRepo } = buildService();
+
+    const result = await service.restoreName(USER_ID, "abandoned");
+
+    expect(result).toBe("unchanged");
+    expect(statusRepo.rename).not.toHaveBeenCalled();
+  });
+
+  it("un estado propio no se restaura", async () => {
+    const { service, statusRepo } = buildService();
+
+    const restore = service.restoreName(USER_ID, "rejugando");
+
+    await expect(restore).rejects.toThrow(OwnStatusRestoreError);
+    expect(statusRepo.rename).not.toHaveBeenCalled();
+  });
+
+  it("si un estado propio ya se llama «Abandonado», no escribe", async () => {
+    const own: Status = { ...REPLAYING, group: "dropped", name: "Abandonado" };
+    const { service, statusRepo } = buildService([...renamed, own]);
+
+    const restore = service.restoreName(USER_ID, "abandoned");
+
+    await expect(restore).rejects.toThrow(StatusNameTakenError);
+    expect(statusRepo.rename).not.toHaveBeenCalled();
+  });
+});
+
+describe("countGames", () => {
+  it("devuelve cuántos juegos tiene cada estado", async () => {
+    const { service } = buildService();
+
+    const counts = await service.countGames(USER_ID);
+
+    expect(Object.fromEntries(counts)).toEqual({ rejugando: 2 });
   });
 });

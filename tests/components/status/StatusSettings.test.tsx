@@ -12,7 +12,7 @@ const STATUSES: readonly Status[] = DEFAULT_STATUSES.map((value) => ({ ...value,
 const REPLAYING: Status = { id: "rejugando", group: "in_progress", name: "Rejugando", color: "lime", position: 3, systemKey: null };
 
 function renderSettings(statuses: readonly Status[] = [...STATUSES, REPLAYING], locale: Locale = "es") {
-  const handlers = { onRename: vi.fn(), onMove: vi.fn(), onToggleActive: vi.fn(), onRemove: vi.fn(), onAdd: vi.fn() };
+  const handlers = { onRename: vi.fn(), onMove: vi.fn(), onToggleActive: vi.fn(), onRemove: vi.fn(), onRestore: vi.fn(), onAdd: vi.fn() };
   renderWithIntl(<StatusSettings groups={groupStatuses(statuses)} {...handlers} />, { locale });
   return handlers;
 }
@@ -127,5 +127,46 @@ describe("StatusSettings", () => {
     renderSettings(STATUSES, "en");
 
     expect(screen.getByRole("textbox", { name: "Name of Playing" })).toHaveValue("Playing");
+  });
+
+  describe("restaurar el nombre", () => {
+    const renamed = STATUSES.map((status) => (status.systemKey === "abandoned" ? { ...status, name: "Lo dejé" } : status));
+
+    it("Restaurar «Abandonado»: el renombrado ofrece «Restaurar nombre» en el lugar de la «×»", async () => {
+      const handlers = renderSettings(renamed);
+      const row = screen.getByRole("textbox", { name: "Nombre de Lo dejé" }).closest("li") as HTMLElement;
+
+      await userEvent.click(within(row).getByRole("button", { name: "Restaurar nombre de Lo dejé" }));
+
+      expect(handlers.onRestore).toHaveBeenCalledWith(expect.objectContaining({ id: "abandoned" }));
+      expect(row.lastElementChild).toHaveAccessibleName("Restaurar nombre de Lo dejé");
+      expect(within(row).queryByRole("button", { name: /^Borrar/ })).not.toBeInTheDocument();
+    });
+
+    it("Restaurar «Abandonado»: con el nombre de fábrica se ve en el idioma elegido", () => {
+      const restored = STATUSES;
+
+      renderSettings(restored, "en");
+
+      expect(screen.getByRole("textbox", { name: "Name of Abandoned" })).toHaveValue("Abandoned");
+      expect(screen.queryByRole("button", { name: /^Restore the name/ })).not.toBeInTheDocument();
+    });
+
+    it("Sin renombrar", () => {
+      const statuses = renamed;
+
+      renderSettings(statuses);
+
+      expect(screen.queryByRole("button", { name: "Restaurar nombre de Jugando" })).not.toBeInTheDocument();
+      expect(screen.getAllByRole("button", { name: /^Restaurar nombre/ })).toHaveLength(1);
+    });
+
+    it("un estado propio no ofrece «Restaurar nombre»", () => {
+      const statuses = [...STATUSES, REPLAYING];
+
+      renderSettings(statuses);
+
+      expect(screen.queryByRole("button", { name: /^Restaurar nombre/ })).not.toBeInTheDocument();
+    });
   });
 });

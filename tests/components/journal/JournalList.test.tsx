@@ -86,10 +86,14 @@ describe("JournalList", () => {
     expect(row).toBe("3 novArranqué con un detective que duda de todoEditarBorrar");
   });
 
-  it("un cambio de estado no tiene «Editar» ni «Borrar»", () => {
-    renderList([statusChange()]);
+  it("un cambio de estado se borra, pero no se edita", async () => {
+    const change = statusChange();
+    const handlers = renderList([change]);
 
-    expect(screen.queryByRole("button", { name: /Editar|Borrar/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Borrar el cambio de estado del 28 oct" }));
+
+    expect(screen.queryByRole("button", { name: /Editar/ })).not.toBeInTheDocument();
+    expect(handlers.onRemove).toHaveBeenCalledWith(change);
   });
 
   it("lo anotado se edita y se borra con un nombre que dice la fecha", async () => {

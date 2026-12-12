@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { JournalSection } from "@/app/(app)/games/[id]/journal-section";
 import type { JournalEntry } from "@/model/journal/journal-entry";
 
-import { logEntry, TODAY } from "../../../../components/journal/journal-fixtures";
+import { logEntry, statusChange, TODAY } from "../../../../components/journal/journal-fixtures";
 import { renderWithIntl } from "../../../../i18n/render-with-intl";
 
 const OK = { ok: true as const, data: undefined };
@@ -112,5 +112,61 @@ describe("JournalSection", () => {
     expect(actions.removeJournalEntryAction).toHaveBeenCalledWith("disco", "entrada");
     expect(screen.getByRole("status")).toHaveTextContent("Entrada borrada");
     expect(screen.queryByText("Me cuesta dejar de leer cada diálogo")).not.toBeInTheDocument();
+  });
+
+  describe("borrar un cambio de estado", () => {
+    const wishlist = statusChange({ id: "a-quiero", occurredOn: "2026-11-01", status: { name: "Quiero jugarlo", systemKey: "wishlist" } });
+    const abandon = statusChange({
+      id: "abandono",
+      occurredOn: "2026-11-20",
+      status: { name: "Abandonado", systemKey: "abandoned" },
+      reasons: [{ name: "Me aburrió", systemKey: "bored" }],
+      playedMinutes: 840,
+    });
+
+    async function confirmText(entry: JournalEntry, date: string): Promise<string> {
+      renderSection([entry]);
+      await userEvent.click(screen.getByRole("button", { name: `Borrar el cambio de estado del ${date}` }));
+      return within(screen.getByRole("dialog", { name: "Borrar el cambio de estado" })).getByText(/^Se borra/).textContent ?? "";
+    }
+
+    it("Borrar un cambio de estado", async () => {
+      renderSection([wishlist]);
+      await userEvent.click(screen.getByRole("button", { name: "Borrar el cambio de estado del 1 nov" }));
+      const dialog = within(screen.getByRole("dialog", { name: "Borrar el cambio de estado" }));
+
+      await userEvent.click(dialog.getByRole("button", { name: "Borrar" }));
+
+      expect(actions.removeJournalEntryAction).toHaveBeenCalledWith("disco", "a-quiero");
+      expect(screen.getByRole("status")).toHaveTextContent("Cambio de estado borrado");
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("la confirmación nombra la línea y avisa que el juego sigue en su estado", async () => {
+      const entry = wishlist;
+
+      const text = await confirmText(entry, "1 nov");
+
+      expect(text).toBe("Se borra «Pasó a Quiero jugarlo» del 1 nov. El juego sigue en el estado que tiene ahora.");
+    });
+
+    it("Borrar un abandono con motivo", async () => {
+      const entry = abandon;
+
+      const text = await confirmText(entry, "20 nov");
+
+      expect(text).toBe("Se borra «Pasó a Abandonado» del 20 nov, con sus motivos. El juego sigue en el estado que tiene ahora.");
+    });
+
+    it.each([
+      { name: "solo una nota", entry: { ...abandon, reasons: [], note: "Muy largo" }, expected: ", con su nota." },
+      { name: "motivos y nota", entry: { ...abandon, note: "Muy largo" }, expected: ", con sus motivos y su nota." },
+    ])("con $name, la confirmación lo avisa", async ({ entry, expected }) => {
+      const change = entry;
+
+      const text = await confirmText(change, "20 nov");
+
+      expect(text).toContain(expected);
+    });
   });
 });

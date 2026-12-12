@@ -32,7 +32,7 @@ export function JournalSection({ gameId, entries, today }: JournalSectionProps) 
   const remove = useServerAction(removeJournalEntryAction);
   const toast = useToast();
   const [editing, setEditing] = useState<Editing | null>(null);
-  const [removing, setRemoving] = useState<LogEntry | null>(null);
+  const [removing, setRemoving] = useState<JournalEntry | null>(null);
   const save = editing?.entry ? update : add;
 
   async function saveEntry(values: JournalEntryFormValues): Promise<void> {
@@ -46,12 +46,12 @@ export function JournalSection({ gameId, entries, today }: JournalSectionProps) 
     }
   }
 
-  async function removeEntry(entry: LogEntry): Promise<void> {
+  async function removeEntry(entry: JournalEntry): Promise<void> {
     const result = await remove.run(gameId, entry.id);
 
     if (result.ok) {
       setRemoving(null);
-      toast.show(t("removed"));
+      toast.show(t(entry.kind === "log" ? "removed" : "changeRemoved"));
     }
   }
 
@@ -83,8 +83,8 @@ export function JournalSection({ gameId, entries, today }: JournalSectionProps) 
         <ConfirmDialog
           open
           onOpenChange={(open) => setRemoving(open ? removing : null)}
-          title={t("removeTitle")}
-          description={t("removeDescription", { date: text.date(removing.occurredOn, today) })}
+          title={t(removing.kind === "log" ? "removeTitle" : "removeChangeTitle")}
+          description={text.removeDescription(removing, today)}
           confirmLabel={t("remove")}
           pending={remove.pending}
           errorMessage={remove.errorMessage}

@@ -23,9 +23,13 @@ export type JournalRepository = Readonly<{
   /** Lo anotado y los cambios de estado, como los ordena `sortJournal`. Vacío si el juego no es del usuario. */
   listForGame(userId: string, gameId: string): Promise<readonly JournalEntry[]>;
   addLog(userId: string, gameId: string, value: ValidLog): Promise<void>;
-  /** Solo lo anotado: un cambio de estado no se edita ni se borra. */
+  /** Solo lo anotado: un cambio de estado no se edita. */
   updateLog(userId: string, entryId: string, value: ValidLog): Promise<void>;
-  removeLog(userId: string, entryId: string): Promise<void>;
+  /**
+   * Lo anotado o un cambio de estado, con sus motivos (`07` design.md §4). No toca el juego: su estado y desde
+   * cuándo está en él siguen igual.
+   */
+  removeEntry(userId: string, entryId: string): Promise<void>;
   /** El último cambio de estado del juego, o vacío si no tiene ninguno. */
   findLastStatusChange(userId: string, gameId: string): Promise<LastStatusChange | null>;
   /** La nota y los motivos de un abandono, juntos: reemplazan lo que hubiera en ese cambio de estado. */
@@ -80,8 +84,10 @@ export function groupSessionMinutes(
 }
 
 /**
- * Lo anotado en el último paso a «Abandonado» de los juegos que siguen ahí: el cambio de estado al estado actual
- * del juego, el más nuevo. Solo los que tienen motivo o nota (`07` design.md §3). `gameId` acota a un juego.
+ * Los motivos del abandono actual de los juegos en «Abandonado»: los de su último cambio de estado, si es el que
+ * los llevó ahí. Se mira el último cambio del juego, no el último a «Abandonado»: si se borra el abandono actual,
+ * uno más viejo no vuelve a la tarjeta. Solo los que tienen algún motivo (`07` design.md §3). `gameId` acota a un
+ * juego.
  */
 export async function abandonmentsByGame(
   db: Database,
@@ -89,9 +95,14 @@ export async function abandonmentsByGame(
   gameId?: string,
 ): Promise<ReadonlyMap<string, Abandonment>> {
   const rows = await db
-    .select({ id: journalEntry.id, gameId: journalEntry.libraryGameId, note: journalEntry.note, played: journalEntry.playedMinutes })
+    .select({
+      id: journalEntry.id,
+      gameId: journalEntry.libraryGameId,
+      toStatusId: journalEntry.toStatusId,
+      currentStatusId: libraryGame.statusId,
+    })
     .from(journalEntry)
-    .innerJoin(libraryGame, and(eq(journalEntry.libraryGameId, libraryGame.id), eq(journalEntry.toStatusId, libraryGame.statusId)))
+    .innerJoin(libraryGame, eq(journalEntry.libraryGameId, libraryGame.id))
     .innerJoin(status, eq(libraryGame.statusId, status.id))
     .where(
       and(
@@ -111,6 +122,12 @@ export async function abandonmentsByGame(
     }
   }
 
+  for (const [game, row] of latest) {
+    if (row.toStatusId !== row.currentStatusId) {
+      latest.delete(game);
+    }
+  }
+
   const reasons = await reasonsByEntry(
     db,
     userId,
@@ -121,16 +138,20 @@ export async function abandonmentsByGame(
   for (const [game, row] of latest) {
     const named = reasons.get(row.id) ?? [];
 
-    if (named.length > 0 || row.note !== null) {
-      byGame.set(game, { reasons: named, playedMinutes: row.played, note: row.note });
+    if (named.length > 0) {
+      byGame.set(game, { reasons: named });
     }
   }
 
   return byGame;
 }
 
+function ownEntry(userId: string, entryId: string) {
+  return and(eq(journalEntry.id, entryId), eq(journalEntry.userId, userId));
+}
+
 function ownLog(userId: string, entryId: string) {
-  return and(eq(journalEntry.id, entryId), eq(journalEntry.userId, userId), eq(journalEntry.kind, "log"));
+  return and(ownEntry(userId, entryId), eq(journalEntry.kind, "log"));
 }
 
 function assertFound(rows: readonly unknown[]): void {
@@ -186,8 +207,9 @@ export function createJournalRepository(db: Database): JournalRepository {
       );
     },
 
-    async removeLog(userId, entryId) {
-      assertFound(await db.delete(journalEntry).where(ownLog(userId, entryId)).returning({ id: journalEntry.id }));
+    async removeEntry(userId, entryId) {
+      // Los motivos se van con la entrada: `journal_entry_reason` la sigue en cascada.
+      assertFound(await db.delete(journalEntry).where(ownEntry(userId, entryId)).returning({ id: journalEntry.id }));
     },
 
     async findLastStatusChange(userId, gameId) {

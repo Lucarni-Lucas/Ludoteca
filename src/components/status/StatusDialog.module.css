@@ -4,65 +4,6 @@
   gap: var(--space-22);
 }
 
-.groups {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-14);
-}
-
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-/* Con la línea de qué significa, cada estado es una fila de dos renglones también en el celu. */
-.options {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.option {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  width: 100%;
-  min-height: var(--touch-target);
-  padding: var(--space-10) var(--space-14);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-text-soft);
-  cursor: pointer;
-  text-align: left;
-  font: 500 var(--text-15) / 1.2 var(--font-body);
-}
-
-.option[aria-pressed="true"] {
-  border-color: var(--color-accent);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-.label {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.meaning {
-  color: var(--color-text-muted);
-  font: 400 var(--text-13) / 1.35 var(--font-body);
-  overflow-wrap: anywhere;
-}
-
-.dot {
-  display: none;
-}
-
 .panel {
   display: flex;
   flex-direction: column;
@@ -91,43 +32,6 @@
 
   .groups {
     flex: 1 1 240px;
-    gap: var(--space-16);
-  }
-
-  .group {
-    gap: var(--space-2);
-  }
-
-  .group > span {
-    margin-bottom: var(--space-4);
-  }
-
-  .options {
-    gap: var(--space-2);
-  }
-
-  .option {
-    padding: var(--space-8) var(--space-12);
-    border: 0;
-  }
-
-  .option[aria-pressed="true"] {
-    background: var(--color-surface-raised);
-    box-shadow: inset 0 0 0 1px var(--color-accent);
-    color: var(--color-text);
-  }
-
-  .dot {
-    flex: none;
-    display: block;
-    width: var(--status-option-dot-size);
-    height: var(--status-option-dot-size);
-    border-radius: var(--radius-pill);
-    border: 2px solid var(--status-dot);
-  }
-
-  .option[aria-pressed="true"] .dot {
-    background: var(--status-dot);
   }
 
   .panel {

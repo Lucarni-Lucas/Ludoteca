@@ -29,7 +29,7 @@
         "in_progress": "Cuenta como «jugando»",
         "not_started": "Lo que todavía no empezaste",
         "finished": "Cuenta como completado",
-        "dropped": "Abandonado pide motivo"
+        "dropped": "{abandoned} pide motivo"
       },
       "name": "Nombre de {name}",
       "own": "TUYO",
@@ -48,11 +48,16 @@
       "activated": "«{name}» quedó activo",
       "created": "Creaste «{name}»",
       "removed": "Estado borrado",
-      "unchanged": "Ya estaba así"
+      "unchanged": "Ya estaba así",
+      "restore": "Restaurar nombre de {name}",
+      "restored": "Nombre restaurado",
+      "moveQuestion": "{count, plural, one {¿A qué estado pasa su juego?} other {¿A qué estado pasan sus # juegos?}}",
+      "moveAndRemove": "Pasar y borrar",
+      "removedMoved": "Estado borrado. Sus juegos pasaron a «{status}»"
     },
     "reasons": {
       "title": "Motivos para dejar un juego",
-      "description": "Aparecen cuando pasás un juego a «Abandonado».",
+      "description": "Aparecen cuando pasás un juego a «{abandoned}».",
       "name": "Motivo {name}",
       "remove": "Quitar motivo {name}",
       "add": "Agregar motivo",
@@ -117,16 +122,18 @@
     "STATUS_NAME_TOO_LONG": "El nombre puede tener hasta {max} caracteres",
     "STATUS_NAME_TAKEN": "Ya tenés un estado con ese nombre",
     "DEFAULT_STATUS_REMOVAL": "Los estados de fábrica no se borran: desactivalo si no lo usás",
-    "STATUS_IN_USE": "{count, plural, one {Primero pasá este juego a otro estado} other {Primero pasá estos # juegos a otro estado}}",
+    "STATUS_IN_USE": "{count, plural, one {Este estado tiene un juego: elegí a qué estado pasa} other {Este estado tiene # juegos: elegí a qué estado pasan}}",
     "REASON_NAME_REQUIRED": "Poné un nombre para el motivo",
     "REASON_NAME_TOO_LONG": "El motivo puede tener hasta {max} caracteres",
     "REASON_NAME_TAKEN": "Ya tenés un motivo con ese nombre",
     "REASON_NOT_FOUND": "No encontramos ese motivo.",
-    "NOT_ABANDONED": "Este juego ya no está en «Abandonado».",
+    "NOT_ABANDONED": "Este juego cambió de estado mientras tanto.",
     "REVIEW_TOO_LONG": "La reseña puede tener hasta {max} caracteres",
     "TAG_REQUIRED": "Escribí la etiqueta",
     "TAG_TOO_LONG": "Una etiqueta puede tener hasta {max} caracteres",
-    "TOO_MANY_TAGS": "Un juego puede tener hasta {max} etiquetas"
+    "TOO_MANY_TAGS": "Un juego puede tener hasta {max} etiquetas",
+    "STATUS_REMOVAL_TARGET": "Elegí otro estado activo para sus juegos",
+    "OWN_STATUS_RESTORE": "Un estado tuyo no tiene nombre de fábrica"
   },
   "validation": {
     "titleRequired": "Poné el título del juego",
@@ -228,7 +235,7 @@
     },
     "endless": {
       "term": "Sin fin",
-      "text": "Un juego que no se termina, como un multijugador: no tiene duración estimada y, cuando lo dejás, queda «Jugado»."
+      "text": "Un juego que no se termina, como un multijugador: no tiene duración estimada y, cuando lo dejás, queda «{played}»."
     }
   },
   "dates": {
@@ -360,7 +367,7 @@
     },
     "title": "Biblioteca",
     "wideTitle": "Tu biblioteca",
-    "summary": "{games, plural, one {# juego} other {# juegos}} en {stores, plural, one {# tienda} other {# tiendas}} · {wishlist} en «Quiero jugarlo» · {lost} que ya no tenés",
+    "summary": "{games, plural, one {# juego} other {# juegos}} en {stores, plural, one {# tienda} other {# tiendas}} · {wishlist} en «{wishlistStatus}» · {lost} que ya no tenés",
     "sort": {
       "label": "Ordenar por",
       "options": {
@@ -581,7 +588,7 @@
       "added": "Agregado",
       "add": "Agregar",
       "inLibrary": "En tu biblioteca",
-      "wishlist": "En «Quiero jugarlo»"
+      "wishlist": "En «{status}»"
     },
     "manualPage": {
       "back": "Agregar juego",
@@ -765,13 +772,13 @@
       },
       "play": {
         "name": "¿Lo vas a jugar alguna vez?",
-        "hint": "En Backlog, sin puntaje y con menos de 1 h",
-        "explanation": "Los tenés en Backlog, sin puntaje y con menos de 1 h jugada. «Ya lo jugué» te pregunta cómo lo dejaste. «No» los suma a tu biblioteca ocultos: no los ves en la lista, pero «¿Lo tengo?» sabe que son tuyos. «No importar» los deja afuera."
+        "hint": "En {backlog}, sin puntaje y con menos de 1 h",
+        "explanation": "Los tenés en {backlog}, sin puntaje y con menos de 1 h jugada. «Ya lo jugué» te pregunta cómo lo dejaste. «No» los suma a tu biblioteca ocultos: no los ves en la lista, pero «¿Lo tengo?» sabe que son tuyos. «No importar» los deja afuera."
       },
       "status": {
         "name": "Elegí un estado",
         "hint": "Los jugaste y no sabemos cómo los dejaste",
-        "explanation": "Los jugaste, pero no sabemos cómo los dejaste. «Ocultar» los suma ocultos, en Backlog."
+        "explanation": "Los jugaste, pero no sabemos cómo los dejaste. «Ocultar» los suma ocultos, en {backlog}."
       },
       "ready": {
         "name": "Listos para importar",
@@ -795,7 +802,7 @@
         "abandoned": "Lo abandonaste",
         "playing": "Lo estás jugando",
         "paused": "Lo pausaste",
-        "backlog": "Lo tenés en Backlog",
+        "backlog": "Lo tenés en {backlog}",
         "wishlist": "Lo querés jugar pronto"
       },
       "familyYes": "Sí, es de mi familia",
@@ -1001,7 +1008,11 @@
       "hoursUnit": "h",
       "minutesUnit": "min",
       "note": "Texto (opcional)"
-    }
+    },
+    "removeChangeLabel": "Borrar el cambio de estado del {date}",
+    "removeChangeTitle": "Borrar el cambio de estado",
+    "removeChangeDescription": "Se borra «{change}» del {date}{annotated, select, reasons {, con sus motivos} note {, con su nota} both {, con sus motivos y su nota} other {}}. El juego sigue en el estado que tiene ahora.",
+    "changeRemoved": "Cambio de estado borrado"
   },
   "reasons": {
     "defaults": {

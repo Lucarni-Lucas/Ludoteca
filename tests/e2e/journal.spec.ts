@@ -211,7 +211,31 @@ test.describe("diario", () => {
 
     await expect(entries(page).first()).toContainText("Pasó a Jugando");
     await expect(entries(page).first()).toContainText(dayMonth(daysAgo(0)), { ignoreCase: true });
-    await expect(entries(page).first().getByRole("button")).toHaveCount(0);
+    // Un cambio de estado se borra, pero no se edita.
+    await expect(entries(page).first().getByRole("button")).toHaveText(["Borrar"]);
+  });
+
+  test("Borrar un cambio de estado", async ({ page }) => {
+    await signInAsNewAccount(page);
+    await openGame(page, "hades", "Hades");
+    await changeStatus(page, "Quiero jugarlo");
+    await changeStatus(page, "Backlog");
+    const statusCard = page.locator("section").filter({ has: page.getByRole("button", { name: "Cambiar estado" }) });
+    // La ficha se refresca después de cerrar la ventana: hasta ver «Backlog», la tarjeta puede seguir en el estado anterior.
+    await expect(entries(page).first()).toContainText("Pasó a Backlog");
+    await expect(statusCard).toContainText("Backlog");
+    const before = await statusCard.innerText();
+    await entries(page).filter({ hasText: "Pasó a Quiero jugarlo" }).getByRole("button", { name: /^Borrar el cambio de estado del/ }).click();
+    const confirm = page.getByRole("dialog", { name: "Borrar el cambio de estado" });
+    await expect(confirm).toContainText("El juego sigue en el estado que tiene ahora.");
+
+    await confirm.getByRole("button", { name: "Borrar" }).click();
+
+    await expect(confirm).toBeHidden();
+    await expect(toast(page, "Cambio de estado borrado")).toBeVisible();
+    await expect(entries(page).filter({ hasText: "Pasó a Quiero jugarlo" })).toHaveCount(0);
+    await expect(entries(page).first()).toContainText("Pasó a Backlog");
+    expect(await statusCard.innerText()).toBe(before);
   });
 
   test("los botones del diario cumplen la zona táctil", { tag: "@mobile" }, async ({ page }) => {
@@ -357,5 +381,30 @@ test.describe("diario de un abandono", () => {
     await expect(why).toBeHidden();
     await expect(entries(page).first()).toContainText("Pasó a Abandonado · Me aburrió · con 14 h jugadas");
     await expect(entries(page).first()).toContainText(dayMonth(daysAgo(0)), { ignoreCase: true });
+  });
+
+  test("Borrar un abandono con motivo", async ({ page }) => {
+    await signInAsNewAccount(page);
+    const gamePath = await addFromIgdb(page, "grand", "Grand Theft Auto V");
+    await page.goto(gamePath);
+    await changeStatus(page, "Abandonado");
+    const why = page.getByRole("dialog", { name: "¿Por qué lo dejás?" });
+    await why.getByRole("button", { name: "Me aburrió", exact: true }).click();
+    await why.getByRole("button", { name: "Guardar" }).click();
+    await expect(why).toBeHidden();
+    await page.goto("/library");
+    await expect(page.getByRole("button", { name: "Por qué dejaste Grand Theft Auto V" })).toBeVisible();
+    await page.goto(gamePath);
+    await entries(page).first().getByRole("button", { name: /^Borrar el cambio de estado del/ }).click();
+    const confirm = page.getByRole("dialog", { name: "Borrar el cambio de estado" });
+    await expect(confirm).toContainText("con sus motivos");
+
+    await confirm.getByRole("button", { name: "Borrar" }).click();
+
+    await expect(confirm).toBeHidden();
+    await expect(entries(page).filter({ hasText: "Pasó a Abandonado" })).toHaveCount(0);
+    await expect(page.getByText("Abandonado", { exact: true }).first()).toBeVisible();
+    await page.goto("/library");
+    await expect(page.getByRole("button", { name: "Por qué dejaste Grand Theft Auto V" })).toHaveCount(0);
   });
 });

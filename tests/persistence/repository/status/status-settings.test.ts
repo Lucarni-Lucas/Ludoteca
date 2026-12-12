@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { StatusNotFoundError } from "@/model/status/errors";
-import { planNewStatus } from "@/model/status/status-edit";
+import { GameNotFoundError } from "@/model/game/errors";
+import { StatusInUseError, StatusNotFoundError } from "@/model/status/errors";
+import { planNewStatus, planStatusRemoval } from "@/model/status/status-edit";
 import { DEFAULT_STATUSES, type Status } from "@/model/status/status";
 import { createJournalRepository } from "@/persistence/repository/journal/journal-repository";
 import type { StatusRepository } from "@/persistence/repository/status/status-repository";
@@ -118,16 +119,71 @@ describe("editar estados en el repositorio", () => {
     expect(journal.map((item) => (item.kind === "status_change" ? item.status.name : null))).toContain("Rejugando");
   });
 
-  it("cuenta solo los juegos del usuario en ese estado", async () => {
+  it("cuenta solo los juegos del usuario en cada estado", async () => {
     const backlogA = statusNamed(statusesA, "Backlog");
+    const playingA = statusNamed(statusesA, "Jugando");
     await repositories.games.addIgdbGame(USER_A, igdbData(1, "Hades"), entry(statusesA));
     await repositories.games.addIgdbGame(USER_A, igdbData(2, "Celeste"), entry(statusesA));
     await repositories.games.addIgdbGame(USER_A, igdbData(3, "Frostpunk"), entry(statusesA, "Jugando"));
     await repositories.games.addIgdbGame(USER_B, igdbData(1, "Hades"), entry(statusesB));
 
-    const count = await statuses.countGames(USER_A, backlogA.id);
+    const counts = await statuses.countGamesByStatus(USER_A);
 
-    expect(count).toBe(2);
+    expect(Object.fromEntries(counts)).toEqual({ [backlogA.id]: 2, [playingA.id]: 1 });
+  });
+
+  describe("borrar un estado con juegos", () => {
+    /** Rejugando con Hades (14 h) y Celeste. */
+    async function replayingWithGames(): Promise<Status> {
+      const replaying = await createReplaying();
+      await repositories.games.addIgdbGame(USER_A, igdbData(1, "Hades"), { ...entry(statusesA), statusId: replaying.id, playedMinutes: 840 });
+      await repositories.games.addIgdbGame(USER_A, igdbData(2, "Celeste"), { ...entry(statusesA), statusId: replaying.id });
+      return replaying;
+    }
+
+    async function movesTo(replaying: Status, targetName: string) {
+      const games = (await repositories.games.listLibrary(USER_A)).filter((game) => game.status.id === replaying.id);
+      return planStatusRemoval(replaying, games, statusNamed(statusesA, targetName), "2026-12-12");
+    }
+
+    it("Pasar y borrar", async () => {
+      const replaying = await replayingWithGames();
+      const moves = await movesTo(replaying, "Jugando");
+
+      await statuses.markRemoved(USER_A, replaying.id, moves);
+
+      const games = await repositories.games.listLibrary(USER_A);
+      const journals = await Promise.all(games.map((game) => createJournalRepository(database.db).listForGame(USER_A, game.id)));
+      expect(games.map((game) => [game.title, game.status.name, game.statusSince])).toEqual([
+        ["Celeste", "Jugando", "2026-12-12"],
+        ["Hades", "Jugando", "2026-12-12"],
+      ]);
+      expect(journals.map(([last]) => last.kind === "status_change" && last.status.name)).toEqual(["Jugando", "Jugando"]);
+      expect(await statuses.findById(USER_A, replaying.id)).toBeNull();
+    });
+
+    it("Pasar a «Abandonado»", async () => {
+      const replaying = await replayingWithGames();
+      const moves = await movesTo(replaying, "Abandonado");
+
+      await statuses.markRemoved(USER_A, replaying.id, moves);
+
+      const hades = (await repositories.games.listLibrary(USER_A)).find((game) => game.title === "Hades");
+      const [last] = await createJournalRepository(database.db).listForGame(USER_A, hades!.id);
+      expect(last).toMatchObject({ kind: "status_change", status: { name: "Abandonado" }, playedMinutes: 840, reasons: [] });
+    });
+
+    it("si entró un juego al estado después de contarlos, no se borra nada", async () => {
+      const replaying = await replayingWithGames();
+      const moves = await movesTo(replaying, "Jugando");
+
+      const remove = statuses.markRemoved(USER_A, replaying.id, moves.slice(0, 1));
+
+      await expect(remove).rejects.toThrow(StatusInUseError);
+      const games = await repositories.games.listLibrary(USER_A);
+      expect(games.map((game) => game.status.name)).toEqual(["Rejugando", "Rejugando"]);
+      expect(await statuses.findById(USER_A, replaying.id)).not.toBeNull();
+    });
   });
 
   describe("el usuario A no ve ni cambia nada del B", () => {
@@ -148,9 +204,22 @@ describe("editar estados en el repositorio", () => {
       const backlogB = statusNamed(statusesB, "Backlog");
       await repositories.games.addIgdbGame(USER_B, igdbData(1, "Hades"), entry(statusesB));
 
-      const count = await statuses.countGames(USER_A, backlogB.id);
+      const counts = await statuses.countGamesByStatus(USER_A);
 
-      expect(count).toBe(0);
+      expect(counts.has(backlogB.id)).toBe(false);
+    });
+
+    it("no pasa un juego del B al borrar un estado propio", async () => {
+      const replaying = await createReplaying();
+      const { gameId: gameOfB } = await repositories.games.addIgdbGame(USER_B, igdbData(1, "Hades"), entry(statusesB));
+      const playing = statusNamed(statusesA, "Jugando");
+      const plan = { statusId: playing.id, statusSince: TODAY, entry: { occurredOn: TODAY, fromStatusId: replaying.id, toStatusId: playing.id } };
+
+      const remove = statuses.markRemoved(USER_A, replaying.id, [{ gameId: gameOfB, plan, marks: null }]);
+
+      await expect(remove).rejects.toThrow(GameNotFoundError);
+      expect((await repositories.games.findById(USER_B, gameOfB))?.status.name).toBe("Backlog");
+      expect(await statuses.findById(USER_A, replaying.id)).not.toBeNull();
     });
 
     it("un id que no existe lo informa", async () => {

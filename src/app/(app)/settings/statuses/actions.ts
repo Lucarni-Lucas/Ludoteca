@@ -44,6 +44,10 @@ export async function renameStatusAction(statusId: string, name: string): Promis
   );
 }
 
+export async function restoreStatusNameAction(statusId: string): Promise<ActionResult<SettingsChange>> {
+  return runSettingsAction((userId) => getStatusSettingsService().restoreName(userId, parseInput(idSchema, statusId)));
+}
+
 export async function moveStatusAction(statusId: string, direction: string): Promise<ActionResult<SettingsChange>> {
   return runSettingsAction((userId) =>
     getStatusSettingsService().move(userId, parseInput(idSchema, statusId), parseInput(directionSchema, direction)),
@@ -62,8 +66,18 @@ export async function createStatusAction(group: string, name: string): Promise<A
   );
 }
 
-export async function removeStatusAction(statusId: string): Promise<ActionResult<void>> {
-  return runSettingsAction((userId) => getStatusSettingsService().remove(userId, parseInput(idSchema, statusId)));
+/** Con juegos, `targetId` es el estado al que pasan; sin juegos va vacío (`07` design.md §6). */
+export async function removeStatusAction(statusId: string, targetId: string | null = null): Promise<ActionResult<void>> {
+  const result = await runSettingsAction((userId) =>
+    getStatusSettingsService().remove(userId, parseInput(idSchema, statusId), parseInput(idSchema.nullable(), targetId)),
+  );
+
+  // Si entró un juego al estado después de abrir la ventana, la pantalla trae la cantidad nueva y pregunta a dónde va.
+  if (!result.ok) {
+    revalidatePath("/", "layout");
+  }
+
+  return result;
 }
 
 const reasonNameSchema = z

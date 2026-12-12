@@ -30,7 +30,7 @@ function buildService(options: Readonly<{ game?: LibraryGame; last?: LastStatusC
     listForGame: vi.fn(async () => []),
     addLog: vi.fn(async (_userId: string, _gameId: string, _value: ValidLog) => undefined),
     updateLog: vi.fn(async (userId: string, entryId: string, _value: ValidLog) => ownEntry(userId, entryId)),
-    removeLog: vi.fn(ownEntry),
+    removeEntry: vi.fn(ownEntry),
     findLastStatusChange: vi.fn(async () => (options.last === undefined ? LAST_ABANDON : options.last)),
     annotateAbandon: vi.fn(async (_userId: string, _entryId: string, _value: AbandonNote) => undefined),
   };
@@ -105,12 +105,12 @@ describe("updateEntry", () => {
 });
 
 describe("removeEntry", () => {
-  it("borra lo anotado", async () => {
+  it("borra lo anotado o un cambio de estado, sin tocar el juego", async () => {
     const { service, journalRepo } = buildService();
 
     await service.removeEntry(USER_ID, ENTRY_ID);
 
-    expect(journalRepo.removeLog).toHaveBeenCalledWith(USER_ID, ENTRY_ID);
+    expect(journalRepo.removeEntry).toHaveBeenCalledWith(USER_ID, ENTRY_ID);
   });
 
   it("algo que no existe da JournalEntryNotFoundError", async () => {

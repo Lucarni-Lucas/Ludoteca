@@ -5,6 +5,7 @@ import { DEFAULT_REASONS } from "@/model/status/reason";
 import type { Status } from "@/model/status/status";
 import { createJournalRepository, type JournalRepository } from "@/persistence/repository/journal/journal-repository";
 import { createReasonRepository, type ReasonRepository } from "@/persistence/repository/status/reason-repository";
+import { journalEntryReason } from "@/persistence/sql/journal/journal-entry-reason";
 
 import { createTestDatabase, type TestDatabase } from "../../pglite";
 import { USER_A, USER_B } from "../users";
@@ -43,35 +44,47 @@ describe("el abandono en la biblioteca", () => {
     return gameId;
   }
 
-  async function annotate(userId: string, gameId: string, note: string | null, withReason = true): Promise<void> {
+  /** Anota el último cambio de estado con esos motivos de fábrica (`bored`, `technical`…) y la nota. */
+  async function annotate(userId: string, gameId: string, note: string | null, reasonKeys: readonly string[] = ["bored"]): Promise<void> {
     await reasons.insertDefaults(userId, DEFAULT_REASONS);
-    const [bored] = await reasons.listByUser(userId);
+    const own = await reasons.listByUser(userId);
     const last = await journal.findLastStatusChange(userId, gameId);
-    await journal.annotateAbandon(userId, last?.id ?? "", { reasonIds: withReason ? [bored.id] : [], note });
+    const reasonIds = reasonKeys.map((key) => own.find((reason) => reason.systemKey === key)?.id ?? "");
+    await journal.annotateAbandon(userId, last?.id ?? "", { reasonIds, note });
   }
 
-  it("un juego en «Abandonado» con motivo trae sus motivos, horas y nota", async () => {
+  async function lastChangeId(gameId: string): Promise<string> {
+    return (await journal.findLastStatusChange(USER_A, gameId))?.id ?? "";
+  }
+
+  it("Tarjeta con motivo", async () => {
     const gameId = await abandonGta();
-    await annotate(USER_A, gameId, "Demasiado largo");
+    await annotate(USER_A, gameId, "Demasiado largo", ["bored", "technical"]);
 
     const [listed] = await repositories.games.listLibrary(USER_A);
     const found = await repositories.games.findById(USER_A, gameId);
 
-    const expected = { reasons: [{ name: "Me aburrió", systemKey: "bored" }], playedMinutes: 840, note: "Demasiado largo" };
+    // Solo los motivos: la nota y las horas quedan en el diario.
+    const expected = {
+      reasons: [
+        { name: "Me aburrió", systemKey: "bored" },
+        { name: "Problemas técnicos", systemKey: "technical" },
+      ],
+    };
     expect(listed.abandonment).toEqual(expected);
     expect(found?.abandonment).toEqual(expected);
   });
 
-  it("con solo una nota también lo trae", async () => {
-    const gameId = await abandonGta();
-    await annotate(USER_A, gameId, "Lo retomo en vacaciones", false);
+  it("Abandono sin motivos", async () => {
+    const withNote = await abandonGta();
+    await annotate(USER_A, withNote, "Lo retomo en vacaciones", []);
 
-    const [listed] = await repositories.games.listLibrary(USER_A);
+    const found = await repositories.games.findById(USER_A, withNote);
 
-    expect(listed.abandonment).toEqual({ reasons: [], playedMinutes: 840, note: "Lo retomo en vacaciones" });
+    expect(found).not.toHaveProperty("abandonment");
   });
 
-  it("uno sin motivo ni nota no trae nada", async () => {
+  it("uno sin nada anotado no trae nada", async () => {
     await abandonGta();
 
     const [listed] = await repositories.games.listLibrary(USER_A);
@@ -91,14 +104,53 @@ describe("el abandono en la biblioteca", () => {
 
   it("si volvió a «Abandonado» trae lo del último paso", async () => {
     const gameId = await abandonGta();
-    await annotate(USER_A, gameId, "La primera vez");
+    await annotate(USER_A, gameId, "La primera vez", ["bored"]);
     await moveTo(USER_A, statusesA, gameId, "Jugando");
     await moveTo(USER_A, statusesA, gameId, "Abandonado");
-    await annotate(USER_A, gameId, "La segunda vez", false);
+    await annotate(USER_A, gameId, null, ["technical"]);
 
     const [listed] = await repositories.games.listLibrary(USER_A);
 
-    expect(listed.abandonment?.note).toBe("La segunda vez");
+    expect(listed.abandonment?.reasons.map(({ name }) => name)).toEqual(["Problemas técnicos"]);
+  });
+
+  it("Borrar un abandono con motivo", async () => {
+    const gameId = await abandonGta();
+    await annotate(USER_A, gameId, null, ["bored"]);
+
+    await journal.removeEntry(USER_A, await lastChangeId(gameId));
+
+    const found = await repositories.games.findById(USER_A, gameId);
+    expect(found).not.toHaveProperty("abandonment");
+    expect(found?.status.name).toBe("Abandonado");
+    expect(await database.db.select().from(journalEntryReason)).toEqual([]);
+  });
+
+  it("borrar el abandono actual no trae de vuelta los motivos de uno más viejo", async () => {
+    const gameId = await abandonGta();
+    await annotate(USER_A, gameId, null, ["bored"]);
+    await moveTo(USER_A, statusesA, gameId, "Jugando");
+    await moveTo(USER_A, statusesA, gameId, "Abandonado");
+    await annotate(USER_A, gameId, null, ["technical"]);
+
+    await journal.removeEntry(USER_A, await lastChangeId(gameId));
+
+    const found = await repositories.games.findById(USER_A, gameId);
+    expect(found).not.toHaveProperty("abandonment");
+  });
+
+  it("borrar un abandono viejo no le saca el «i» al actual", async () => {
+    const gameId = await abandonGta();
+    await annotate(USER_A, gameId, null, ["bored"]);
+    const oldAbandon = await lastChangeId(gameId);
+    await moveTo(USER_A, statusesA, gameId, "Jugando");
+    await moveTo(USER_A, statusesA, gameId, "Abandonado");
+    await annotate(USER_A, gameId, null, ["technical"]);
+
+    await journal.removeEntry(USER_A, oldAbandon);
+
+    const found = await repositories.games.findById(USER_A, gameId);
+    expect(found?.abandonment?.reasons.map(({ name }) => name)).toEqual(["Problemas técnicos"]);
   });
 
   it("el usuario A no ve nada del B", async () => {

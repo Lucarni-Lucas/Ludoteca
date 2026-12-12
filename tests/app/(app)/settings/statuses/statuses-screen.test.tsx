@@ -13,6 +13,7 @@ import { renderWithIntl } from "../../../../i18n/render-with-intl";
 
 const actions = vi.hoisted(() => ({
   renameStatusAction: vi.fn(),
+  restoreStatusNameAction: vi.fn(),
   moveStatusAction: vi.fn(),
   setStatusActiveAction: vi.fn(),
   createStatusAction: vi.fn(),
@@ -24,8 +25,19 @@ vi.mock("@/app/(app)/settings/statuses/actions", () => actions);
 const STATUSES: readonly Status[] = DEFAULT_STATUSES.map((value) => ({ ...value, id: value.systemKey ?? "" }));
 const REPLAYING: Status = { id: "rejugando", group: "in_progress", name: "Rejugando", color: "lime", position: 3, systemKey: null };
 
-function renderScreen(statuses: readonly Status[] = STATUSES) {
-  return renderWithIntl(<StatusesScreen groups={groupStatuses(statuses)} />);
+function renderScreen(statuses: readonly Status[] = STATUSES, gameCounts: Readonly<Record<string, number>> = {}) {
+  return renderWithIntl(<StatusesScreen groups={groupStatuses(statuses)} gameCounts={gameCounts} />);
+}
+
+/** Rejugando con 2 juegos, y «Lo probé» desactivado. */
+function renderWithReplayingGames() {
+  const statuses = [...STATUSES.map((status) => (status.systemKey === "tried" ? { ...status, active: false } : status)), REPLAYING];
+  return renderScreen(statuses, { rejugando: 2 });
+}
+
+async function openRemove() {
+  await userEvent.click(screen.getByRole("button", { name: "Borrar Rejugando" }));
+  return within(screen.getByRole("dialog", { name: "Borrar «Rejugando»" }));
 }
 
 describe("StatusesScreen", () => {
@@ -34,6 +46,7 @@ describe("StatusesScreen", () => {
     actions.renameStatusAction.mockResolvedValue({ ok: true, data: "renamed" });
     actions.setStatusActiveAction.mockResolvedValue({ ok: true, data: undefined });
     actions.removeStatusAction.mockResolvedValue({ ok: true, data: undefined });
+    actions.restoreStatusNameAction.mockResolvedValue({ ok: true, data: "renamed" });
   });
 
   it("Estado «Rejugando»", async () => {
@@ -69,27 +82,96 @@ describe("StatusesScreen", () => {
   });
 
   it("Estado en uso", async () => {
-    actions.removeStatusAction.mockResolvedValue({
-      ok: false,
-      error: { code: "STATUS_IN_USE", message: "Primero pasá estos 2 juegos a otro estado" },
-    });
-    renderScreen([...STATUSES, REPLAYING]);
-    await userEvent.click(screen.getByRole("button", { name: "Borrar Rejugando" }));
+    renderWithReplayingGames();
 
-    await userEvent.click(within(screen.getByRole("dialog", { name: "Borrar «Rejugando»" })).getByRole("button", { name: "Borrar" }));
+    const dialog = await openRemove();
 
-    expect(actions.removeStatusAction).toHaveBeenCalledWith("rejugando");
-    expect(screen.getByText("Primero pasá estos 2 juegos a otro estado")).toBeInTheDocument();
+    expect(dialog.getByText("¿A qué estado pasan sus 2 juegos?")).toBeInTheDocument();
+    expect(dialog.queryAllByRole("button", { pressed: true })).toEqual([]);
+    expect(dialog.getByRole("button", { name: "Pasar y borrar" })).toBeDisabled();
+    expect(actions.removeStatusAction).not.toHaveBeenCalled();
   });
 
-  it("borrar uno sin juegos pide confirmación y avisa", async () => {
+  it("ofrece los estados activos, sin el que se borra", async () => {
+    renderWithReplayingGames();
+
+    const dialog = await openRemove();
+
+    const offered = ["Jugando", "En pausa", "Quiero jugarlo", "Backlog", "Completado", "Jugado", "Abandonado"];
+    expect(dialog.getAllByRole("button", { pressed: false })).toHaveLength(offered.length);
+    offered.forEach((name) => expect(dialog.getByRole("button", { name })).toBeInTheDocument());
+    expect(dialog.queryByRole("button", { name: "Rejugando" })).not.toBeInTheDocument();
+    expect(dialog.queryByRole("button", { name: "Lo probé" })).not.toBeInTheDocument();
+  });
+
+  it("Pasar y borrar", async () => {
+    renderWithReplayingGames();
+    const dialog = await openRemove();
+    await userEvent.click(dialog.getByRole("button", { name: "Jugando" }));
+
+    await userEvent.click(dialog.getByRole("button", { name: "Pasar y borrar" }));
+
+    expect(actions.removeStatusAction).toHaveBeenCalledWith("rejugando", "playing");
+    expect(screen.getByRole("status")).toHaveTextContent("Estado borrado. Sus juegos pasaron a «Jugando»");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("Pasar a «Abandonado»: no aparece el formulario de motivos", async () => {
+    renderWithReplayingGames();
+    const dialog = await openRemove();
+    await userEvent.click(dialog.getByRole("button", { name: "Abandonado" }));
+
+    await userEvent.click(dialog.getByRole("button", { name: "Pasar y borrar" }));
+
+    expect(actions.removeStatusAction).toHaveBeenCalledWith("rejugando", "abandoned");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByText("¿Por qué lo dejás?")).not.toBeInTheDocument();
+  });
+
+  it("si entró un juego mientras tanto, el error queda en la ventana", async () => {
+    actions.removeStatusAction.mockResolvedValue({
+      ok: false,
+      error: { code: "STATUS_IN_USE", message: "Este estado tiene 3 juegos: elegí a qué estado pasan" },
+    });
+    renderWithReplayingGames();
+    const dialog = await openRemove();
+    await userEvent.click(dialog.getByRole("button", { name: "Jugando" }));
+
+    await userEvent.click(dialog.getByRole("button", { name: "Pasar y borrar" }));
+
+    expect(dialog.getByText("Este estado tiene 3 juegos: elegí a qué estado pasan")).toBeInTheDocument();
+  });
+
+  it("Estado sin juegos", async () => {
     renderScreen([...STATUSES, REPLAYING]);
-    await userEvent.click(screen.getByRole("button", { name: "Borrar Rejugando" }));
+    const dialog = await openRemove();
     expect(actions.removeStatusAction).not.toHaveBeenCalled();
 
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Borrar" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Borrar" }));
 
+    expect(actions.removeStatusAction).toHaveBeenCalledWith("rejugando", null);
     expect(screen.getByRole("status")).toHaveTextContent("Estado borrado");
+  });
+
+  it("Restaurar «Abandonado» avisa «Nombre restaurado»", async () => {
+    renderScreen(STATUSES.map((status) => (status.systemKey === "abandoned" ? { ...status, name: "Lo dejé" } : status)));
+
+    await userEvent.click(screen.getByRole("button", { name: "Restaurar nombre de Lo dejé" }));
+
+    expect(actions.restoreStatusNameAction).toHaveBeenCalledWith("abandoned");
+    expect(screen.getByRole("status")).toHaveTextContent("Nombre restaurado");
+  });
+
+  it("un nombre repetido al restaurar se ve en la pantalla", async () => {
+    actions.restoreStatusNameAction.mockResolvedValue({
+      ok: false,
+      error: { code: "STATUS_NAME_TAKEN", message: "Ya tenés un estado con ese nombre" },
+    });
+    renderScreen(STATUSES.map((status) => (status.systemKey === "abandoned" ? { ...status, name: "Lo dejé" } : status)));
+
+    await userEvent.click(screen.getByRole("button", { name: "Restaurar nombre de Lo dejé" }));
+
+    expect(screen.getByText("Ya tenés un estado con ese nombre")).toBeInTheDocument();
   });
 
   it("renombrar avisa «Estado renombrado»", async () => {

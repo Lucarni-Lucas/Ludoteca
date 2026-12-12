@@ -106,29 +106,41 @@ describe("createJournalRepository", () => {
     await journal.addLog(USER_A, gameId, logged());
     const entryId = await onlyEntryId(USER_A, gameId);
 
-    await journal.removeLog(USER_A, entryId);
+    await journal.removeEntry(USER_A, entryId);
 
     expect(await journal.listForGame(USER_A, gameId)).toEqual([]);
   });
 
-  it("no edita ni borra un cambio de estado, y lo informa", async () => {
+  it("no edita un cambio de estado, y lo informa", async () => {
     const gameId = await addGame();
     await changeStatus(gameId, "Backlog", "Jugando");
     const changeId = await onlyEntryId(USER_A, gameId);
 
     const update = journal.updateLog(USER_A, changeId, logged());
-    const remove = journal.removeLog(USER_A, changeId);
 
     await expect(update).rejects.toThrow(JournalEntryNotFoundError);
-    await expect(remove).rejects.toThrow(JournalEntryNotFoundError);
     expect(await journal.listForGame(USER_A, gameId)).toHaveLength(1);
+  });
+
+  it("Borrar un cambio de estado", async () => {
+    const gameId = await addGame();
+    await changeStatus(gameId, "Backlog", "Quiero jugarlo", "2026-11-01");
+    await changeStatus(gameId, "Quiero jugarlo", "Backlog", "2026-11-20");
+    const wishlistChange = (await journal.listForGame(USER_A, gameId)).find((item) => item.occurredOn === "2026-11-01");
+
+    await journal.removeEntry(USER_A, wishlistChange!.id);
+
+    const entries = await journal.listForGame(USER_A, gameId);
+    const game = await repositories.games.findById(USER_A, gameId);
+    expect(entries.map((item) => item.kind === "status_change" && item.status.name)).toEqual(["Backlog"]);
+    expect(game).toMatchObject({ status: { name: "Backlog" }, statusSince: "2026-11-20" });
   });
 
   it("editar o borrar algo que no existe lo informa", async () => {
     const missing = MISSING_ID;
 
     const update = journal.updateLog(USER_A, missing, logged());
-    const remove = journal.removeLog(USER_A, missing);
+    const remove = journal.removeEntry(USER_A, missing);
 
     await expect(update).rejects.toThrow(JournalEntryNotFoundError);
     await expect(remove).rejects.toThrow(JournalEntryNotFoundError);
@@ -170,7 +182,7 @@ describe("createJournalRepository", () => {
       const entryOfB = await onlyEntryId(USER_B, gameOfB);
 
       const update = journal.updateLog(USER_A, entryOfB, logged({ note: "Ajeno" }));
-      const remove = journal.removeLog(USER_A, entryOfB);
+      const remove = journal.removeEntry(USER_A, entryOfB);
 
       await expect(update).rejects.toThrow(JournalEntryNotFoundError);
       await expect(remove).rejects.toThrow(JournalEntryNotFoundError);

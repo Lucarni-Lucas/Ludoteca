@@ -29,7 +29,7 @@
         "in_progress": "Counts as «playing»",
         "not_started": "What you haven't started yet",
         "finished": "Counts as completed",
-        "dropped": "Abandoned asks for a reason"
+        "dropped": "{abandoned} asks for a reason"
       },
       "name": "Name of {name}",
       "own": "YOURS",
@@ -48,11 +48,16 @@
       "activated": "«{name}» is now on",
       "created": "You created «{name}»",
       "removed": "Status deleted",
-      "unchanged": "It was already like that"
+      "unchanged": "It was already like that",
+      "restore": "Restore the name of {name}",
+      "restored": "Name restored",
+      "moveQuestion": "{count, plural, one {Which status does its game move to?} other {Which status do its # games move to?}}",
+      "moveAndRemove": "Move and delete",
+      "removedMoved": "Status deleted. Its games moved to “{status}”"
     },
     "reasons": {
       "title": "Reasons for dropping a game",
-      "description": "They show up when you move a game to «Abandoned».",
+      "description": "They show up when you move a game to «{abandoned}».",
       "name": "Reason {name}",
       "remove": "Remove reason {name}",
       "add": "Add reason",
@@ -117,16 +122,18 @@
     "STATUS_NAME_TOO_LONG": "The name can be up to {max} characters",
     "STATUS_NAME_TAKEN": "You already have a status with that name",
     "DEFAULT_STATUS_REMOVAL": "Built-in statuses can't be deleted: turn it off if you don't use it",
-    "STATUS_IN_USE": "{count, plural, one {First move this game to another status} other {First move these # games to another status}}",
+    "STATUS_IN_USE": "{count, plural, one {This status has a game: choose which status it moves to} other {This status has # games: choose which status they move to}}",
     "REASON_NAME_REQUIRED": "Enter a name for the reason",
     "REASON_NAME_TOO_LONG": "The reason can be up to {max} characters",
     "REASON_NAME_TAKEN": "You already have a reason with that name",
     "REASON_NOT_FOUND": "We couldn't find that reason.",
-    "NOT_ABANDONED": "This game is no longer «Abandoned».",
+    "NOT_ABANDONED": "This game's status changed in the meantime.",
     "REVIEW_TOO_LONG": "The review can be up to {max} characters",
     "TAG_REQUIRED": "Type the tag",
     "TAG_TOO_LONG": "A tag can be up to {max} characters",
-    "TOO_MANY_TAGS": "A game can have up to {max} tags"
+    "TOO_MANY_TAGS": "A game can have up to {max} tags",
+    "STATUS_REMOVAL_TARGET": "Choose another active status for its games",
+    "OWN_STATUS_RESTORE": "A status of yours has no built-in name"
   },
   "validation": {
     "titleRequired": "Enter the game’s title",
@@ -228,7 +235,7 @@
     },
     "endless": {
       "term": "Endless",
-      "text": "A game that never ends, like a multiplayer one: it has no estimated length and, when you stop playing it, it becomes “Played”."
+      "text": "A game that never ends, like a multiplayer one: it has no estimated length and, when you stop playing it, it becomes “{played}”."
     }
   },
   "dates": {
@@ -360,7 +367,7 @@
     },
     "title": "Library",
     "wideTitle": "Your library",
-    "summary": "{games, plural, one {# game} other {# games}} in {stores, plural, one {# store} other {# stores}} · {wishlist} in “Want to play” · {lost} you no longer have",
+    "summary": "{games, plural, one {# game} other {# games}} in {stores, plural, one {# store} other {# stores}} · {wishlist} in “{wishlistStatus}” · {lost} you no longer have",
     "sort": {
       "label": "Sort by",
       "options": {
@@ -581,7 +588,7 @@
       "added": "Added",
       "add": "Add",
       "inLibrary": "In your library",
-      "wishlist": "In “Want to play”"
+      "wishlist": "In “{status}”"
     },
     "manualPage": {
       "back": "Add game",
@@ -765,13 +772,13 @@
       },
       "play": {
         "name": "Will you ever play it?",
-        "hint": "In your backlog, with no score and under 1 h",
-        "explanation": "They’re in your backlog, with no score and under 1 h played. “I already played it” asks how you left it. “No” adds them to your library hidden: you don’t see them in the list, but “Do I own it?” knows they’re yours. “Don’t import” leaves them out."
+        "hint": "In “{backlog}”, with no score and under 1 h",
+        "explanation": "They’re in “{backlog}”, with no score and under 1 h played. “I already played it” asks how you left it. “No” adds them to your library hidden: you don’t see them in the list, but “Do I own it?” knows they’re yours. “Don’t import” leaves them out."
       },
       "status": {
         "name": "Choose a status",
         "hint": "You played them and we don’t know how you left them",
-        "explanation": "You played them, but we don’t know how you left them. “Hide” adds them hidden, in your backlog."
+        "explanation": "You played them, but we don’t know how you left them. “Hide” adds them hidden, in “{backlog}”."
       },
       "ready": {
         "name": "Ready to import",
@@ -795,7 +802,7 @@
         "abandoned": "You quit it",
         "playing": "You’re playing it",
         "paused": "You paused it",
-        "backlog": "It’s in your backlog",
+        "backlog": "It’s in “{backlog}”",
         "wishlist": "You want to play it soon"
       },
       "familyYes": "Yes, it’s my family’s",
@@ -1001,7 +1008,11 @@
       "hoursUnit": "h",
       "minutesUnit": "min",
       "note": "Text (optional)"
-    }
+    },
+    "removeChangeLabel": "Delete the status change from {date}",
+    "removeChangeTitle": "Delete the status change",
+    "removeChangeDescription": "“{change}” from {date} is deleted{annotated, select, reasons {, along with its reasons} note {, along with its note} both {, along with its reasons and note} other {}}. The game stays in the status it has now.",
+    "changeRemoved": "Status change deleted"
   },
   "reasons": {
     "defaults": {

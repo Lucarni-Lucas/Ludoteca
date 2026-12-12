@@ -47,7 +47,11 @@
   border-color: var(--color-text-muted);
 }
 
+/* La ubica `placePopover` (`07` design.md §8): hasta entonces no se ve, así no aparece un instante en otro lado. */
 .popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
   max-width: min(var(--help-popover-max-width), calc(100vw - 2 * var(--space-16)));
   padding: var(--space-12) var(--space-14);
   border: 1px solid var(--color-border-strong);
@@ -58,22 +62,10 @@
   line-height: 1.45;
 }
 
-.summary,
-.note {
+.popover:not([data-placed]) {
+  visibility: hidden;
+}
+
+.summary {
   margin: 0;
-}
-
-.note {
-  margin-top: var(--space-6);
-  color: var(--color-text-soft);
-  white-space: pre-line;
-}
-
-@supports (position-area: block-end) {
-  .popover {
-    inset: auto;
-    margin: var(--space-6) 0;
-    position-area: block-end span-inline-start;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-  }
 }

@@ -1,3 +1,4 @@
+import { StatusNamesProvider } from "@/components/status/status-names";
 import { avatarInitial } from "@/model/account/avatar";
 import { IMPORT_SOURCES, type ImportSource } from "@/model/import/import-row";
 import { isActive } from "@/model/status/status";
@@ -29,12 +30,15 @@ export default async function ImportPage({ searchParams }: ImportPageProps) {
   ]);
 
   return (
-    <ImportScreen
-      initial={overview}
-      expired={expired}
-      statuses={statuses.filter(isActive)}
-      avatarInitial={avatarInitial(user)}
-      focusSource={sourceOf(params.source)}
-    />
+    // Todos, también los desactivados: los textos nombran los estados de fábrica con su nombre actual.
+    <StatusNamesProvider statuses={statuses}>
+      <ImportScreen
+        initial={overview}
+        expired={expired}
+        statuses={statuses.filter(isActive)}
+        avatarInitial={avatarInitial(user)}
+        focusSource={sourceOf(params.source)}
+      />
+    </StatusNamesProvider>
   );
 }

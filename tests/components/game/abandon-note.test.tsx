@@ -15,18 +15,31 @@ const GTA: LibraryGame = buildGame({
   status: statusByKey("abandoned"),
   manualPlayedMinutes: 840,
   copies: [buildCopy()],
-  abandonment: { reasons: [{ name: "Me aburrió", systemKey: "bored" }], playedMinutes: 840, note: "Demasiado largo" },
+  abandonment: {
+    reasons: [
+      { name: "Me aburrió", systemKey: "bored" },
+      { name: "Problemas técnicos", systemKey: "technical" },
+    ],
+  },
 });
 
 describe("el «i» del abandono en la tarjeta", () => {
-  it("Tarjeta con motivo: el «i» muestra el motivo, las horas y la nota", () => {
+  it("Tarjeta con motivo: el «i» muestra solo los motivos", () => {
     renderWithIntl(<GameCard game={GTA} />);
 
     const button = screen.getByRole("button", { name: "Por qué dejaste Grand Theft Auto V" });
     const popover = document.getElementById(button.getAttribute("popovertarget") ?? "");
 
-    expect(popover).toHaveTextContent("Me aburrió · con 14 h jugadas");
-    expect(popover).toHaveTextContent("Demasiado largo");
+    expect(popover).toHaveTextContent(/^Me aburrió · Problemas técnicos$/);
+  });
+
+  it("un motivo de fábrica sin renombrar se nombra en el idioma elegido", () => {
+    renderWithIntl(<GameCard game={GTA} />, { locale: "en" });
+
+    const button = screen.getByRole("button", { name: "Why you dropped Grand Theft Auto V" });
+    const popover = document.getElementById(button.getAttribute("popovertarget") ?? "");
+
+    expect(popover).toHaveTextContent(/^Got bored · Technical problems$/);
   });
 
   it("el «i» es un botón fuera del link de la tarjeta", () => {

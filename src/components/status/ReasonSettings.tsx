@@ -9,6 +9,7 @@ import { MAX_REASON_NAME_LENGTH, type Reason } from "@/model/status/reason";
 
 import styles from "./ReasonSettings.module.css";
 import { useReasonText } from "./reason-text";
+import { useStatusNames } from "./status-names";
 
 const ICON_SIZE = 14;
 const MIN_FIELD_SIZE = 4;
@@ -66,9 +67,10 @@ function ReasonChip({ reason, onRename, onRemove }: ReasonChipProps) {
   );
 }
 
-/** «Motivos para dejar un juego»: aparecen al pasar un juego a «Abandonado». */
+/** «Motivos para dejar un juego»: aparecen al pasar un juego a «Abandonado», con el nombre que tenga hoy. */
 export function ReasonSettings({ reasons, onAdd, ...handlers }: ReasonSettingsProps) {
   const t = useTranslations("settings.reasons");
+  const names = useStatusNames();
 
   return (
     <section className={styles.section} aria-labelledby="reasons-title">
@@ -76,7 +78,7 @@ export function ReasonSettings({ reasons, onAdd, ...handlers }: ReasonSettingsPr
         <h2 id="reasons-title" className={styles.title}>
           {t("title")}
         </h2>
-        <p className={styles.description}>{t("description")}</p>
+        <p className={styles.description}>{t("description", { abandoned: names.abandoned })}</p>
       </div>
       <ul className={styles.list}>
         {reasons.map((reason) => (

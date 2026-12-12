@@ -18,7 +18,7 @@ type JournalServiceDependencies = Readonly<{
     listForGame(userId: string, gameId: string): Promise<readonly JournalEntry[]>;
     addLog(userId: string, gameId: string, value: ValidLog): Promise<void>;
     updateLog(userId: string, entryId: string, value: ValidLog): Promise<void>;
-    removeLog(userId: string, entryId: string): Promise<void>;
+    removeEntry(userId: string, entryId: string): Promise<void>;
     findLastStatusChange(userId: string, gameId: string): Promise<LastStatusChange | null>;
     annotateAbandon(userId: string, entryId: string, value: AbandonNote): Promise<void>;
   }>;
@@ -31,6 +31,7 @@ export type JournalService = Readonly<{
   listForGame(userId: string, gameId: string): Promise<readonly JournalEntry[]>;
   addEntry(userId: string, gameId: string, details: LogDetails): Promise<void>;
   updateEntry(userId: string, entryId: string, details: LogDetails): Promise<void>;
+  /** Lo anotado o un cambio de estado: el juego sigue en el estado que tiene. */
   removeEntry(userId: string, entryId: string): Promise<void>;
   /** Los motivos y la nota de «¿Por qué lo dejás?», sobre el cambio que llevó el juego a «Abandonado». */
   noteAbandon(userId: string, gameId: string, details: AbandonNote): Promise<void>;
@@ -72,7 +73,7 @@ export function createJournalService({ gameRepo, journalRepo, reasonRepo, clock 
     },
 
     removeEntry(userId, entryId) {
-      return journalRepo.removeLog(userId, entryId);
+      return journalRepo.removeEntry(userId, entryId);
     },
 
     async noteAbandon(userId, gameId, details) {

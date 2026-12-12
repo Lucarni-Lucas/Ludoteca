@@ -3,10 +3,10 @@
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 
+import { RemoveStatusDialog } from "@/components/status/RemoveStatusDialog";
 import { useStatusText } from "@/components/status/status-text";
 import { StatusSettings } from "@/components/status/StatusSettings";
 import controls from "@/components/ui/controls.module.css";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Modal } from "@/components/ui/Modal";
 import { Toast } from "@/components/ui/Toast";
 import { useServerAction } from "@/hooks/use-server-action";
@@ -20,21 +20,25 @@ import {
   moveStatusAction,
   removeStatusAction,
   renameStatusAction,
+  restoreStatusNameAction,
   setStatusActiveAction,
 } from "./actions";
 import styles from "./page.module.css";
 
 type StatusesScreenProps = Readonly<{
   groups: readonly StatusGroupView[];
+  /** Cuántos juegos tiene cada estado, por id; uno sin juegos no está (`07` design.md §6). */
+  gameCounts?: Readonly<Record<string, number>>;
   /** «Motivos para dejar un juego», debajo de los estados. */
   reasons?: ReactNode;
 }>;
 
 /** Ajustes › Estados y motivos. Cada cambio se guarda enseguida y lo dice un aviso. */
-export function StatusesScreen({ groups, reasons }: StatusesScreenProps) {
+export function StatusesScreen({ groups, gameCounts = {}, reasons }: StatusesScreenProps) {
   const t = useTranslations();
   const statusText = useStatusText();
   const rename = useServerAction(renameStatusAction);
+  const restore = useServerAction(restoreStatusNameAction);
   const move = useServerAction(moveStatusAction);
   const setActive = useServerAction(setStatusActiveAction);
   const create = useServerAction(createStatusAction);
@@ -43,13 +47,21 @@ export function StatusesScreen({ groups, reasons }: StatusesScreenProps) {
   const [creating, setCreating] = useState<StatusGroup | null>(null);
   const [newName, setNewName] = useState("");
   const [removing, setRemoving] = useState<Status | null>(null);
-  const error = rename.errorMessage ?? move.errorMessage ?? setActive.errorMessage;
+  const error = rename.errorMessage ?? restore.errorMessage ?? move.errorMessage ?? setActive.errorMessage;
 
   async function renameStatus(status: Status, name: string): Promise<void> {
     const result = await rename.run(status.id, name);
 
     if (result.ok) {
       toast.show(t(result.data === "renamed" ? "settings.statuses.renamed" : "settings.statuses.unchanged"));
+    }
+  }
+
+  async function restoreName(status: Status): Promise<void> {
+    const result = await restore.run(status.id);
+
+    if (result.ok) {
+      toast.show(t(result.data === "renamed" ? "settings.statuses.restored" : "settings.statuses.unchanged"));
     }
   }
 
@@ -82,12 +94,16 @@ export function StatusesScreen({ groups, reasons }: StatusesScreenProps) {
     }
   }
 
-  async function removeStatus(status: Status): Promise<void> {
-    const result = await remove.run(status.id);
+  /** Con juegos, `targetId` es el estado al que pasan antes de borrarlo. */
+  async function removeStatus(status: Status, targetId: string | null): Promise<void> {
+    const result = await remove.run(status.id, targetId);
+    const target = groups.flatMap(({ statuses }) => statuses).find(({ id }) => id === targetId);
 
     if (result.ok) {
       setRemoving(null);
-      toast.show(t("settings.statuses.removed"));
+      toast.show(
+        target ? t("settings.statuses.removedMoved", { status: statusText.name(target) }) : t("settings.statuses.removed"),
+      );
     }
   }
 
@@ -107,6 +123,7 @@ export function StatusesScreen({ groups, reasons }: StatusesScreenProps) {
           remove.clearError();
           setRemoving(status);
         }}
+        onRestore={(status) => void restoreName(status)}
         onAdd={openCreate}
       />
       {reasons}
@@ -147,15 +164,14 @@ export function StatusesScreen({ groups, reasons }: StatusesScreenProps) {
       ) : null}
 
       {removing ? (
-        <ConfirmDialog
-          open
-          onOpenChange={(open) => setRemoving(open ? removing : null)}
-          title={t("settings.statuses.removeTitle", { name: statusText.name(removing) })}
-          description={t("settings.statuses.removeDescription")}
-          confirmLabel={t("settings.statuses.removeConfirm")}
+        <RemoveStatusDialog
+          status={removing}
+          games={gameCounts[removing.id] ?? 0}
+          groups={groups}
           pending={remove.pending}
           errorMessage={remove.errorMessage}
-          onConfirm={() => void removeStatus(removing)}
+          onOpenChange={(open) => setRemoving(open ? removing : null)}
+          onConfirm={(targetId) => void removeStatus(removing, targetId)}
         />
       ) : null}
 

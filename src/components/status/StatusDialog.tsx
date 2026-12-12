@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { type CSSProperties, useId, useState } from "react";
+import { useState } from "react";
 
 import { Checkbox } from "@/components/ui/Checkbox";
 import controls from "@/components/ui/controls.module.css";
@@ -13,6 +13,7 @@ import { COMPLETED_KEY, endlessChangeOf, type MarkChoice, type Status, type Stat
 import { AbandonForm, type AbandonFormProps } from "./AbandonForm";
 import { EndlessConfirm } from "./EndlessConfirm";
 import styles from "./StatusDialog.module.css";
+import { StatusOptions } from "./StatusOptions";
 import { useStatusText } from "./status-text";
 
 const EDIT_ICON_SIZE = 15;
@@ -37,39 +38,6 @@ type StatusDialogProps = Readonly<{
    */
   abandonStep?: Omit<AbandonFormProps, "statusName">;
 }>;
-
-type StatusOptionProps = Readonly<{ status: Status; selected: boolean; onPick: () => void }>;
-
-/**
- * Un estado con la línea de qué significa debajo, solo en los de fábrica. La línea va como descripción y no en
- * el nombre del botón, que sigue siendo el del estado.
- */
-function StatusOption({ status, selected, onPick }: StatusOptionProps) {
-  const statusText = useStatusText();
-  const meaningId = useId();
-  const meaning = statusText.meaning(status);
-
-  return (
-    <button
-      type="button"
-      className={styles.option}
-      aria-pressed={selected}
-      aria-describedby={meaning ? meaningId : undefined}
-      style={{ "--status-dot": `var(--color-status-${status.color})` } as CSSProperties}
-      onClick={onPick}
-    >
-      <span className={styles.dot} />
-      <span className={styles.label}>
-        <span>{statusText.name(status)}</span>
-        {meaning ? (
-          <span id={meaningId} aria-hidden="true" className={styles.meaning}>
-            {meaning}
-          </span>
-        ) : null}
-      </span>
-    </button>
-  );
-}
 
 export function StatusDialog({
   open,
@@ -139,18 +107,12 @@ export function StatusDialog({
       }
     >
       <div className={styles.columns}>
-        <div className={styles.groups}>
-          {groups.map(({ group, statuses }) => (
-            <div key={group} className={styles.group}>
-              <span className={controls.sectionLabel}>{statusText.group(group)}</span>
-              <div className={styles.options}>
-                {statuses.map((status) => (
-                  <StatusOption key={status.id} status={status} selected={status.id === selected.id} onPick={() => setSelectedId(status.id)} />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+        <StatusOptions
+          className={styles.groups}
+          groups={groups}
+          selectedId={selected.id}
+          onPick={(status) => setSelectedId(status.id)}
+        />
         <div className={styles.panel}>
           {selected.group === "finished" ? (
             <>

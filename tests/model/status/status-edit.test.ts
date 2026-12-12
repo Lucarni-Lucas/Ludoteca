@@ -2,16 +2,20 @@ import { describe, expect, it } from "vitest";
 
 import {
   DefaultStatusRemovalError,
+  OwnStatusRestoreError,
   StatusInUseError,
   StatusNameRequiredError,
   StatusNameTakenError,
   StatusNameTooLongError,
+  StatusRemovalTargetError,
 } from "@/model/status/errors";
 import {
   filterableStatuses,
   moveStatus,
   planNewStatus,
   planStatusRemoval,
+  removalTargets,
+  restoredName,
   selectableStatuses,
   statusColorFor,
   validateStatusName,
@@ -25,6 +29,8 @@ import {
   type Status,
   WISHLIST_KEY,
 } from "@/model/status/status";
+
+import { buildGame } from "../game/library-fixtures";
 
 const STATUSES: readonly Status[] = DEFAULT_STATUSES.map((value) => ({ ...value, id: value.systemKey ?? "" }));
 const REPLAYING: Status = { id: "rejugando", group: "in_progress", name: "Rejugando", color: "lime", position: 3, systemKey: null };
@@ -164,29 +170,120 @@ describe("moveStatus", () => {
 });
 
 describe("planStatusRemoval", () => {
-  it("Estado en uso", () => {
-    const status = REPLAYING;
+  const TODAY = "2026-12-12";
+  const byKey = (systemKey: string) => STATUSES.find((status) => status.systemKey === systemKey) as Status;
+  const replayingGames = [
+    buildGame({ id: "hades", title: "Hades", status: REPLAYING }),
+    buildGame({ id: "celeste", title: "Celeste", status: REPLAYING }),
+  ];
 
-    const remove = () => planStatusRemoval(status, 2);
+  it("Estado en uso", () => {
+    const games = replayingGames;
+
+    const remove = () => planStatusRemoval(REPLAYING, games, null, TODAY);
 
     expect(remove).toThrow(StatusInUseError);
     expect(remove).toThrow(expect.objectContaining({ params: { count: 2 } }));
   });
 
+  it("Pasar y borrar", () => {
+    const games = replayingGames;
+
+    const moves = planStatusRemoval(REPLAYING, games, byKey("playing"), TODAY);
+
+    expect(moves.map(({ gameId, plan }) => ({ gameId, plan }))).toEqual([
+      { gameId: "hades", plan: { statusId: "playing", statusSince: TODAY, entry: { occurredOn: TODAY, fromStatusId: "rejugando", toStatusId: "playing" } } },
+      { gameId: "celeste", plan: { statusId: "playing", statusSince: TODAY, entry: { occurredOn: TODAY, fromStatusId: "rejugando", toStatusId: "playing" } } },
+    ]);
+  });
+
+  it("Pasar a «Abandonado»", () => {
+    const games = [buildGame({ id: "gta", status: REPLAYING, manualPlayedMinutes: 840 }), buildGame({ id: "sin-horas", status: REPLAYING })];
+
+    const moves = planStatusRemoval(REPLAYING, games, byKey("abandoned"), TODAY);
+
+    expect(moves.map(({ plan }) => plan?.entry.playedMinutes)).toEqual([840, undefined]);
+  });
+
+  it("Estado sin juegos", () => {
+    const games: never[] = [];
+
+    const moves = planStatusRemoval(REPLAYING, games, null, TODAY);
+
+    expect(moves).toEqual([]);
+  });
+
   it("un estado de fábrica no se borra", () => {
     const status = STATUSES[0];
 
-    const remove = () => planStatusRemoval(status, 0);
+    const remove = () => planStatusRemoval(status, [], null, TODAY);
 
     expect(remove).toThrow(DefaultStatusRemovalError);
   });
 
-  it("uno propio sin juegos se puede borrar", () => {
-    const status = REPLAYING;
+  it.each([
+    { name: "el mismo estado", target: REPLAYING },
+    { name: "uno desactivado", target: { ...byKey("tried"), active: false } },
+  ])("los juegos no pueden pasar a $name", ({ target }) => {
+    const games = replayingGames;
 
-    const remove = () => planStatusRemoval(status, 0);
+    const remove = () => planStatusRemoval(REPLAYING, games, target, TODAY);
 
-    expect(remove).not.toThrow();
+    expect(remove).toThrow(StatusRemovalTargetError);
+  });
+
+  it("pasar a «Jugado» pone «Sin fin», como si se aceptara el aviso", () => {
+    const games = [buildGame({ id: "hades", status: REPLAYING })];
+
+    const [move] = planStatusRemoval(REPLAYING, games, byKey("played"), TODAY);
+
+    expect(move.marks).toEqual({ endless: true, hundredPercent: false });
+  });
+});
+
+describe("removalTargets", () => {
+  it("ofrece los activos sin el que se borra, y saca un grupo que queda vacío", () => {
+    const groups = groupStatuses([...STATUSES.map((status) => (status.group === "dropped" ? { ...status, active: false } : status)), REPLAYING]);
+
+    const targets = removalTargets(groups, REPLAYING.id);
+
+    expect(targets.map(({ group, statuses }) => [group, statuses.map(({ name }) => name)])).toEqual([
+      ["in_progress", ["Jugando", "En pausa"]],
+      ["not_started", ["Quiero jugarlo", "Backlog"]],
+      ["finished", ["Completado", "Jugado"]],
+    ]);
+  });
+});
+
+describe("restoredName", () => {
+  const abandoned = STATUSES.find((status) => status.systemKey === "abandoned") as Status;
+
+  it("Restaurar «Abandonado»", () => {
+    const renamed = { ...abandoned, name: "Lo dejé" };
+    const statuses = STATUSES.map((status) => (status.id === abandoned.id ? renamed : status));
+
+    const name = restoredName(statuses, renamed);
+
+    expect(name).toBe("Abandonado");
+    expect(hasDefaultName({ ...renamed, name })).toBe(true);
+  });
+
+  it("si un estado propio ya se llama así, avisa que el nombre está repetido", () => {
+    const renamed = { ...abandoned, name: "Lo dejé" };
+    const own: Status = { id: "propio", group: "dropped", name: "abandonado", color: "coral", position: 3, systemKey: null };
+    const statuses = [...STATUSES.map((status) => (status.id === abandoned.id ? renamed : status)), own];
+
+    const restore = () => restoredName(statuses, renamed);
+
+    expect(restore).toThrow(StatusNameTakenError);
+  });
+
+  it("un estado propio no tiene nombre de fábrica", () => {
+    const statuses = [...STATUSES, REPLAYING];
+
+    const restore = () => restoredName(statuses, REPLAYING);
+
+    expect(restore).toThrow(OwnStatusRestoreError);
   });
 });
 

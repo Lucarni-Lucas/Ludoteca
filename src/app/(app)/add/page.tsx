@@ -1,3 +1,4 @@
+import { StatusNamesProvider } from "@/components/status/status-names";
 import { requireSessionUser } from "@/security/session";
 import { getCopyService } from "@/service/copy/instance";
 import { getStatusService } from "@/service/status/instance";
@@ -17,11 +18,13 @@ export default async function AddGamePage({ searchParams }: Readonly<{ searchPar
   ]);
 
   return (
-    <AddGameScreen
-      stores={stores}
-      statusGroups={statusGroups}
-      initialQuery={textParam(params, "q")}
-      startWithCopy={startsWithCopy(params)}
-    />
+    <StatusNamesProvider statuses={statusGroups.flatMap(({ statuses }) => statuses)}>
+      <AddGameScreen
+        stores={stores}
+        statusGroups={statusGroups}
+        initialQuery={textParam(params, "q")}
+        startWithCopy={startsWithCopy(params)}
+      />
+    </StatusNamesProvider>
   );
 }

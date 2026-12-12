@@ -40,12 +40,33 @@ export class DefaultStatusRemovalError extends AppError {
   }
 }
 
-/** La cantidad va como parámetro: «Primero pasá estos 2 juegos a otro estado». */
+/**
+ * Borrar un estado con juegos pide a qué estado pasan (`07` design.md §6). Llega a la pantalla si entró un juego
+ * al estado después de abrir la ventana de borrar.
+ */
 export class StatusInUseError extends AppError {
   readonly code = "STATUS_IN_USE";
 
   constructor(usage: Readonly<{ count: number }>) {
-    super(`Primero pasá estos ${usage.count} juegos a otro estado`, { params: usage });
+    super(`Este estado tiene ${usage.count} juegos: elegí a qué estado pasan`, { params: usage });
+  }
+}
+
+/** Los juegos de un estado que se borra pasan a otro estado activo. */
+export class StatusRemovalTargetError extends AppError {
+  readonly code = "STATUS_REMOVAL_TARGET";
+
+  constructor() {
+    super("Elegí otro estado activo para sus juegos");
+  }
+}
+
+/** Solo un estado de fábrica tiene un nombre al que volver. */
+export class OwnStatusRestoreError extends AppError {
+  readonly code = "OWN_STATUS_RESTORE";
+
+  constructor() {
+    super("Un estado tuyo no tiene nombre de fábrica");
   }
 }
 

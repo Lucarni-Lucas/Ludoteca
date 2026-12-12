@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 
 import { useCopyText } from "@/components/copy/copy-text";
+import { useStatusNames } from "@/components/status/status-names";
 import { statusName as nameOfStatus } from "@/components/status/status-text";
 import { keptCopies, type SuggestedCopy } from "@/model/import/copies";
 import type { ReviewChoice, ReviewGame, ReviewGroup, ReviewOrigin, StatusRef } from "@/model/import/review";
@@ -9,7 +10,6 @@ import {
   ABANDONED_KEY,
   BACKLOG_KEY,
   COMPLETED_KEY,
-  DEFAULT_STATUSES,
   PAUSED_KEY,
   PLAYED_KEY,
   PLAYING_KEY,
@@ -62,22 +62,18 @@ export function useImportText() {
   const tStatus = useTranslations("status");
   const locale = useLocale();
   const copyText = useCopyText();
+  // Los estados de fábrica que la revisión nombra por su clave, con el nombre que tienen hoy (`07` design.md §17).
+  const names = useStatusNames();
 
   /** El nombre del estado del usuario: el renombrado tal cual, el de fábrica en el idioma elegido. */
   function statusName(status: StatusRef): string {
     return nameOfStatus(status, tStatus);
   }
 
-  /** Un estado de fábrica por su `system_key`, cuando la revisión no tiene el del usuario a mano. */
-  function defaultStatusName(systemKey: string): string {
-    const status = DEFAULT_STATUSES.find((value) => value.systemKey === systemKey);
-    return status ? nameOfStatus(status, tStatus) : systemKey;
-  }
-
   /** «Lo terminaste»; un estado que IGN no da se nombra como lo tiene el usuario. */
   function howLeft(status: StatusRef): string {
     const key = status.systemKey === null ? undefined : howLeftKeyOf(status.systemKey);
-    return key ? t(`choices.howLeft.${key}`) : statusName(status);
+    return key ? t(`choices.howLeft.${key}`, { backlog: names.backlog }) : statusName(status);
   }
 
   /** «Lo estoy jugando» o «Lo sigo jugando»; un estado de «Otro estado» se nombra como lo tiene el usuario. */
@@ -118,14 +114,14 @@ export function useImportText() {
         return t("review.origin.store", { store: steam, kind: copyText.kind(value.copyKind) });
       }
       case "keep":
-        return game.suggestion.status ? statusName(game.suggestion.status) : defaultStatusName(BACKLOG_KEY);
+        return game.suggestion.status ? statusName(game.suggestion.status) : names.backlog;
       case "hidden":
       case "hide":
         return t("review.entersHidden");
       case "endless":
-        return [defaultStatusName(PLAYED_KEY), t("review.entersEndless")].join(PART_SEPARATOR);
+        return [names.played, t("review.entersEndless")].join(PART_SEPARATOR);
       case "completed":
-        return defaultStatusName(COMPLETED_KEY);
+        return names.completed;
       default:
         return choice(value);
     }
@@ -209,6 +205,10 @@ export function useImportText() {
     entersAs,
     ignHas,
     groupName: (group: ReviewGroup) => t(`groups.${group}.name`),
+    /** La línea corta del grupo, que puede nombrar el Backlog del usuario. */
+    groupHint: (group: ReviewGroup) => t(`groups.${group}.hint`, { backlog: names.backlog }),
+    /** Qué pasa en el grupo, que puede nombrar el Backlog del usuario. */
+    groupExplanation: (group: ReviewGroup) => t(`groups.${group}.explanation`, { backlog: names.backlog }),
     /** «IGN · Beat · 9» y una por copia: «Steam · Comprado · 48 h», «Epic Games · Gratis». */
     origins(game: ReviewGame): readonly OriginChip[] {
       const ign = game.origins.filter((origin) => origin.source === "ign").map(ignOrigin);

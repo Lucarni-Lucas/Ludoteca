@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 
 import type { ReviewGroup } from "@/model/import/review";
 
+import { useImportText } from "./import-text";
 import styles from "./ReviewNav.module.css";
 
 export type GroupCount = Readonly<{ group: ReviewGroup; count: number }>;
@@ -16,6 +17,7 @@ type ReviewNavProps = Readonly<{
 /** En PC, la lista de grupos como el menú de Ajustes; en el celu, botones que bajan de renglón. */
 export function ReviewNav({ groups, current, upToDate, onSelect }: ReviewNavProps) {
   const t = useTranslations("import");
+  const text = useImportText();
 
   return (
     <div className={styles.wrapper}>
@@ -29,8 +31,8 @@ export function ReviewNav({ groups, current, upToDate, onSelect }: ReviewNavProp
             onClick={() => onSelect(group)}
           >
             <span className={styles.text}>
-              <span className={styles.name}>{t(`groups.${group}.name`)}</span>
-              <span className={styles.hint}>{t(`groups.${group}.hint`)}</span>
+              <span className={styles.name}>{text.groupName(group)}</span>
+              <span className={styles.hint}>{text.groupHint(group)}</span>
             </span>
             <span className={group === "ready" ? `${styles.count} ${styles.readyCount}` : styles.count}>{count}</span>
           </button>

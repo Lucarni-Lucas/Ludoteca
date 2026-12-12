@@ -5,11 +5,15 @@ Permitir que el usuario adapte los estados y los motivos a su forma de jugar, si
 ## ADDED Requirements
 
 ### Requirement: Editar estados
-El sistema SHALL permitir renombrar un estado y reordenarlo dentro de su grupo. Un estado por defecto renombrado MUST conservar su función. El color de un estado es siempre el de su grupo (con las excepciones de `estados`: «Quiero jugarlo» en ámbar, «Backlog» en gris y «Lo probé» en violeta) y no se puede cambiar.
+El sistema SHALL permitir renombrar un estado y reordenarlo dentro de su grupo. Un estado por defecto renombrado MUST conservar su función, y todo texto de la app que nombra un estado MUST mostrar su nombre actual. El color de un estado es siempre el de su grupo (con las excepciones de `estados`: «Quiero jugarlo» en ámbar, «Backlog» en gris y «Lo probé» en violeta) y no se puede cambiar.
 
 #### Scenario: Renombrar «Quiero jugarlo»
 - **WHEN** el usuario renombra «Quiero jugarlo» a «Lo próximo»
 - **THEN** los juegos que estaban en «Quiero jugarlo» se ven en «Lo próximo» y los avisos de juegos gratis los siguen teniendo en cuenta
+
+#### Scenario: Nombre nuevo en todos lados
+- **WHEN** el usuario renombra «Abandonado» a «Lo dejé»
+- **THEN** Ajustes dice «Lo dejé pide motivo», la sección de motivos dice que aparecen al pasar un juego a «Lo dejé», y ningún texto de la app (biblioteca, ficha, importación, ayudas) sigue diciendo «Abandonado» para ese estado
 
 #### Scenario: Orden en el selector de estado
 - **WHEN** el usuario pone «Rejugando» primero en el grupo En curso
@@ -18,6 +22,17 @@ El sistema SHALL permitir renombrar un estado y reordenarlo dentro de su grupo. 
 #### Scenario: Orden en los filtros
 - **WHEN** el usuario reordena los estados de un grupo
 - **THEN** los filtros de la biblioteca muestran ese grupo en el mismo orden
+
+### Requirement: Restaurar el nombre de un estado
+Un estado por defecto renombrado SHALL ofrecer «Restaurar nombre» (un ícono de flechas en círculo, en el lugar donde los estados propios tienen la «×»), que le devuelve su nombre de fábrica, en el idioma elegido. Un estado por defecto que conserva su nombre MUST NOT mostrar ese botón.
+
+#### Scenario: Restaurar «Abandonado»
+- **WHEN** el usuario renombró «Abandonado» a «Lo dejé» y toca «Restaurar nombre»
+- **THEN** el estado vuelve a llamarse «Abandonado», y «Abandoned» con la interfaz en inglés
+
+#### Scenario: Sin renombrar
+- **WHEN** «Jugando» conserva su nombre de fábrica
+- **THEN** su fila no muestra «Restaurar nombre»
 
 ### Requirement: Crear estados
 El sistema SHALL permitir crear un estado nuevo dentro de un grupo, que toma el color de su grupo y va al final del grupo. Los estados creados por el usuario muestran la marca «TUYO».
@@ -34,11 +49,23 @@ El sistema SHALL permitir desactivar y volver a activar cualquier estado. Un est
 - **THEN** «Lo probé» no aparece al cambiar de estado y Hades sigue en «Lo probé»
 
 ### Requirement: Borrar estados propios
-El sistema SHALL permitir borrar un estado creado por el usuario solo si ningún juego lo tiene. Los estados por defecto MUST NOT poder borrarse; solo desactivarse.
+El sistema SHALL permitir borrar un estado creado por el usuario. Si algún juego lo tiene, antes de borrarlo MUST preguntar a qué estado pasan esos juegos, ofreciendo los estados activos y sin ninguno elegido de antemano; los pasa todos, cada uno con su cambio en el diario, y recién ahí lo borra. Los estados por defecto MUST NOT poder borrarse; solo desactivarse.
 
 #### Scenario: Estado en uso
-- **WHEN** el usuario intenta borrar «Rejugando» y 2 juegos lo tienen
-- **THEN** ve «Primero pasá estos 2 juegos a otro estado» y no se borra
+- **WHEN** el usuario quiere borrar «Rejugando» y 2 juegos lo tienen
+- **THEN** ve «¿A qué estado pasan sus 2 juegos?», sin ningún estado elegido, y «Pasar y borrar» no se habilita hasta que elige uno
+
+#### Scenario: Pasar y borrar
+- **WHEN** el usuario borra «Rejugando», elige «Jugando» y toca «Pasar y borrar»
+- **THEN** los 2 juegos quedan en «Jugando», cada diario muestra «Pasó a Jugando» y «Rejugando» desaparece
+
+#### Scenario: Pasar a «Abandonado»
+- **WHEN** el usuario borra un estado propio y pasa sus juegos a «Abandonado»
+- **THEN** no aparece el formulario de motivos y cada juego guarda sus horas jugadas en el diario
+
+#### Scenario: Estado sin juegos
+- **WHEN** el usuario borra un estado propio que ningún juego tiene
+- **THEN** solo se le pide confirmar, y el estado desaparece
 
 ### Requirement: Motivos editables
 El sistema SHALL arrancar con los motivos Me aburrió, Muy difícil, Problemas técnicos, Me falta tiempo, Lo retomo después y Sin gente para jugar, y permitir agregar, renombrar y quitar motivos. Un motivo quitado MUST seguir viéndose en el diario donde ya se usó.
@@ -63,8 +90,12 @@ Al pasar un juego a «Abandonado», y solo a ese estado, el sistema SHALL mostra
 - **THEN** el estado cambia sin mostrar el formulario
 
 ### Requirement: Motivo en la biblioteca
-Un juego en «Abandonado» con motivo o nota SHALL mostrar en su tarjeta un ícono «i» chico, en la misma fila de etiquetas y sin agregar alto a la tarjeta. Al pasar el mouse, o al tocarlo en el celu, una ventanita muestra el motivo, las horas y la nota.
+Un juego en «Abandonado» con al menos un motivo SHALL mostrar en su tarjeta un ícono «i» chico, en la misma fila de etiquetas y sin agregar alto a la tarjeta. Al pasar el mouse, o al tocarlo en el celu, una ventanita pegada al ícono (arriba o abajo, según el espacio, y siempre dentro de la pantalla) muestra solo los motivos. Sin motivos no hay ícono: la nota y las horas quedan en el diario.
 
 #### Scenario: Tarjeta con motivo
-- **WHEN** GTA V está en «Abandonado» con el motivo «Me aburrió» y 14 h jugadas
-- **THEN** su tarjeta muestra el ícono «i», del mismo alto que las demás tarjetas de la fila, y al pasar el mouse se ve «Me aburrió · con 14 h jugadas»
+- **WHEN** GTA V está en «Abandonado» con los motivos «Me aburrió» y «Problemas técnicos», 14 h jugadas y una nota
+- **THEN** su tarjeta muestra el ícono «i», del mismo alto que las demás tarjetas de la fila, y al pasar el mouse se ve junto al ícono «Me aburrió · Problemas técnicos», sin las horas ni la nota
+
+#### Scenario: Abandono sin motivos
+- **WHEN** un juego está en «Abandonado» solo con una nota, o sin nada anotado
+- **THEN** su tarjeta no muestra el ícono «i»

@@ -1,5 +1,6 @@
+import { StatusNamesProvider } from "@/components/status/status-names";
 import { requireSessionUser } from "@/security/session";
-import { getReasonService, getStatusService } from "@/service/status/instance";
+import { getReasonService, getStatusService, getStatusSettingsService } from "@/service/status/instance";
 
 import { ReasonsSection } from "./reasons-section";
 import { StatusesScreen } from "./statuses-screen";
@@ -9,10 +10,19 @@ export const maxDuration = 20;
 
 export default async function StatusesPage() {
   const user = await requireSessionUser();
-  const [groups, reasons] = await Promise.all([
+  const [groups, reasons, counts] = await Promise.all([
     getStatusService().listGrouped(user.id),
     getReasonService().listReasons(user.id),
+    getStatusSettingsService().countGames(user.id),
   ]);
 
-  return <StatusesScreen groups={groups} reasons={<ReasonsSection reasons={reasons} />} />;
+  return (
+    <StatusNamesProvider statuses={groups.flatMap(({ statuses }) => statuses)}>
+      <StatusesScreen
+        groups={groups}
+        gameCounts={Object.fromEntries(counts)}
+        reasons={<ReasonsSection reasons={reasons} />}
+      />
+    </StatusNamesProvider>
+  );
 }

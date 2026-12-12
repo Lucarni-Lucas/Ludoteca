@@ -3,11 +3,12 @@
 import { useTranslations } from "next-intl";
 import { type CSSProperties, type KeyboardEvent, useState } from "react";
 
-import { ArrowDownIcon, ArrowUpIcon, CloseIcon, EyeIcon, EyeOffIcon, PlusIcon } from "@/components/ui/icons";
+import { ArrowDownIcon, ArrowUpIcon, CloseIcon, EyeIcon, EyeOffIcon, PlusIcon, RestoreIcon } from "@/components/ui/icons";
 import { MAX_STATUS_NAME_LENGTH, type StatusDirection } from "@/model/status/status-edit";
-import { isActive, type Status, type StatusGroupView } from "@/model/status/status";
+import { hasDefaultName, isActive, type Status, type StatusGroupView } from "@/model/status/status";
 import type { StatusGroup } from "@/model/status/status-group";
 
+import { useStatusNames } from "./status-names";
 import styles from "./StatusSettings.module.css";
 import { useStatusText } from "./status-text";
 
@@ -20,6 +21,8 @@ type StatusSettingsProps = Readonly<{
   onMove: (status: Status, direction: StatusDirection) => void;
   onToggleActive: (status: Status) => void;
   onRemove: (status: Status) => void;
+  /** «Restaurar nombre» de un estado de fábrica renombrado (`07` design.md §6). */
+  onRestore: (status: Status) => void;
   onAdd: (group: StatusGroup) => void;
 }>;
 
@@ -32,9 +35,10 @@ type StatusRowProps = Readonly<{
 
 /**
  * Una fila: «Subir» y «Bajar» en lugar de arrastrar, el punto con el color del grupo (no es un botón), el nombre
- * editable, «TUYO» y «Borrar» en los propios, y «Desactivar» (`07` design.md §1).
+ * editable, «TUYO» y «Borrar» en los propios, «Restaurar nombre» en ese lugar en los de fábrica renombrados, y
+ * «Desactivar» (`07` design.md §1 y §6).
  */
-function StatusRow({ status, first, last, onRename, onMove, onToggleActive, onRemove }: StatusRowProps) {
+function StatusRow({ status, first, last, onRename, onMove, onToggleActive, onRemove, onRestore }: StatusRowProps) {
   const t = useTranslations("settings.statuses");
   const statusText = useStatusText();
   const shown = statusText.name(status);
@@ -109,6 +113,11 @@ function StatusRow({ status, first, last, onRename, onMove, onToggleActive, onRe
           <CloseIcon size={ICON_SIZE} />
         </button>
       ) : null}
+      {status.systemKey !== null && !hasDefaultName(status) ? (
+        <button type="button" className={styles.icon} aria-label={t("restore", { name: shown })} onClick={() => onRestore(status)}>
+          <RestoreIcon size={ICON_SIZE} />
+        </button>
+      ) : null}
     </li>
   );
 }
@@ -117,6 +126,8 @@ function StatusRow({ status, first, last, onRename, onMove, onToggleActive, onRe
 export function StatusSettings({ groups, onAdd, ...handlers }: StatusSettingsProps) {
   const t = useTranslations("settings.statuses");
   const statusText = useStatusText();
+  // La pista de Dejado nombra «Abandonado» con su nombre actual (`07` design.md §17).
+  const names = useStatusNames();
 
   return (
     <div className={styles.grid}>
@@ -129,7 +140,7 @@ export function StatusSettings({ groups, onAdd, ...handlers }: StatusSettingsPro
               <h3 id={`group-${group}`} className={styles.groupTitle}>
                 {label}
               </h3>
-              <span className={styles.hint}>{t(`hints.${group}`)}</span>
+              <span className={styles.hint}>{t(`hints.${group}`, names)}</span>
             </div>
             <div className={styles.body}>
               <ul className={styles.list}>

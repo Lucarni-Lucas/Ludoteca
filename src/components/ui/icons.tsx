@@ -120,3 +120,13 @@ export function PencilIcon({ size }: IconProps) {
     </svg>
   );
 }
+
+/** Las flechas en círculo de «Restaurar nombre»: vuelve el nombre de fábrica de un estado. */
+export function RestoreIcon({ size }: IconProps) {
+  return (
+    <svg width={size} height={size} {...STROKE_PROPS}>
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+  );
+}

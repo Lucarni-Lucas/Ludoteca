@@ -1,11 +1,15 @@
+import { type GameStatusChange, planGameStatusChange } from "@/model/game/game-status";
+import type { LibraryGame } from "@/model/game/library-game";
 import { normalizeText } from "@/model/game/normalize-text";
 
 import {
   DefaultStatusRemovalError,
+  OwnStatusRestoreError,
   StatusInUseError,
   StatusNameRequiredError,
   StatusNameTakenError,
   StatusNameTooLongError,
+  StatusRemovalTargetError,
 } from "./errors";
 import { DEFAULT_STATUSES, isActive, type Status, type StatusColor, type StatusGroupView } from "./status";
 import type { StatusGroup } from "./status-group";
@@ -87,15 +91,55 @@ export function moveStatus(statuses: readonly Status[], id: string, direction: S
   return group.map((status, index) => ({ id: status.id, position: index + 1 }));
 }
 
-/** Un estado de fábrica no se borra, solo se desactiva; uno con juegos tampoco. */
-export function planStatusRemoval(status: Pick<Status, "systemKey">, gamesWithIt: number): void {
+/** El nombre de fábrica de un estado de fábrica, para «Restaurar nombre»; como al renombrar, sin repetir otro. */
+export function restoredName(statuses: readonly Status[], status: Pick<Status, "id" | "systemKey">): string {
+  const original = DEFAULT_STATUSES.find((value) => value.systemKey !== null && value.systemKey === status.systemKey);
+
+  if (!original) {
+    throw new OwnStatusRestoreError();
+  }
+
+  return validateStatusName(statuses, original.name, status.id);
+}
+
+type MovedGame = Parameters<typeof planGameStatusChange>[0] & Pick<LibraryGame, "id">;
+
+/** El pase de un juego del estado que se borra: su cambio en el diario y sus marcas. */
+export type GameMove = GameStatusChange & Readonly<{ gameId: string }>;
+
+/**
+ * Son varios juegos a la vez y no hay un aviso por juego: «Jugado» y «Completado» cambian «Sin fin» como si se
+ * aceptara (`07` design.md §6).
+ */
+const MOVE_CHOICE = { acceptEndless: true } as const;
+
+/**
+ * Un estado de fábrica no se borra, solo se desactiva. Los juegos de uno propio pasan antes a otro estado activo,
+ * cada uno con su cambio en el diario y, si van a «Abandonado», con sus horas (`07` design.md §6).
+ */
+export function planStatusRemoval(
+  status: Pick<Status, "id" | "systemKey">,
+  games: readonly MovedGame[],
+  target: Pick<Status, "id" | "systemKey" | "active"> | null,
+  today: string,
+): readonly GameMove[] {
   if (status.systemKey !== null) {
     throw new DefaultStatusRemovalError();
   }
 
-  if (gamesWithIt > 0) {
-    throw new StatusInUseError({ count: gamesWithIt });
+  if (games.length === 0) {
+    return [];
   }
+
+  if (target === null) {
+    throw new StatusInUseError({ count: games.length });
+  }
+
+  if (target.id === status.id || !isActive(target)) {
+    throw new StatusRemovalTargetError();
+  }
+
+  return games.map((game) => ({ gameId: game.id, ...planGameStatusChange(game, target, today, MOVE_CHOICE) }));
 }
 
 function keepGroups(groups: readonly StatusGroupView[], keep: (status: Status) => boolean): readonly StatusGroupView[] {
@@ -105,6 +149,11 @@ function keepGroups(groups: readonly StatusGroupView[], keep: (status: Status) =
 /** Lo que ofrecen el diálogo de estado y el alta: los activos, más el actual del juego aunque esté desactivado. */
 export function selectableStatuses(groups: readonly StatusGroupView[], currentId?: string): readonly StatusGroupView[] {
   return keepGroups(groups, (status) => isActive(status) || status.id === currentId);
+}
+
+/** A dónde pueden pasar los juegos de un estado que se borra: los activos, sin él; un grupo sin ninguno no va. */
+export function removalTargets(groups: readonly StatusGroupView[], statusId: string): readonly StatusGroupView[] {
+  return keepGroups(groups, (status) => isActive(status) && status.id !== statusId).filter(({ statuses }) => statuses.length > 0);
 }
 
 /** Los filtros de la biblioteca: los activos y los desactivados que todavía tienen algún juego. */

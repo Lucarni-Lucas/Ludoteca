@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
+import { StatusNamesProvider } from "@/components/status/status-names";
 import { requireSessionUser } from "@/security/session";
 import { getPreferencesService } from "@/service/account/instance";
 import { getCopyService } from "@/service/copy/instance";
@@ -51,18 +52,20 @@ export default async function GamePage({ params, searchParams }: GamePageProps) 
   const today = clock.today();
 
   return (
-    <GameScreen
-      game={game}
-      statusGroups={statusGroups}
-      stores={stores}
-      openCopyDialog={copy === "new"}
-      buy={<BuySection game={game} stores={stores} today={today} />}
-      duplicateWarning={<DuplicateWarningSection gameId={game.id} warnDuplicate={game.warnDuplicate} />}
-      journal={<JournalSection gameId={game.id} entries={journal} today={today} />}
-      tags={<TagsSection gameId={game.id} tags={game.tags ?? []} usedTags={usedTags} />}
-      review={<ReviewSection gameId={game.id} review={game.review ?? null} />}
-      showScoreLabel={preferences.showScoreLabel}
-      abandon={{ reasons, note: noteAbandonAction }}
-    />
+    <StatusNamesProvider statuses={statusGroups.flatMap(({ statuses }) => statuses)}>
+      <GameScreen
+        game={game}
+        statusGroups={statusGroups}
+        stores={stores}
+        openCopyDialog={copy === "new"}
+        buy={<BuySection game={game} stores={stores} today={today} />}
+        duplicateWarning={<DuplicateWarningSection gameId={game.id} warnDuplicate={game.warnDuplicate} />}
+        journal={<JournalSection gameId={game.id} entries={journal} today={today} />}
+        tags={<TagsSection gameId={game.id} tags={game.tags ?? []} usedTags={usedTags} />}
+        review={<ReviewSection gameId={game.id} review={game.review ?? null} />}
+        showScoreLabel={preferences.showScoreLabel}
+        abandon={{ reasons, note: noteAbandonAction }}
+      />
+    </StatusNamesProvider>
   );
 }

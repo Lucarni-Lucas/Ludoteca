@@ -47,7 +47,7 @@ export type LibraryGame = Readonly<{
   pricesSeen?: readonly PriceSeen[];
   /** La suma de las sesiones del diario; solo si hay alguna (`07` design.md §3). */
   sessionMinutes?: number;
-  /** Lo anotado al pasar a «Abandonado»; solo si el juego sigue ahí y hay motivo o nota (`07` design.md §3). */
+  /** Los motivos del abandono actual; solo si el juego sigue en «Abandonado» y hay alguno (`07` design.md §3). */
   abandonment?: Abandonment;
   /** La reseña; solo si tiene (`07` design.md §9). */
   review?: string;
@@ -55,12 +55,8 @@ export type LibraryGame = Readonly<{
   tags?: readonly string[];
 }>;
 
-/** El motivo, las horas y la nota del último paso a «Abandonado», con los nombres ya resueltos. */
-export type Abandonment = Readonly<{
-  reasons: readonly JournalName[];
-  playedMinutes: number | null;
-  note: string | null;
-}>;
+/** Los motivos del último paso a «Abandonado», con los nombres ya resueltos. La nota y las horas quedan en el diario. */
+export type Abandonment = Readonly<{ reasons: readonly JournalName[] }>;
 
 type GameData = Pick<LibraryGame, "catalog" | "corrections" | "hltbHours">;
 

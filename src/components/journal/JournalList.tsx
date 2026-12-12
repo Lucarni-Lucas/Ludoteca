@@ -16,12 +16,12 @@ type JournalListProps = Readonly<{
   today: string;
   onAdd: () => void;
   onEdit: (entry: LogEntry) => void;
-  onRemove: (entry: LogEntry) => void;
+  onRemove: (entry: JournalEntry) => void;
 }>;
 
 /**
  * El diario de la ficha. El botón va una sola vez: en PC a la derecha del título y en el celu debajo de la lista,
- * como los dos diseños. Un cambio de estado no se edita ni se borra (07 design.md §1).
+ * como los dos diseños. Un cambio de estado no se edita, pero se puede borrar (07 design.md §1 y §4).
  */
 export function JournalList({ entries, today, onAdd, onEdit, onRemove }: JournalListProps) {
   const t = useTranslations("journal");
@@ -62,8 +62,8 @@ export function JournalList({ entries, today, onAdd, onEdit, onRemove }: Journal
                   ) : null}
                 </span>
                 {entry.note ? <span className={styles.note}>{entry.note}</span> : null}
-                {entry.kind === "log" ? (
-                  <span className={styles.actions}>
+                <span className={styles.actions}>
+                  {entry.kind === "log" ? (
                     <button
                       type="button"
                       className={controls.ghost}
@@ -72,16 +72,16 @@ export function JournalList({ entries, today, onAdd, onEdit, onRemove }: Journal
                     >
                       {t("edit")}
                     </button>
-                    <button
-                      type="button"
-                      className={controls.ghost}
-                      aria-label={t("removeLabel", { date })}
-                      onClick={() => onRemove(entry)}
-                    >
-                      {t("remove")}
-                    </button>
-                  </span>
-                ) : null}
+                  ) : null}
+                  <button
+                    type="button"
+                    className={controls.ghost}
+                    aria-label={t(entry.kind === "log" ? "removeLabel" : "removeChangeLabel", { date })}
+                    onClick={() => onRemove(entry)}
+                  >
+                    {t("remove")}
+                  </button>
+                </span>
               </li>
             );
           })}

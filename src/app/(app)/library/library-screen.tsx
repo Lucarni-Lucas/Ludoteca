@@ -15,6 +15,7 @@ import { MobileFilters } from "@/components/library/MobileFilters";
 import { NoResults } from "@/components/library/NoResults";
 import { SelectionBar } from "@/components/library/SelectionBar";
 import { StatusFilters } from "@/components/library/StatusFilters";
+import { useStatusNames } from "@/components/status/status-names";
 import { FilterIcon } from "@/components/ui/icons";
 import { useLibraryFilters } from "@/hooks/use-library-filters";
 import { useSelection } from "@/hooks/use-selection";
@@ -76,6 +77,8 @@ export function LibraryScreen({
   showScoreLabel = false,
 }: LibraryScreenProps) {
   const t = useTranslations("library");
+  // «en «Quiero jugarlo»», con el nombre que tenga hoy (`07` design.md §17).
+  const names = useStatusNames();
   const { filters, sort, setFilters, setSort, clearFilters } = useLibraryFilters(initialSearch);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const selection = useSelection();
@@ -120,7 +123,7 @@ export function LibraryScreen({
       <div className={styles.top}>
         <div className={styles.heading}>
           <Header avatarInitial={avatarInitial} onOpenFilters={() => setFiltersOpen(true)} />
-          <p className={styles.summary}>{t("summary", summary)}</p>
+          <p className={styles.summary}>{t("summary", { ...summary, wishlistStatus: names.wishlist })}</p>
         </div>
         <div className={styles.sort}>
           <LibrarySort sort={sort} onSortChange={setSort} />
