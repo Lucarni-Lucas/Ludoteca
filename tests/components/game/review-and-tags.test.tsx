@@ -68,6 +68,14 @@ describe("TagEditor", () => {
     expect(screen.getByRole("textbox", { name: "Etiqueta nueva" })).toHaveValue("");
   });
 
+  it("tocar «Etiqueta» lleva el foco al campo nuevo", async () => {
+    renderTags();
+
+    await userEvent.click(screen.getByRole("button", { name: "Etiqueta" }));
+
+    expect(screen.getByRole("textbox", { name: "Etiqueta nueva" })).toHaveFocus();
+  });
+
   it("muestra las etiquetas del juego", () => {
     renderTags(["Narrativo", "Corto"]);
 

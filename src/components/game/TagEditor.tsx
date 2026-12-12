@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { FormEvent } from "react";
+import { type FormEvent, useEffect, useRef } from "react";
 
 import controls from "@/components/ui/controls.module.css";
 import { CloseIcon, PlusIcon } from "@/components/ui/icons";
@@ -29,6 +29,14 @@ type TagEditorProps = Readonly<{
 export function TagEditor({ tags, usedTags, pending, errorMessage, onAdd, onRemove }: TagEditorProps) {
   const t = useTranslations("game.tags");
   const editor = useTagEditor(tags, usedTags);
+  const field = useRef<HTMLInputElement>(null);
+
+  // El campo aparece porque se tocó «Etiqueta»: el foco va ahí, sin `autoFocus`, que se dispara al montar.
+  useEffect(() => {
+    if (editor.open) {
+      field.current?.focus();
+    }
+  }, [editor.open]);
 
   function add(name: string): void {
     if (name.trim() !== "") {
@@ -69,8 +77,7 @@ export function TagEditor({ tags, usedTags, pending, errorMessage, onAdd, onRemo
             type="text"
             aria-label={t("input")}
             maxLength={MAX_TAG_LENGTH}
-            // El campo aparece porque se pidió: el foco va ahí.
-            autoFocus
+            ref={field}
             value={editor.text}
             onChange={(event) => editor.setText(event.target.value)}
           />
