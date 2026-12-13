@@ -22,6 +22,9 @@ beforeAll(() => {
   );
 });
 
+// Tipear la nota letra por letra con userEvent puede pasar los 5 s por defecto con la máquina cargada.
+const TYPING_TIMEOUT_MS = 15_000;
+
 const GROUPS = groupStatuses(STATUSES);
 const STORES = [{ id: "itch", name: "itch.io", slug: "itch-io" }];
 
@@ -68,7 +71,7 @@ describe("nota al agregar", () => {
     await userEvent.click(screen.getByRole("button", { name: "Guardar juego" }));
 
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ note: "Me lo recomendó Martín" }));
-  });
+  }, TYPING_TIMEOUT_MS);
 
   it("Agregar sin nota, desde IGDB, no manda el campo", async () => {
     const onSave = renderIgdbDialog();
