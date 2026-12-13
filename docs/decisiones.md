@@ -288,6 +288,7 @@ Decisiones chicas que tomé para poder escribir las specs. Si alguna no te cierr
 - **Aviso antes de agregar algo que ya tenés:** pasa a `09`, apagado por defecto. `06` solo avisa en la biblioteca los juegos que ya están repetidos.
 - **Sin conexión:** se puede leer todo, pero las acciones que guardan cambios quedan deshabilitadas, con un aviso.
 - **Detalle de una copia «Otro»:** hasta 40 caracteres.
+- **iPhone sin probar:** la app se puede instalar en iPhone y Ajustes muestra los pasos, pero entrar con Google desde la app instalada en iPhone no se probó en un teléfono real (no hay uno a mano). Se prueba cuando alguien con iPhone use la app; BrowserStack tiene iPhones reales en la nube, con un plan gratis para proyectos open source que hay que pedir.
 - **Base que no responde:** la pantalla avisa y ofrece «Reintentar» en menos de 15 segundos.
 
 ---

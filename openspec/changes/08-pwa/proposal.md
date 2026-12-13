@@ -6,10 +6,12 @@ El caso de uso principal es consultar «¿Lo tengo?» con el celu en la mano, a 
 
 ## What Changes
 
-- App instalable en el celu y en la PC, con nombre, ícono y colores de Ludoteca.
-- Lectura sin conexión de la biblioteca, las fichas y «¿Lo tengo?», con los últimos datos descargados.
-- Las acciones que guardan cambios se deshabilitan sin conexión, con un aviso.
+- App instalable en el celu y en la PC (en su propia ventana), con nombre, ícono y colores de Ludoteca, y «Instalar la app» en Ajustes: un botón en Android y la PC, los pasos en iPhone.
+- Lectura sin conexión de la biblioteca y «¿Lo tengo?» completos, con los últimos datos descargados. De las fichas, siempre lo que está en la biblioteca; el diario y la reseña, de las que se abrieron con conexión.
+- Sin conexión, un aviso fijo arriba dice desde cuándo son los datos, y las acciones que guardan cambios se deshabilitan.
 - Al volver la conexión, los datos se actualizan solos.
+- Cerrar sesión borra la copia del dispositivo.
+- La app pasa sola a la versión nueva al abrirla, sin cartel.
 
 ## Capabilities
 
