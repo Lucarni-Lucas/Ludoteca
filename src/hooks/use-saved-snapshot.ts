@@ -24,17 +24,17 @@ function useSaved<T>(overrideStore: OfflineStore | undefined, key: string, read:
   useEffect(() => {
     let active = true;
 
-    read(store, key)
-      .catch((error: unknown) => {
-        // Sin poder leer, es lo mismo que no tener nada guardado: la pantalla lo dice.
-        logger.info("No se pudo leer lo guardado en el dispositivo", { error });
-        return null;
-      })
-      .then((value) => {
-        if (active) {
-          setSaved({ key, result: { status: "ready", value } });
-        }
-      });
+    const show = (value: T | null) => {
+      if (active) {
+        setSaved({ key, result: { status: "ready", value } });
+      }
+    };
+
+    read(store, key).then(show, (error: unknown) => {
+      // Sin poder leer, es lo mismo que no tener nada guardado: la pantalla lo dice.
+      logger.info("No se pudo leer lo guardado en el dispositivo", { error });
+      show(null);
+    });
 
     return () => {
       active = false;
