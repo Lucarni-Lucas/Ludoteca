@@ -8,6 +8,7 @@ import { CopyList } from "@/components/copy/CopyList";
 import { LostCopyDialog } from "@/components/copy/LostCopyDialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import controls from "@/components/ui/controls.module.css";
+import { useConnectivity } from "@/hooks/use-connectivity";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { Copy, LostReason } from "@/model/copy/copy";
 import type { Store } from "@/model/store/store";
@@ -22,6 +23,7 @@ type CopiesSectionProps = Readonly<{
 }>;
 
 export function CopiesSection({ gameId, copies, stores, openAddDialog }: CopiesSectionProps) {
+  const { canSave } = useConnectivity();
   const t = useTranslations("game");
   const [addOpen, setAddOpen] = useState(openAddDialog);
   const [lostCopy, setLostCopy] = useState<Copy | null>(null);
@@ -63,6 +65,7 @@ export function CopiesSection({ gameId, copies, stores, openAddDialog }: CopiesS
         onMarkLost={setLostCopy}
         onRecover={(copy) => void recover.run(gameId, copy.id)}
         onRemove={setRemovedCopy}
+        disabled={!canSave}
       />
       {recover.errorMessage ? <p className={controls.error}>{recover.errorMessage}</p> : null}
 

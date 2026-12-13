@@ -13,9 +13,10 @@ type StatusCardProps = Readonly<{
   hundredPercent?: boolean;
   statusSince: string;
   onChange: () => void;
+  disabled?: boolean;
 }>;
 
-export function StatusCard({ status, hundredPercent = false, statusSince, onChange }: StatusCardProps) {
+export function StatusCard({ status, hundredPercent = false, statusSince, onChange, disabled = false }: StatusCardProps) {
   const t = useTranslations("status");
   const statusText = useStatusText();
   const dot = { "--status-dot": `var(--color-status-${status.color})` } as CSSProperties;
@@ -31,7 +32,7 @@ export function StatusCard({ status, hundredPercent = false, statusSince, onChan
             <span className={styles.detail}>{statusText.since(status, statusSince)}</span>
           </span>
         </span>
-        <button type="button" className={`${controls.secondary} ${styles.button}`} onClick={onChange}>
+        <button type="button" className={`${controls.secondary} ${styles.button}`} disabled={disabled} onClick={onChange}>
           {t("change")}
         </button>
       </div>

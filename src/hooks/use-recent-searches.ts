@@ -61,6 +61,12 @@ function writeRecent(list: readonly string[]): void {
   listeners.forEach((listener) => listener());
 }
 
+/** Al cerrar sesión: lo que buscó una cuenta no queda a la vista de la siguiente (`08` design.md §11). */
+export function clearRecentSearches(): void {
+  window.localStorage.removeItem(RECENT_SEARCHES_KEY);
+  listeners.forEach((listener) => listener());
+}
+
 /** Guarda `query` al pasar 1 s sin escribir; `remember` la guarda enseguida (Enter o una búsqueda reciente). */
 export function useRecentSearches(query: string) {
   const raw = useSyncExternalStore(subscribe, readRaw, readServerRaw);

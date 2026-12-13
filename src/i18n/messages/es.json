@@ -13,6 +13,12 @@
     "signedInAs": "Ingresaste como",
     "signOut": "Cerrar sesión",
     "signingOut": "Cerrando sesión…",
+    "install": {
+      "title": "Instalar la app",
+      "button": "Instalar la app",
+      "iosSteps": "En Safari, tocá Compartir y después «Agregar a inicio».",
+      "unsupported": "Ludoteca se instala desde Chrome o Edge, en Android y en la PC, y desde Safari en iPhone. Si ya la instalaste, abrila desde su ícono."
+    },
     "language": {
       "title": "Idioma",
       "es": "Español",
@@ -969,7 +975,8 @@
       "title": "“{query}” no está en tu biblioteca",
       "text": "Ni en tus tiendas, ni en tus suscripciones, ni en tu familia de Steam.",
       "add": "Agregar a tu biblioteca",
-      "elsewhere": "Ya lo tengo en otro lado"
+      "elsewhere": "Ya lo tengo en otro lado",
+      "offline": "No está en tu biblioteca. Sin conexión no pudimos buscarlo por otros nombres."
     },
     "recent": "Búsquedas recientes"
   },
@@ -1025,6 +1032,26 @@
       "later": "Lo retomo después",
       "no_people": "Sin gente para jugar"
     }
+  },
+  "offline": {
+    "banner": {
+      "offlineWithAge": "Sin conexión · Datos de {age}. Para guardar cambios necesitás conexión.",
+      "offline": "Sin conexión. Para guardar cambios necesitás conexión.",
+      "slowWithAge": "No pudimos cargar los datos nuevos · Datos de {age}. Volvemos a intentar en unos segundos.",
+      "slow": "No pudimos cargar los datos nuevos. Volvemos a intentar en unos segundos."
+    },
+    "age": {
+      "moment": "hace un momento",
+      "minutes": "hace {count} min",
+      "hours": "hace {count} h",
+      "days": "{count, plural, one {hace # día} other {hace # días}}"
+    },
+    "needsConnection": {
+      "offline": "Esta pantalla necesita conexión. Cuando vuelva, se actualiza sola.",
+      "slow": "No pudimos cargar esta pantalla. Volvemos a intentar en unos segundos."
+    },
+    "noData": "No hay datos de tu biblioteca en este dispositivo. Para usar Ludoteca sin conexión, abrila una vez con conexión.",
+    "detailMissing": "El diario y la reseña de este juego no están guardados en este dispositivo. Para verlos sin conexión, abrí la ficha una vez con conexión."
   },
   "score": {
     "labels": {

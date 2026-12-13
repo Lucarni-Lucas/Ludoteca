@@ -13,6 +13,12 @@
     "signedInAs": "Signed in as",
     "signOut": "Sign out",
     "signingOut": "Signing out…",
+    "install": {
+      "title": "Install the app",
+      "button": "Install the app",
+      "iosSteps": "In Safari, tap Share and then “Add to Home Screen”.",
+      "unsupported": "Ludoteca installs from Chrome or Edge, on Android and on your computer, and from Safari on iPhone. If you already installed it, open it from its icon."
+    },
     "language": {
       "title": "Language",
       "es": "Español",
@@ -969,7 +975,8 @@
       "title": "“{query}” isn’t in your library",
       "text": "Not in your stores, your subscriptions or your Steam family.",
       "add": "Add to your library",
-      "elsewhere": "I already have it elsewhere"
+      "elsewhere": "I already have it elsewhere",
+      "offline": "It isn’t in your library. Offline, we couldn’t look it up by other names."
     },
     "recent": "Recent searches"
   },
@@ -1025,6 +1032,26 @@
       "later": "I'll pick it up later",
       "no_people": "No one to play with"
     }
+  },
+  "offline": {
+    "banner": {
+      "offlineWithAge": "Offline · Data from {age}. You need a connection to save changes.",
+      "offline": "Offline. You need a connection to save changes.",
+      "slowWithAge": "We couldn’t load the latest data · Data from {age}. We’ll try again in a few seconds.",
+      "slow": "We couldn’t load the latest data. We’ll try again in a few seconds."
+    },
+    "age": {
+      "moment": "a moment ago",
+      "minutes": "{count} min ago",
+      "hours": "{count} h ago",
+      "days": "{count, plural, one {# day ago} other {# days ago}}"
+    },
+    "needsConnection": {
+      "offline": "This screen needs a connection. It will update by itself when you’re back online.",
+      "slow": "We couldn’t load this screen. We’ll try again in a few seconds."
+    },
+    "noData": "There’s no library data on this device. To use Ludoteca offline, open it once while online.",
+    "detailMissing": "This game’s journal and review aren’t saved on this device. To see them offline, open the game once while online."
   },
   "score": {
     "labels": {

@@ -10,6 +10,7 @@ import { HELP } from "@/components/ui/help-texts";
 import { HelpTip } from "@/components/ui/HelpTip";
 import { useIgdbSearch } from "@/hooks/use-igdb-search";
 import { useRedirectingAction } from "@/hooks/use-redirecting-action";
+import { useConnectivity } from "@/hooks/use-connectivity";
 import { useServerAction } from "@/hooks/use-server-action";
 import { isManual, type LibraryGame } from "@/model/game/library-game";
 
@@ -28,6 +29,7 @@ type AdminSectionProps = Readonly<{
 
 export function AdminSection({ game, onEdit }: AdminSectionProps) {
   const t = useTranslations("game.admin");
+  const { canSave } = useConnectivity();
   const [linkOpen, setLinkOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const search = useIgdbSearch();
@@ -49,18 +51,18 @@ export function AdminSection({ game, onEdit }: AdminSectionProps) {
   return (
     <div className={styles.admin}>
       <div className={styles.adminButtons}>
-        <button type="button" className={controls.secondary} onClick={onEdit}>
+        <button type="button" className={controls.secondary} disabled={!canSave} onClick={onEdit}>
           {t("edit")}
         </button>
         {manual ? (
-          <button type="button" className={controls.secondary} onClick={() => setLinkOpen(true)}>
+          <button type="button" className={controls.secondary} disabled={!canSave} onClick={() => setLinkOpen(true)}>
             {t("link")}
           </button>
         ) : (
           <button
             type="button"
             className={controls.secondary}
-            disabled={refresh.pending}
+            disabled={!canSave || refresh.pending}
             onClick={() => void refresh.run(game.id)}
           >
             {t("refresh")}
@@ -70,14 +72,14 @@ export function AdminSection({ game, onEdit }: AdminSectionProps) {
           <button
             type="button"
             className={controls.secondary}
-            disabled={hidden.pending}
+            disabled={!canSave || hidden.pending}
             onClick={() => void hidden.run(game.id, !game.hidden)}
           >
             {game.hidden ? t("unhide") : t("hide")}
           </button>
           <HelpTip help={HELP.hidden} />
         </span>
-        <button type="button" className={controls.danger} onClick={() => setRemoveOpen(true)}>
+        <button type="button" className={controls.danger} disabled={!canSave} onClick={() => setRemoveOpen(true)}>
           {t("remove")}
         </button>
       </div>

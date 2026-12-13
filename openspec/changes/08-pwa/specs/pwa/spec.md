@@ -57,6 +57,13 @@ Sin conexión, el sistema SHALL mostrar la biblioteca y «¿Lo tengo?» completo
 - **WHEN** el usuario abre sin conexión la ficha de un juego que nunca abrió en ese dispositivo
 - **THEN** ve su estado, puntaje, horas, copias y etiquetas, y en lugar del diario y la reseña, «El diario y la reseña de este juego no están guardados en este dispositivo. Para verlos sin conexión, abrí la ficha una vez con conexión.»
 
+### Requirement: Página lenta
+Si una página tarda más del tiempo máximo pero el dispositivo tiene señal, el sistema SHALL mostrar la copia guardada como sin conexión, con un aviso arriba que dice que no pudo cargar los datos nuevos y que vuelve a intentar, sin decir «Sin conexión», y recargar la página solo cuando responda.
+
+#### Scenario: Página lenta
+- **WHEN** el usuario abre la biblioteca, la página tarda más del tiempo máximo y el celu tiene señal
+- **THEN** ve la copia guardada con el aviso «No pudimos cargar los datos nuevos · Datos de hace 2 h. Volvemos a intentar en unos segundos.», y la página se recarga sola cuando responde
+
 ### Requirement: Acciones deshabilitadas sin conexión
 Sin conexión, las acciones que guardan cambios SHALL quedar deshabilitadas, y el aviso fijo de arriba explica por qué. Las pantallas que necesitan conexión para funcionar, como agregar un juego o importar, lo dicen en lugar de fallar.
 
@@ -72,11 +79,15 @@ Al recuperar la conexión, el sistema SHALL actualizar solo los datos y volver a
 - **THEN** los datos se actualizan, desaparece el aviso de sin conexión y las acciones vuelven a habilitarse
 
 ### Requirement: Cerrar sesión borra la copia
-Al cerrar sesión, el sistema SHALL borrar del dispositivo la copia de la biblioteca, las fichas guardadas y las portadas.
+Al cerrar sesión, el sistema SHALL borrar del dispositivo la copia de la biblioteca, las fichas guardadas, las portadas y las búsquedas recientes de «¿Lo tengo?».
 
 #### Scenario: Cerrar sesión
 - **WHEN** el usuario cierra sesión y después abre la app sin conexión
 - **THEN** no ve ningún dato de su biblioteca
+
+#### Scenario: Búsquedas recientes al cerrar sesión
+- **WHEN** el usuario buscó «Hades» en «¿Lo tengo?», cierra sesión y vuelve a entrar
+- **THEN** «Hades» no está en las búsquedas recientes
 
 ### Requirement: Versión nueva
 Cuando se publica una versión nueva de la app, el sistema SHALL pasar a usarla solo la próxima vez que el usuario abre la app, sin mostrar un cartel ni pedirle nada.

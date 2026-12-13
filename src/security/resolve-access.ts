@@ -8,6 +8,20 @@ const AUTH_CALLBACK_PATH = "/auth/callback";
  */
 export const CRON_PATHS: readonly string[] = ["/api/cron/steam-sync"];
 
+/**
+ * El navegador pide el manifest y los íconos sin cookies, y el service worker se registra y guarda
+ * `/offline` también desde `/login`. Ninguna lee datos del usuario; van exactas, como el cron (`08` design.md §2).
+ */
+export const PWA_PATHS: readonly string[] = [
+  "/serwist/sw.js",
+  "/manifest.webmanifest",
+  "/offline",
+  "/icon/192",
+  "/icon/512",
+  "/icon/maskable",
+  "/apple-icon",
+];
+
 export type AccessRequest = Readonly<{
   pathname: string;
   search: string;
@@ -24,7 +38,7 @@ function loginRedirect(pathname: string, search: string): AccessDecision {
 }
 
 export function resolveAccess({ pathname, search, hasSession }: AccessRequest): AccessDecision {
-  if (pathname === AUTH_CALLBACK_PATH || CRON_PATHS.includes(pathname)) {
+  if (pathname === AUTH_CALLBACK_PATH || CRON_PATHS.includes(pathname) || PWA_PATHS.includes(pathname)) {
     return ALLOW;
   }
 

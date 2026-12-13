@@ -17,13 +17,14 @@ type JournalListProps = Readonly<{
   onAdd: () => void;
   onEdit: (entry: LogEntry) => void;
   onRemove: (entry: JournalEntry) => void;
+  disabled?: boolean;
 }>;
 
 /**
  * El diario de la ficha. El botón va una sola vez: en PC a la derecha del título y en el celu debajo de la lista,
  * como los dos diseños. Un cambio de estado no se edita, pero se puede borrar (07 design.md §1 y §4).
  */
-export function JournalList({ entries, today, onAdd, onEdit, onRemove }: JournalListProps) {
+export function JournalList({ entries, today, onAdd, onEdit, onRemove, disabled = false }: JournalListProps) {
   const t = useTranslations("journal");
   const text = useJournalText();
   const summary = text.summary(journalSummary(entries));
@@ -42,7 +43,7 @@ export function JournalList({ entries, today, onAdd, onEdit, onRemove }: Journal
             </>
           ) : null}
         </h2>
-        <button type="button" className={`${controls.primary} ${styles.add}`} onClick={onAdd}>
+        <button type="button" disabled={disabled} className={`${controls.primary} ${styles.add}`} onClick={onAdd}>
           <PlusIcon size={PLUS_ICON_SIZE} />
           {t("add")}
         </button>
@@ -66,6 +67,7 @@ export function JournalList({ entries, today, onAdd, onEdit, onRemove }: Journal
                   {entry.kind === "log" ? (
                     <button
                       type="button"
+                      disabled={disabled}
                       className={controls.ghost}
                       aria-label={t("editLabel", { date })}
                       onClick={() => onEdit(entry)}
@@ -75,6 +77,7 @@ export function JournalList({ entries, today, onAdd, onEdit, onRemove }: Journal
                   ) : null}
                   <button
                     type="button"
+                    disabled={disabled}
                     className={controls.ghost}
                     aria-label={t(entry.kind === "log" ? "removeLabel" : "removeChangeLabel", { date })}
                     onClick={() => onRemove(entry)}

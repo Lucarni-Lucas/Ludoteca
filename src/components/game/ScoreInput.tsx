@@ -26,11 +26,13 @@ type ScoreInputProps = Readonly<{
   /** «Mostrar etiqueta del puntaje»: « · Excelente» al lado del número (`07` design.md §11). */
   showLabel?: boolean;
   onChange: (next: number | null, source: ScoreChangeSource) => void;
+  /** Sin conexión no se puede guardar el puntaje: se ve pero no se cambia. */
+  disabled?: boolean;
 }>;
 
 
 /** Controlado: muestra el puntaje y avisa cada cambio, sin guardar nada. Lo usan la ficha y el formulario de alta. */
-export function ScoreInput({ value, errorMessage = null, showLabel = false, onChange }: ScoreInputProps) {
+export function ScoreInput({ value, errorMessage = null, showLabel = false, onChange, disabled = false }: ScoreInputProps) {
   const t = useTranslations("game.score");
   const rangeLabel = useScoreText(showLabel).label(value);
   const labelText = rangeLabel ? ` · ${rangeLabel}` : "";
@@ -64,7 +66,7 @@ export function ScoreInput({ value, errorMessage = null, showLabel = false, onCh
     <section className={styles.section}>
       <h2 className={controls.sectionLabel}>{t("title")}</h2>
       <div className={styles.row}>
-        <button type="button" className={styles.step} aria-label={t("down")} onClick={() => step(-SCORE_STEP)}>
+        <button type="button" className={styles.step} aria-label={t("down")} disabled={disabled} onClick={() => step(-SCORE_STEP)}>
           −.1
         </button>
         <div className={styles.center}>
@@ -73,6 +75,7 @@ export function ScoreInput({ value, errorMessage = null, showLabel = false, onCh
             type="text"
             inputMode="decimal"
             aria-label={t("input")}
+            disabled={disabled}
             placeholder="—"
             value={draft ?? shown}
             onChange={(event) => handleDraft(event.target.value)}
@@ -81,7 +84,7 @@ export function ScoreInput({ value, errorMessage = null, showLabel = false, onCh
           {/* Siempre presente, para que el número no salte cuando se define el puntaje. */}
           <span className={styles.label}>{value === null ? t("none") : labelText}</span>
         </div>
-        <button type="button" className={styles.step} aria-label={t("up")} onClick={() => step(SCORE_STEP)}>
+        <button type="button" className={styles.step} aria-label={t("up")} disabled={disabled} onClick={() => step(SCORE_STEP)}>
           +.1
         </button>
       </div>
@@ -94,6 +97,7 @@ export function ScoreInput({ value, errorMessage = null, showLabel = false, onCh
           min={MIN_SCORE}
           max={MAX_SCORE}
           step={SCORE_STEP}
+          disabled={disabled}
           value={[value ?? MIN_SCORE]}
           onValueChange={([next]) => {
             setDraft(null);
@@ -112,7 +116,7 @@ export function ScoreInput({ value, errorMessage = null, showLabel = false, onCh
         </span>
       </div>
       {value === null ? null : (
-        <button type="button" className={`${controls.ghost} ${styles.clear}`} onClick={clearScore}>
+        <button type="button" className={`${controls.ghost} ${styles.clear}`} disabled={disabled} onClick={clearScore}>
           {t("clear")}
         </button>
       )}

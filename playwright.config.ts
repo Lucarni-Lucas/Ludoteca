@@ -33,10 +33,11 @@ export default defineConfig({
   projects: [
     // Los tests con @desktop o @mobile describen algo que solo existe en ese ancho.
     // En inglés corren solo los de idioma (@i18n): el resto de la app ya se recorre en español (design.md §13).
-    { name: "mobile-es", grepInvert: [/@desktop/, /@i18n/], use: { viewport: MOBILE, locale: "es-AR" } },
-    { name: "desktop-es", grepInvert: [/@mobile/, /@i18n/], use: { viewport: DESKTOP, locale: "es-AR" } },
-    { name: "mobile-en", grep: /@i18n/, grepInvert: /@desktop/, use: { viewport: MOBILE, locale: "en-US" } },
-    { name: "desktop-en", grep: /@i18n/, grepInvert: /@mobile/, use: { viewport: DESKTOP, locale: "en-US" } },
+    // Sin service worker, como hasta `08`: solo `pwa.spec.ts` lo permite (`08` design.md §16).
+    { name: "mobile-es", grepInvert: [/@desktop/, /@i18n/], use: { viewport: MOBILE, locale: "es-AR", serviceWorkers: "block" } },
+    { name: "desktop-es", grepInvert: [/@mobile/, /@i18n/], use: { viewport: DESKTOP, locale: "es-AR", serviceWorkers: "block" } },
+    { name: "mobile-en", grep: /@i18n/, grepInvert: /@desktop/, use: { viewport: MOBILE, locale: "en-US", serviceWorkers: "block" } },
+    { name: "desktop-en", grep: /@i18n/, grepInvert: /@mobile/, use: { viewport: DESKTOP, locale: "en-US", serviceWorkers: "block" } },
   ],
   webServer: [
     {

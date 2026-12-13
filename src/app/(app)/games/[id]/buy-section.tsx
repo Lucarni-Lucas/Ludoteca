@@ -7,6 +7,7 @@ import { PriceSeenDialog } from "@/components/game/PriceSeenDialog";
 import { PriceSeenList } from "@/components/game/PriceSeenList";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Toast } from "@/components/ui/Toast";
+import { useConnectivity } from "@/hooks/use-connectivity";
 import { useServerAction } from "@/hooks/use-server-action";
 import { useToast } from "@/hooks/use-toast";
 import type { PriceSeenFormValues } from "@/hooks/use-price-seen-form";
@@ -31,6 +32,7 @@ type Editing = Readonly<{ seen: PriceSeen | null }>;
  * si perdés la copia, vuelve (`06` design.md §11).
  */
 export function BuySection({ game, stores, today }: BuySectionProps) {
+  const { canSave } = useConnectivity();
   const t = useTranslations("game.buy");
   const add = useServerAction(addPriceSeenAction);
   const update = useServerAction(updatePriceSeenAction);
@@ -78,6 +80,7 @@ export function BuySection({ game, stores, today }: BuySectionProps) {
         onAdd={() => openDialog(null)}
         onEdit={openDialog}
         onRemove={setRemoving}
+        disabled={!canSave}
       />
 
       {editing ? (

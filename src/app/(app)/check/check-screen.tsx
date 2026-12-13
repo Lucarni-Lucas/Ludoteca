@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import controls from "@/components/ui/controls.module.css";
 import { CloseIcon, SearchIcon } from "@/components/ui/icons";
 import { useCheckSearch } from "@/hooks/use-check-search";
+import { useConnectivity } from "@/hooks/use-connectivity";
 import { useRecentSearches } from "@/hooks/use-recent-searches";
 import type { LibraryGame } from "@/model/game/library-game";
 import { latestPriceSeen, showsWhereToBuy } from "@/model/game/price-seen";
@@ -38,6 +39,7 @@ export function CheckScreen({ games, initialQuery, avatarInitial, today }: Check
   const inputRef = useRef<HTMLInputElement>(null);
   const { query, setQuery, search } = useCheckSearch(games, initialQuery);
   const recent = useRecentSearches(query);
+  const { mode } = useConnectivity();
   const empty = query.trim() === "";
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
@@ -102,7 +104,7 @@ export function CheckScreen({ games, initialQuery, avatarInitial, today }: Check
             </>
           ) : null}
 
-          {search.kind === "results" && search.results.length === 0 ? <CheckNoMatch query={query.trim()} /> : null}
+          {search.kind === "results" && search.results.length === 0 ? <CheckNoMatch query={query.trim()} offline={mode !== "online"} /> : null}
         </div>
 
         {/* En el celu, las recientes aparecen solo con el buscador vacío (Movil-LoTengo.dc.html). */}

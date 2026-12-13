@@ -1,7 +1,7 @@
 // Reemplaza a Twitch y a IGDB en los e2e: la app corre sin cambios y sin credenciales reales.
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 
-import { IGDB_PORT, IGDB_URL } from "./constants.ts";
+import { FAKE_COVER_PATH, IGDB_PORT, IGDB_URL } from "./constants.ts";
 
 type FakeGame = Readonly<{
   id: number;
@@ -21,6 +21,12 @@ type FakeGame = Readonly<{
 const SECONDS_PER_HOUR = 3600;
 const MILLISECONDS_PER_SECOND = 1000;
 const TOKEN_LIFETIME_SECONDS = 5_000_000;
+
+// La portada de FAKE_COVER_PATH: un PNG de 1×1.
+const COVER_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==",
+  "base64",
+);
 
 const GAMES: readonly FakeGame[] = [
   { id: 1, name: "Hollow Knight", year: 2017, developer: "Team Cherry", normallySeconds: 27 * SECONDS_PER_HOUR },
@@ -162,6 +168,12 @@ function sendJson(response: ServerResponse, body: unknown, status = 200): void {
 
 async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {
   const { pathname } = new URL(request.url ?? "/", IGDB_URL);
+
+  if (pathname === FAKE_COVER_PATH) {
+    response.writeHead(200, { "content-type": "image/png" });
+    response.end(COVER_PNG);
+    return;
+  }
 
   switch (pathname) {
     case "/token":

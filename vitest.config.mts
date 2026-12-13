@@ -28,7 +28,7 @@ export default defineConfig({
         test: {
           name: "jsdom",
           environment: "jsdom",
-          include: ["tests/{components,hooks}/**/*.test.{ts,tsx}", "tests/i18n/**/*.test.tsx"],
+          include: ["tests/{components,device,hooks}/**/*.test.{ts,tsx}", "tests/i18n/**/*.test.tsx"],
           setupFiles: ["tests/setup-dom.ts"],
         },
       },

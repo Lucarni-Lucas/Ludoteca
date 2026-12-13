@@ -20,13 +20,15 @@ type TagEditorProps = Readonly<{
   errorMessage: string | null;
   onAdd: (name: string) => void;
   onRemove: (name: string) => void;
+  /** Sin conexión: las etiquetas se ven, pero no se agregan ni se sacan. */
+  disabled?: boolean;
 }>;
 
 /**
  * Las etiquetas debajo del título, como el diseño, con «Etiqueta» para agregar, sugerencias debajo del campo y una
  * «×» por etiqueta. Las sugerencias son botones y no un `<datalist>`, que no se puede estilar (`07` design.md §10).
  */
-export function TagEditor({ tags, usedTags, pending, errorMessage, onAdd, onRemove }: TagEditorProps) {
+export function TagEditor({ tags, usedTags, pending, errorMessage, onAdd, onRemove, disabled = false }: TagEditorProps) {
   const t = useTranslations("game.tags");
   const editor = useTagEditor(tags, usedTags);
   const field = useRef<HTMLInputElement>(null);
@@ -56,14 +58,14 @@ export function TagEditor({ tags, usedTags, pending, errorMessage, onAdd, onRemo
         {tags.map((tag) => (
           <li key={tag} className={styles.tag}>
             {tag}
-            <button type="button" className={styles.remove} aria-label={t("remove", { tag })} onClick={() => onRemove(tag)}>
+            <button type="button" className={styles.remove} disabled={disabled} aria-label={t("remove", { tag })} onClick={() => onRemove(tag)}>
               <CloseIcon size={ICON_SIZE} />
             </button>
           </li>
         ))}
         {editor.open ? null : (
           <li>
-            <button type="button" className={styles.add} onClick={editor.start}>
+            <button type="button" className={styles.add} disabled={disabled} onClick={editor.start}>
               <PlusIcon size={ICON_SIZE} />
               {t("add")}
             </button>
@@ -81,7 +83,7 @@ export function TagEditor({ tags, usedTags, pending, errorMessage, onAdd, onRemo
             value={editor.text}
             onChange={(event) => editor.setText(event.target.value)}
           />
-          <button type="submit" className={controls.primary} disabled={pending || editor.text.trim() === ""}>
+          <button type="submit" className={controls.primary} disabled={disabled || pending || editor.text.trim() === ""}>
             {t("confirm")}
           </button>
           <button type="button" className={controls.secondary} onClick={editor.close}>
@@ -93,7 +95,7 @@ export function TagEditor({ tags, usedTags, pending, errorMessage, onAdd, onRemo
         <ul className={styles.list} aria-label={t("suggestions")}>
           {editor.suggestions.map((tag) => (
             <li key={tag}>
-              <button type="button" className={controls.pill} onClick={() => add(tag)}>
+              <button type="button" className={controls.pill} disabled={disabled} onClick={() => add(tag)}>
                 {tag}
               </button>
             </li>

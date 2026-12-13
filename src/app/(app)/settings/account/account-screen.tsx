@@ -4,8 +4,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { AccountPanel } from "@/components/account/AccountPanel";
+import { InstallSection } from "@/components/account/InstallSection";
 import { LanguagePicker } from "@/components/account/LanguagePicker";
 import { Toggle } from "@/components/ui/Toggle";
+import { useInstallApp } from "@/hooks/use-install-app";
 import { useLocaleChoice } from "@/hooks/use-locale-choice";
 import { useServerAction } from "@/hooks/use-server-action";
 import { useSignOut } from "@/hooks/use-sign-out";
@@ -21,6 +23,7 @@ export function AccountScreen({ email, showScoreLabel = false }: AccountScreenPr
   const signOut = useSignOut(signOutAction);
   const localeChoice = useLocaleChoice(chooseLocaleAction);
   const locale = useLocale();
+  const installApp = useInstallApp();
 
   async function toggleScoreLabel(on: boolean): Promise<void> {
     setLabelOn(on);
@@ -45,6 +48,7 @@ export function AccountScreen({ email, showScoreLabel = false }: AccountScreenPr
         onChoose={localeChoice.choose}
       />
       <Toggle label={t("scoreLabel")} checked={labelOn} disabled={scoreLabel.pending} onCheckedChange={(on) => void toggleScoreLabel(on)} />
+      <InstallSection option={installApp.option} onInstall={() => void installApp.install()} />
     </AccountPanel>
   );
 }

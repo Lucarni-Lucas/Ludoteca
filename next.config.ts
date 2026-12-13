@@ -1,3 +1,4 @@
+import { withSerwist } from "@serwist/turbopack";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -14,4 +15,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+// withSerwist deja esbuild fuera del bundle del servidor: lo usa la ruta que compila el service worker.
+export default withSerwist(withNextIntl(nextConfig));

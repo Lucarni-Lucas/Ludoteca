@@ -12,9 +12,10 @@ type SelectionBarProps = Readonly<{
   errorMessage: string | null;
   onMark: () => void;
   onCancel: () => void;
+  disabled?: boolean;
 }>;
 
-export function SelectionBar({ count, markLabel, pending, errorMessage, onMark, onCancel }: SelectionBarProps) {
+export function SelectionBar({ count, markLabel, pending, errorMessage, onMark, onCancel, disabled = false }: SelectionBarProps) {
   const t = useTranslations();
 
   return (
@@ -25,7 +26,7 @@ export function SelectionBar({ count, markLabel, pending, errorMessage, onMark, 
         <button type="button" className={controls.secondary} onClick={onCancel}>
           {t("common.cancel")}
         </button>
-        <button type="button" className={controls.primary} disabled={count === 0 || pending} onClick={onMark}>
+        <button type="button" className={controls.primary} disabled={disabled || count === 0 || pending} onClick={onMark}>
           {markLabel}
         </button>
       </div>

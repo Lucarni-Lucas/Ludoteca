@@ -13,6 +13,8 @@ type GameFactsProps = Readonly<{
   onEdit: () => void;
   /** Sin ella, las horas se muestran sin el botón para cambiarlas. */
   onEditPlayed?: () => void;
+  /** Sin conexión: los datos se ven, pero los botones para cambiarlos no andan. */
+  disabled?: boolean;
 }>;
 
 /** La duración en palabras del idioma elegido, con de dónde sale si se sabe. */
@@ -31,7 +33,7 @@ function playedHoursText(game: LibraryGame): string {
   return formatHours(playedHours(game));
 }
 
-function PlayedButton({ game, onEditPlayed }: Readonly<Pick<GameFactsProps, "game" | "onEditPlayed">>) {
+function PlayedButton({ game, onEditPlayed, disabled }: Readonly<Pick<GameFactsProps, "game" | "onEditPlayed" | "disabled">>) {
   const t = useTranslations("game.facts");
 
   if (!onEditPlayed) {
@@ -39,21 +41,21 @@ function PlayedButton({ game, onEditPlayed }: Readonly<Pick<GameFactsProps, "gam
   }
 
   return (
-    <button type="button" className={styles.edit} onClick={onEditPlayed}>
+    <button type="button" className={styles.edit} disabled={disabled} onClick={onEditPlayed}>
       {game.manualPlayedMinutes === null ? t("loadHours") : t("changeHours")}
     </button>
   );
 }
 
 /** En el celu estos datos van junto al título, y en PC en su propia sección: cada uno se muestra en su ancho. */
-export function GameHeaderFacts({ game, onEdit, onEditPlayed }: GameFactsProps) {
+export function GameHeaderFacts({ game, onEdit, onEditPlayed, disabled }: GameFactsProps) {
   const t = useTranslations("game.facts");
   const durationText = useDurationText();
 
   return (
     <div className={styles.headerFacts}>
       <p className={styles.played}>
-        {t("playedHeader", { hours: playedHoursText(game) })} <PlayedButton game={game} onEditPlayed={onEditPlayed} />
+        {t("playedHeader", { hours: playedHoursText(game) })} <PlayedButton game={game} onEditPlayed={onEditPlayed} disabled={disabled} />
       </p>
       <p className={styles.duration}>
         {/* En el celu no hay un rótulo «Duración»: la ayuda va junto al dato. */}
@@ -61,7 +63,7 @@ export function GameHeaderFacts({ game, onEdit, onEditPlayed }: GameFactsProps) 
           {durationText(game)}
           <HelpTip help={HELP.duration} />
         </span>
-        <button type="button" className={styles.edit} onClick={onEdit}>
+        <button type="button" className={styles.edit} disabled={disabled} onClick={onEdit}>
           {t("edit")}
         </button>
       </p>
@@ -69,7 +71,7 @@ export function GameHeaderFacts({ game, onEdit, onEditPlayed }: GameFactsProps) 
   );
 }
 
-export function GameFacts({ game, onEdit, onEditPlayed }: GameFactsProps) {
+export function GameFacts({ game, onEdit, onEditPlayed, disabled }: GameFactsProps) {
   const t = useTranslations("game.facts");
   const durationText = useDurationText();
   const { monthYear } = useDateFormat();
@@ -90,13 +92,13 @@ export function GameFacts({ game, onEdit, onEditPlayed }: GameFactsProps) {
         </dt>
         <dd className={styles.value}>
           {durationText(game)}{" "}
-          <button type="button" className={styles.edit} onClick={onEdit}>
+          <button type="button" className={styles.edit} disabled={disabled} onClick={onEdit}>
             {t("edit")}
           </button>
         </dd>
         <dt className={styles.term}>{t("played")}</dt>
         <dd className={styles.value}>
-          {t("hours", { hours: playedHoursText(game) })} <PlayedButton game={game} onEditPlayed={onEditPlayed} />
+          {t("hours", { hours: playedHoursText(game) })} <PlayedButton game={game} onEditPlayed={onEditPlayed} disabled={disabled} />
         </dd>
         <dt className={styles.term}>{t("added")}</dt>
         <dd className={styles.value}>{monthYear(game.addedAt.slice(0, "AAAA-MM-DD".length))}</dd>

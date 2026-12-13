@@ -19,6 +19,7 @@ import { useStatusNames } from "@/components/status/status-names";
 import { FilterIcon } from "@/components/ui/icons";
 import { useLibraryFilters } from "@/hooks/use-library-filters";
 import { useSelection } from "@/hooks/use-selection";
+import { useConnectivity } from "@/hooks/use-connectivity";
 import { useServerAction } from "@/hooks/use-server-action";
 import { filterLibrary, visibleGames } from "@/model/game/filters";
 import type { LibraryGame } from "@/model/game/library-game";
@@ -83,6 +84,7 @@ export function LibraryScreen({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const selection = useSelection();
   const hidden = useServerAction(setHiddenAction);
+  const { canSave } = useConnectivity();
   // Un estado desactivado sigue en los filtros mientras algún juego lo tenga (`07` design.md §6).
   const filterGroups = useMemo(() => filterableStatuses(statusGroups, games), [statusGroups, games]);
 
@@ -133,6 +135,7 @@ export function LibraryScreen({
             title={filters.title}
             onTitleChange={(title) => setFilters({ title })}
             onStartSelection={selection.start}
+            selectionDisabled={!canSave}
           />
         </div>
       </div>
@@ -145,6 +148,7 @@ export function LibraryScreen({
           errorMessage={hidden.errorMessage}
           onMark={() => void applyMark()}
           onCancel={selection.stop}
+          disabled={!canSave}
         />
       ) : null}
 

@@ -64,6 +64,7 @@ Todo con planes gratis.
 | Calidad | ESLint estricto + `eslint-plugin-sonarjs`. SonarQube Cloud con el repo público: menos de 10 issues. |
 | CI | GitHub Actions: lint, typecheck, tests y build. Deploys de preview en Vercel. |
 | Tareas programadas | Cron de Vercel, una vez por día (precisión de ±59 min). Como usa la base todos los días, también evita que Supabase pause el proyecto por inactividad. |
+| App instalable y sin conexión (desde `08`) | Manifest e íconos generados por Next. Service worker con Serwist en su integración de Turbopack (`@serwist/turbopack`): guarda al instalar los archivos de `/_next/static` y la página `/offline`, pide siempre las pantallas a la red con un tiempo máximo y guarda las portadas vistas. La copia de la biblioteca vive en IndexedDB y baja de `/api/offline/snapshot`. |
 | Notificaciones | Web Push (VAPID). En iPhone solo funcionan con la app instalada. |
 | Mails | Resend (plan gratis). |
 | Catálogo | IGDB, siempre desde el servidor: no acepta llamadas desde el navegador. Token de Twitch guardado y límite de 4 consultas por segundo. |
@@ -71,9 +72,12 @@ Todo con planes gratis.
 
 ```
 PWA (celu / PC) ── tiene la biblioteca entera: filtros instantáneos, «¿Lo tengo?» sin conexión
+   ├─ service worker (Serwist): /_next/static, /offline y portadas vistas
+   └─ IndexedDB: la copia de la biblioteca y las fichas abiertas
    ▼
 Vercel / Next.js
    ├─ páginas + Server Actions
+   ├─ /api/offline/snapshot → la copia para leer sin conexión (08)
    ├─ /api/igdb    → IGDB
    ├─ /api/steam   → Steam Web API
    ├─ /api/import  → archivos de IGN y Playnite
@@ -213,7 +217,7 @@ import_entry        un juego a revisar por cada juego de IGDB (o por fila que no
 | Juegos repetidos (desde `06`) | Un juego está repetido si tiene dos o más copias propias vigentes y «Avisar si está repetido» prendido. La biblioteca los resume en un solo aviso plegado, con «No avisar más» por juego y «No avisar por ninguno»; la portada no lleva marca. «Avisar si está repetido» se prende y se apaga en la ficha, y vuelve a prenderse con cada copia propia nueva, venga de la ficha, de «Agregar juego», de la importación o de la sincronización de Steam. Reemplaza a la copia «Fue a propósito»: `copy.intentional_duplicate` no existe. |
 | Monedas (desde `06`) | Se eligen de una lista con todas las monedas que conoce el navegador, cada una con su código y su nombre en el idioma de la interfaz («ARS · Peso argentino»), ARS y USD primero y un buscador. El servidor solo exige un código de tres letras. Los totales se agrupan por código. |
 | Búsqueda de «Agregar juego» (desde `06`) | Desde 2 letras busca por el comienzo del nombre y por palabras, y pone primero lo que empieza igual: «hollow kni» encuentra Hollow Knight. |
-| Sin conexión | Solo lectura: biblioteca, fichas y «¿Lo tengo?». |
+| Sin conexión (desde `08`) | Solo lectura: biblioteca y «¿Lo tengo?» completos, con los nombres alternativos; de cada ficha, lo que está en la biblioteca (estado, puntaje, horas, copias, etiquetas), y el diario y la reseña solo de las fichas abiertas con conexión en ese dispositivo. Las portadas vistas se muestran; las demás, vacías. Un aviso fijo arriba dice desde cuándo son los datos, y las acciones que guardan se deshabilitan. Agregar, Importar, Tiendas, Ajustes y Suscripciones dicen que necesitan conexión. Si una página tarda más del tiempo máximo con señal, se ve la copia con «No pudimos cargar los datos nuevos…» y se recarga sola cuando responde. Cerrar sesión borra la copia, las fichas, las portadas y las búsquedas recientes de «¿Lo tengo?». Con la app instalada se pide almacenamiento persistente. Una versión nueva se usa sola al abrir la app, sin cartel. |
 
 ---
 
@@ -284,9 +288,9 @@ Decisiones chicas que tomé para poder escribir las specs. Si alguna no te cierr
 - **«Vence pronto»:** se marca cuando faltan tantos días como los del aviso de vencimiento o menos.
 - **«Dónde comprarlo»:** el aviso de «puede haber cambiado» aparece cuando el precio tiene más de 30 días.
 - **Aviso de bajadas de precio:** se muestra deshabilitado, como «Próximamente», porque el seguimiento automático de precios está fuera de alcance.
-- **Búsquedas recientes de «¿Lo tengo?»:** se guardan en el dispositivo, no en la base.
+- **Búsquedas recientes de «¿Lo tengo?»:** se guardan en el dispositivo, no en la base, y se borran al cerrar sesión (`08`).
 - **Aviso antes de agregar algo que ya tenés:** pasa a `09`, apagado por defecto. `06` solo avisa en la biblioteca los juegos que ya están repetidos.
-- **Sin conexión:** se puede leer todo, pero las acciones que guardan cambios quedan deshabilitadas, con un aviso.
+- **Sin conexión:** se puede leer todo, pero las acciones que guardan cambios quedan deshabilitadas, con un aviso. Una pantalla que no responde en 6 s muestra la copia del dispositivo con el aviso «No pudimos cargar los datos nuevos…», sin decir «Sin conexión», y se recarga sola cuando el servidor responde; el tiempo se ajusta usando la app (`08` design.md §4).
 - **Detalle de una copia «Otro»:** hasta 40 caracteres.
 - **iPhone sin probar:** la app se puede instalar en iPhone y Ajustes muestra los pasos, pero entrar con Google desde la app instalada en iPhone no se probó en un teléfono real (no hay uno a mano). Se prueba cuando alguien con iPhone use la app; BrowserStack tiene iPhones reales en la nube, con un plan gratis para proyectos open source que hay que pedir.
 - **Base que no responde:** la pantalla avisa y ofrece «Reintentar» en menos de 15 segundos.

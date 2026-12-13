@@ -4,6 +4,8 @@ import { useCallback, useState } from "react";
 
 import type { ActionResult } from "@/shared/action-result";
 
+import { notifyActionSaved } from "./saved-actions";
+
 export type ServerActionState<Args extends unknown[], T> = Readonly<{
   pending: boolean;
   errorMessage: string | null;
@@ -27,6 +29,11 @@ export function useServerAction<Args extends unknown[], T>(
 
       setPending(false);
       setErrorMessage(result.ok ? null : result.error.message);
+
+      if (result.ok) {
+        notifyActionSaved();
+      }
+
       return result;
     },
     [action],

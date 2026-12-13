@@ -1,0 +1,22 @@
+/* Sin diseño propio (`08` design.md §15): el mismo margen que el contenido de AppShell. */
+.empty {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-20);
+}
+
+@media (min-width: 768px) {
+  .empty {
+    padding: var(--space-36) var(--page-gutter);
+  }
+}
+
+.notice {
+  margin: 0;
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: var(--text-14);
+}

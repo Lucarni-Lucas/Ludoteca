@@ -9,6 +9,7 @@ import { useJournalText } from "@/components/journal/journal-text";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Toast } from "@/components/ui/Toast";
 import type { JournalEntryFormValues } from "@/hooks/use-journal-entry-form";
+import { useConnectivity } from "@/hooks/use-connectivity";
 import { useServerAction } from "@/hooks/use-server-action";
 import { useToast } from "@/hooks/use-toast";
 import type { JournalEntry, LogEntry } from "@/model/journal/journal-entry";
@@ -26,6 +27,7 @@ type Editing = Readonly<{ entry: LogEntry | null }>;
 
 export function JournalSection({ gameId, entries, today }: JournalSectionProps) {
   const t = useTranslations("journal");
+  const { canSave } = useConnectivity();
   const text = useJournalText();
   const add = useServerAction(addJournalEntryAction);
   const update = useServerAction(updateJournalEntryAction);
@@ -63,7 +65,9 @@ export function JournalSection({ gameId, entries, today }: JournalSectionProps) 
 
   return (
     <>
-      <JournalList entries={entries} today={today} onAdd={() => openDialog(null)} onEdit={openDialog} onRemove={setRemoving} />
+      <JournalList entries={entries} today={today} onAdd={() => openDialog(null)} onEdit={openDialog} onRemove={setRemoving}
+        disabled={!canSave}
+      />
 
       {editing ? (
         <JournalEntryDialog

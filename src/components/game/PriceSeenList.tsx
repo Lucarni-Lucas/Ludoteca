@@ -15,10 +15,11 @@ type PriceSeenListProps = Readonly<{
   onAdd: () => void;
   onEdit: (seen: PriceSeen) => void;
   onRemove: (seen: PriceSeen) => void;
+  disabled?: boolean;
 }>;
 
 /** Lo anotado de un juego, lo más reciente primero, con el estilo de la lista de copias. */
-export function PriceSeenList({ prices, today, onAdd, onEdit, onRemove }: PriceSeenListProps) {
+export function PriceSeenList({ prices, today, onAdd, onEdit, onRemove, disabled = false }: PriceSeenListProps) {
   const t = useTranslations("game.buy");
   const text = usePriceSeenText();
 
@@ -46,6 +47,7 @@ export function PriceSeenList({ prices, today, onAdd, onEdit, onRemove }: PriceS
               ) : null}
               <button
                 type="button"
+                disabled={disabled}
                 className={controls.ghost}
                 aria-label={t("editLabel", { store: seen.storeName })}
                 onClick={() => onEdit(seen)}
@@ -54,6 +56,7 @@ export function PriceSeenList({ prices, today, onAdd, onEdit, onRemove }: PriceS
               </button>
               <button
                 type="button"
+                disabled={disabled}
                 className={controls.ghost}
                 aria-label={t("removeLabel", { store: seen.storeName })}
                 onClick={() => onRemove(seen)}
@@ -64,7 +67,7 @@ export function PriceSeenList({ prices, today, onAdd, onEdit, onRemove }: PriceS
           </div>
         );
       })}
-      <button type="button" className={controls.dashed} onClick={onAdd}>
+      <button type="button" disabled={disabled} className={controls.dashed} onClick={onAdd}>
         <PlusIcon size={PLUS_ICON_SIZE} />
         {t("add")}
       </button>

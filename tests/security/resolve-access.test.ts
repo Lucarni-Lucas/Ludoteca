@@ -54,3 +54,35 @@ describe("resolveAccess", () => {
     expect(decision).toMatchObject({ action: "redirect" });
   });
 });
+
+describe("resolveAccess con las rutas de la app instalable", () => {
+  it.each(["/serwist/sw.js", "/manifest.webmanifest", "/offline", "/icon/192", "/icon/512", "/icon/maskable", "/apple-icon"])(
+    "deja pasar %s sin sesión",
+    (pathname) => {
+      const request = { pathname, search: "", hasSession: false };
+
+      const decision = resolveAccess(request);
+
+      expect(decision).toEqual({ action: "allow" });
+    },
+  );
+
+  it.each(["/offline/algo", "/manifest.webmanifest.json", "/serwist/otro.js"])(
+    "sigue pidiendo sesión para %s, que solo se parece",
+    (pathname) => {
+      const request = { pathname, search: "", hasSession: false };
+
+      const decision = resolveAccess(request);
+
+      expect(decision).toMatchObject({ action: "redirect" });
+    },
+  );
+
+  it("sigue mandando a la Biblioteca a quien abre /login con sesión", () => {
+    const request = { pathname: "/login", search: "", hasSession: true };
+
+    const decision = resolveAccess(request);
+
+    expect(decision).toEqual({ action: "redirect", location: "/library" });
+  });
+});

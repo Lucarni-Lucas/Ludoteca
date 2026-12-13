@@ -10,3 +10,8 @@
     padding: var(--space-36) var(--page-gutter) var(--space-64);
   }
 }
+
+/* El envoltorio existe siempre, para no desmontar la pantalla al ocultarla, pero no cuenta en el armado. */
+.content {
+  display: contents;
+}

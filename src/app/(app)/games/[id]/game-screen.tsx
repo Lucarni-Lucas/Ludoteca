@@ -14,6 +14,7 @@ import { StatusCard } from "@/components/status/StatusCard";
 import { StatusDialog } from "@/components/status/StatusDialog";
 import { HELP } from "@/components/ui/help-texts";
 import { HelpTip } from "@/components/ui/HelpTip";
+import { useConnectivity } from "@/hooks/use-connectivity";
 import { useServerAction } from "@/hooks/use-server-action";
 import { effectiveCover, effectiveEndless, isManual, type LibraryGame } from "@/model/game/library-game";
 import type { Reason } from "@/model/status/reason";
@@ -73,6 +74,7 @@ export function GameScreen({
   abandon,
 }: GameScreenProps) {
   const t = useTranslations("game");
+  const { canSave } = useConnectivity();
   const [statusOpen, setStatusOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [playedOpen, setPlayedOpen] = useState(false);
@@ -158,7 +160,12 @@ export function GameScreen({
             {buy}
           </div>
           <div className={styles.facts}>
-            <GameFacts game={game} onEdit={() => setEditOpen(true)} onEditPlayed={() => setPlayedOpen(true)} />
+            <GameFacts
+              game={game}
+              onEdit={() => setEditOpen(true)}
+              onEditPlayed={() => setPlayedOpen(true)}
+              disabled={!canSave}
+            />
           </div>
         </div>
 
@@ -172,13 +179,21 @@ export function GameScreen({
                 <HelpTip help={HELP.manual} />
               </span>
             ) : null}
-            <GameHeaderFacts game={game} onEdit={() => setEditOpen(true)} onEditPlayed={() => setPlayedOpen(true)} />
+            <GameHeaderFacts
+              game={game}
+              onEdit={() => setEditOpen(true)}
+              onEditPlayed={() => setPlayedOpen(true)}
+              disabled={!canSave}
+            />
             {tags}
           </div>
 
           <div className={styles.cards}>
             <div className={styles.status}>
-              <StatusCard status={game.status} hundredPercent={game.hundredPercent ?? false} statusSince={game.statusSince} onChange={() => setStatusOpen(true)} />
+              <StatusCard status={game.status} hundredPercent={game.hundredPercent ?? false} statusSince={game.statusSince}
+                onChange={() => setStatusOpen(true)}
+                disabled={!canSave}
+              />
             </div>
             <div className={styles.score}>
               <ScoreControl
@@ -186,6 +201,7 @@ export function GameScreen({
                 showLabel={showScoreLabel}
                 errorMessage={setScore.errorMessage}
                 onSave={(score) => void setScore.run(game.id, score)}
+                disabled={!canSave}
               />
             </div>
           </div>

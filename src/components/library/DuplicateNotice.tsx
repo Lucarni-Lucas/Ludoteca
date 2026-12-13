@@ -16,6 +16,8 @@ type DuplicateNoticeProps = Readonly<{
   pending: boolean;
   errorMessage: string | null;
   onStop: (games: readonly DuplicateGame[]) => void;
+  /** Sin conexión: la lista se ve, pero «No avisar más» no anda. */
+  disabled?: boolean;
 }>;
 
 function DuplicateItem({
@@ -55,7 +57,7 @@ function DuplicateItem({
 }
 
 /** Un solo aviso plegado para todos los repetidos (`06` design.md §10); sin repetidos no se muestra. */
-export function DuplicateNotice({ duplicates, pending, errorMessage, onStop }: DuplicateNoticeProps) {
+export function DuplicateNotice({ duplicates, pending, errorMessage, onStop, disabled = false }: DuplicateNoticeProps) {
   const t = useTranslations("library.duplicates");
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
@@ -86,13 +88,13 @@ export function DuplicateNotice({ duplicates, pending, errorMessage, onStop }: D
         <div id={listId} className={styles.details}>
           <ul className={styles.list}>
             {duplicates.map((game) => (
-              <DuplicateItem key={game.id} game={game} pending={pending} onStop={() => onStop([game])} />
+              <DuplicateItem key={game.id} game={game} pending={disabled || pending} onStop={() => onStop([game])} />
             ))}
           </ul>
           <button
             type="button"
             className={`${controls.secondary} ${styles.stopAll}`}
-            disabled={pending}
+            disabled={disabled || pending}
             onClick={() => onStop(duplicates)}
           >
             {t("stopAll")}

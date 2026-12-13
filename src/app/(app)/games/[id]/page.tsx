@@ -15,6 +15,7 @@ import { BuySection } from "./buy-section";
 import { DuplicateWarningSection } from "./duplicate-warning-section";
 import { GameScreen } from "./game-screen";
 import { JournalSection } from "./journal-section";
+import { RememberGameDetail } from "./remember-game-detail";
 import { ReviewSection } from "./review-section";
 import { TagsSection } from "./tags-section";
 
@@ -53,6 +54,7 @@ export default async function GamePage({ params, searchParams }: GamePageProps) 
 
   return (
     <StatusNamesProvider statuses={statusGroups.flatMap(({ statuses }) => statuses)}>
+      <RememberGameDetail gameId={game.id} journal={journal} review={game.review ?? null} />
       <GameScreen
         game={game}
         statusGroups={statusGroups}

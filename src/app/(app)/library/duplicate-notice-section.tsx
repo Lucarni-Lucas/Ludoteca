@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { DuplicateNotice } from "@/components/library/DuplicateNotice";
 import { Toast } from "@/components/ui/Toast";
+import { useConnectivity } from "@/hooks/use-connectivity";
 import { useServerAction } from "@/hooks/use-server-action";
 import { useToast } from "@/hooks/use-toast";
 import type { DuplicateGame } from "@/model/copy/duplicate";
@@ -15,6 +16,7 @@ type DuplicateNoticeSectionProps = Readonly<{ duplicates: readonly DuplicateGame
 /** Los duplicados se calculan en el servidor sobre toda la biblioteca: el aviso no cambia al filtrar. */
 export function DuplicateNoticeSection({ duplicates }: DuplicateNoticeSectionProps) {
   const t = useTranslations("library.duplicates");
+  const { canSave } = useConnectivity();
   const stop = useServerAction(stopDuplicateWarningAction);
   const toast = useToast();
 
@@ -33,6 +35,7 @@ export function DuplicateNoticeSection({ duplicates }: DuplicateNoticeSectionPro
         pending={stop.pending}
         errorMessage={stop.errorMessage}
         onStop={(games) => void stopWarning(games)}
+        disabled={!canSave}
       />
       <Toast message={toast.message} onExpire={toast.clear} />
     </>

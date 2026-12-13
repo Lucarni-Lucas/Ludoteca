@@ -19,6 +19,8 @@ type CopyListProps = Readonly<{
   onMarkLost: (copy: Copy) => void;
   onRecover: (copy: Copy) => void;
   onRemove: (copy: Copy) => void;
+  /** Sin conexión: las copias se ven, pero no se cambian. */
+  disabled?: boolean;
 }>;
 
 function CopyDetail({ copy }: Readonly<{ copy: Copy }>) {
@@ -39,7 +41,7 @@ function CopyDetail({ copy }: Readonly<{ copy: Copy }>) {
   );
 }
 
-export function CopyList({ copies, onAdd, onMarkLost, onRecover, onRemove }: CopyListProps) {
+export function CopyList({ copies, onAdd, onMarkLost, onRecover, onRemove, disabled = false }: CopyListProps) {
   const t = useTranslations("copy");
 
   return (
@@ -58,12 +60,12 @@ export function CopyList({ copies, onAdd, onMarkLost, onRecover, onRemove }: Cop
           </div>
           <div className={styles.actions}>
             {isLost(copy) ? (
-              <button type="button" className={controls.ghost} onClick={() => onRecover(copy)}>
+              <button type="button" disabled={disabled} className={controls.ghost} onClick={() => onRecover(copy)}>
                 {t("recover")}
               </button>
             ) : (
               <span className={controls.withHelp}>
-                <button type="button" className={controls.ghost} onClick={() => onMarkLost(copy)}>
+                <button type="button" disabled={disabled} className={controls.ghost} onClick={() => onMarkLost(copy)}>
                   {t("markLost")}
                 </button>
                 <HelpTip help={HELP.lost} />
@@ -71,6 +73,7 @@ export function CopyList({ copies, onAdd, onMarkLost, onRecover, onRemove }: Cop
             )}
             <button
               type="button"
+              disabled={disabled}
               className={controls.ghost}
               aria-label={t("removeLabel", { store: copy.storeName })}
               onClick={() => onRemove(copy)}
@@ -80,7 +83,7 @@ export function CopyList({ copies, onAdd, onMarkLost, onRecover, onRemove }: Cop
           </div>
         </div>
       ))}
-      <button type="button" className={controls.dashed} onClick={onAdd}>
+      <button type="button" disabled={disabled} className={controls.dashed} onClick={onAdd}>
         <PlusIcon size={PLUS_ICON_SIZE} />
         {t("addAnother")}
       </button>
