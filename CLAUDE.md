@@ -55,6 +55,7 @@ src/
   hooks/                     estado y llamadas a Server Actions
   styles/                    tokens.css y estilos globales
   security/                  sesión y cliente de Supabase Auth
+  device/                    IndexedDB, Cache Storage y almacenamiento persistente del navegador; solo lo usan los hooks
   config/                    variables de entorno validadas con Zod
   shared/                    AppError, formato de error, logger, clock
 tests/                       copia la estructura de src/; e2e en tests/e2e/
@@ -73,7 +74,7 @@ Reglas verificables:
 - Los servicios reciben sus dependencias por parámetro: `createGameService({ gameRepo, igdb, clock })`. Nada de importar instancias globales dentro de un servicio.
 - Las fechas de «hoy» salen de `clock` (`shared/`), nunca de `new Date()` en `model/` ni en `service/`.
 
-Contextos: carpetas dentro de cada capa, con un sustantivo del dominio en inglés y en singular (`game`, `copy`, `store`, `status`, `journal`, `subscription`, `notification`, `import`, `account`). Un contexto aparece solo en las capas donde tiene archivos. `adapter/` se organiza por proveedor, no por contexto. `shared/`, `config/` y `security/` son transversales.
+Contextos: carpetas dentro de cada capa, con un sustantivo del dominio en inglés y en singular (`game`, `copy`, `store`, `status`, `journal`, `subscription`, `notification`, `import`, `account`, `device`). Un contexto aparece solo en las capas donde tiene archivos. `adapter/` se organiza por proveedor, no por contexto. `shared/`, `config/`, `security/` y `device/` son transversales. `device/` no entra en `persistence/`, que es la base del servidor y la usa solo `service/`.
 
 El árbol no es una lista cerrada: se puede proponer una carpeta nueva, pero se espera el aval antes de crearla.
 
