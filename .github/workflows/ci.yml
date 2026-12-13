@@ -1,18 +1,18 @@
 name: CI
 
+# Corre en cada PR a main y a mano. No en el push a main: lo que llega a main ya pasó por el PR.
 on:
-  push:
-    branches: [main]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-# Valores de ejemplo: el build valida la forma de las variables, y ningún paso se conecta a servicios reales.
-env:
-  NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_example
-  DATABASE_URL: postgresql://postgres:password@localhost:5432/postgres
+# Un push nuevo al PR cancela la corrida anterior, que ya no sirve.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
@@ -27,4 +27,13 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      # Compila la app con `next build` y las variables de los servidores falsos: también comprueba que el build anda.
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
