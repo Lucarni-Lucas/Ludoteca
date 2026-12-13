@@ -13,6 +13,8 @@ Cómo anotar: una línea por cosa, en la sección de su pantalla, con qué pasa 
 - Importar está escondido: se llega desde Ajustes o desde Tiendas. → Ponerlo en la navegación de arriba (y en la de abajo del celu), junto a Biblioteca y Tiendas.
 - A Ajustes solo se llega desde el círculo con la inicial. → Un botón con un engranaje en la barra de arriba, junto a Biblioteca, ¿Lo tengo?, etc.
 - Idea para después de que la prueben otras personas: renombrar las etiquetas del puntaje («Excelente» → «Joya»). Se sacó de `07` por ahora.
+- Buscador de la barra de arriba (el que está en todas las pestañas): hoy no sugiere nada mientras escribís. → Al escribir, hasta 3 juegos de tu biblioteca (tocar uno abre su ficha). Si lo que buscás no está en tu biblioteca, hasta 3 resultados de IGDB, cada uno con un «+» verde a la derecha que abre el formulario de agregar juego como ventana, en la misma pestaña donde estés. No filtra la grilla: eso lo hace el buscador propio de la Biblioteca. (A definir: si los de IGDB aparecen solo cuando no hay coincidencias en tu biblioteca o siempre debajo.)
+- Prueba de claridad, también para el diseño en Claude Design: poner la interfaz en un idioma que no conocés y ver si los botones y los símbolos alcanzan para entender qué hace cada cosa. No es la prueba definitiva, pero si más o menos la pasa, va por buen camino.
 - Nombre visible, ícono y dirección más propios: un nombre simple, atrapante y fácil de recordar, y un ícono que lo represente. El proyecto y el repo siguen llamándose Ludoteca. → Si la dirección sigue siendo gratis, es un subdominio nuevo de `vercel.app`; un dominio propio se paga.
 
 ## Biblioteca (`/library`)
@@ -21,6 +23,7 @@ Cómo anotar: una línea por cosa, en la sección de su pantalla, con qué pasa 
 
 - Las etiquetas de copias de cada tarjeta ocupan distinto alto según cuántas tiendas tenga el juego, y la grilla queda despareja. → En vez de listar las tiendas: «Sin copias» o «N copias», y al dejar el mouse encima (o tocar, en el celu) aparece una ventanita con dónde las tenés.
 - El bloque «Dónde comprarlo» debajo de la tarjeta ocupa mucho y deja las filas de la grilla con separaciones distintas. → En la tarjeta, solo un ícono chico de carrito en la misma fila de etiquetas (sin sumar alto), y al pasar el mouse (o tocar, en el celu) aparece una ventanita con dónde comprarlo y el precio. Completo, en la ficha y en «¿Lo tengo?».
+- La etiqueta del puntaje («6.2/10 · Pasable») le come lugar al título en la tarjeta («Petit Pla...»). Que se corten los nombres muy largos está bien, pero el puntaje y su etiqueta no tienen que ocupar todo el espacio.
 - Hay tarjetas donde el estado y las horas no entran en el mismo renglón (por ejemplo «Quiero jugarlo» y «Sin empezar» en Limbo). → Todas las tarjetas con la misma estructura y el mismo alto.
 
 ## Ficha de un juego (`/games/[id]`)
