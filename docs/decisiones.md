@@ -32,7 +32,7 @@ Lo que se decidió en la etapa técnica (5 y 6 de noviembre de 2026), sobre lo q
 | 6 | `06-lo-tengo` | «¿Lo tengo?», aviso de duplicados y «dónde comprarlo». |
 | 7 | `07-diario-y-estados-propios` | Diario con sesiones y notas, horas jugadas, formulario al abandonar, estados y motivos editables, reseña, etiquetas y etiquetas del puntaje. |
 | 8 | `08-pwa` | App instalable y lectura sin conexión. |
-| 9 | `09-suscripciones-y-avisos` | Suscripciones, totales por moneda, avisos por notificación y mail. |
+| 9 | `09-suscripciones-y-avisos` | Suscripciones, totales por moneda y avisos por notificación. Sin mails hasta tener dominio propio. |
 | 10 | `10-rediseno` | Rediseño de la interfaz y la navegación con todas las pantallas ya construidas, a partir de `docs/ux-pendientes.md` y de un diseño nuevo. Nombre visible, ícono y dirección nuevos; el proyecto y el repo siguen llamándose Ludoteca. El cambio se escribe cuando esté el diseño. |
 | 11 | `11-mcp` | Un servidor MCP de Ludoteca para usarla desde cualquier IA que acepte MCP remoto (Claude, ChatGPT, Cursor y otras): consultar la biblioteca y hacer cambios hablando. Vive en la misma app de Vercel (`mcp-handler`) y llama a los mismos servicios que las pantallas. El usuario entra con su cuenta de Ludoteca a través del servidor OAuth 2.1 de Supabase, que en diciembre de 2026 está en beta y es gratis: confirmar que siga gratis antes de arrancar. Primero leer y agregar; las acciones que borran quedan afuera. El cambio se escribe después del rediseño. |
 
@@ -88,7 +88,7 @@ Todo con planes gratis.
 | Tareas programadas | Cron de Vercel, una vez por día (precisión de ±59 min). Como usa la base todos los días, también evita que Supabase pause el proyecto por inactividad. |
 | App instalable y sin conexión (desde `08`) | Manifest e íconos generados por Next. Service worker con Serwist en su integración de Turbopack (`@serwist/turbopack`): guarda al instalar los archivos de `/_next/static` y la página `/offline`, pide siempre las pantallas a la red con un tiempo máximo y guarda las portadas vistas. La copia de la biblioteca vive en IndexedDB y baja de `/api/offline/snapshot`. |
 | Notificaciones | Web Push (VAPID). En iPhone solo funcionan con la app instalada. |
-| Mails | Resend (plan gratis). |
+| Mails | Ninguno por ahora. Resend gratis sin dominio propio solo manda a la casilla de su propia cuenta, y un dominio cuesta plata. Los avisos por mail vuelven con Resend cuando haya dominio propio (ver `10-rediseno`). |
 | Catálogo | IGDB, siempre desde el servidor: no acepta llamadas desde el navegador. Token de Twitch guardado y límite de 4 consultas por segundo. |
 | Steam | Steam Web API oficial (`GetOwnedGames`: juegos y horas). |
 
@@ -106,7 +106,7 @@ Vercel / Next.js
    ├─ /api/cron/steam-sync → cron diario: sincroniza Steam (05)
    └─ cron diario  → avisos de cobros y vencimientos, gratis de Epic (09)
    ▼
-Supabase: Postgres · Auth · Storage        Web Push · Resend
+Supabase: Postgres · Auth · Storage        Web Push
 ```
 
 **La biblioteca entera vive en el cliente.** Son cientos o pocos miles de juegos, así que filtros, orden y «¿Lo tengo?» se calculan en memoria, con las mismas funciones del modelo que usa el servidor.
@@ -174,7 +174,7 @@ price_seen          dónde comprarlo: library_game_id, store_id (lo único oblig
 subscription        name, price, currency, period_months, renews,
                     next_charge_on, expires_on, started_on, ended_on
 
-user_settings       idioma, show_score_label (etiquetas del puntaje prendidas), días de aviso, canal y avisos prendidos
+user_settings       idioma, show_score_label (etiquetas del puntaje prendidas), días de aviso y avisos prendidos
 push_subscription   una por dispositivo
 notification_log    avisos ya mandados (para que el cron no los repita)
 store_connection    una cuenta por tienda y usuario: store_id, account_id (SteamID64), last_synced_at,

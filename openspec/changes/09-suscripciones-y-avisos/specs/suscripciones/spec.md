@@ -1,15 +1,19 @@
 ## Purpose
 
-Seguir lo que el usuario paga en suscripciones de juegos, lo que está por vencer y cuánto las usa, y registrar qué juegos pierde cuando una termina.
+Seguir lo que el usuario paga en suscripciones de juegos y lo que está por vencer, y registrar qué juegos pierde cuando una termina.
 
 ## ADDED Requirements
 
 ### Requirement: Suscripciones que se renuevan
-El sistema SHALL permitir cargar una suscripción que se renueva con nombre, precio, moneda (código de 3 letras), cada cuánto se cobra (mensual, trimestral, semestral o anual) y fecha del próximo cobro.
+El sistema SHALL permitir cargar una suscripción que se renueva con nombre, precio, moneda, cada cuánto se cobra (mensual, trimestral, semestral o anual) y fecha del próximo cobro. La moneda se elige con el mismo selector que «Dónde comprarlo». El campo del precio aclara que va el precio final que se cobra, con impuestos.
 
 #### Scenario: Game Pass mensual
 - **WHEN** el usuario carga Game Pass a ARS 1000 por mes, con próximo cobro el 18 nov
 - **THEN** aparece en «Se renuevan solas» con «Cobra el 18 nov»
+
+#### Scenario: Precio con impuestos
+- **WHEN** el usuario carga el precio de una suscripción
+- **THEN** el campo dice «El precio final que te cobran, con impuestos»
 
 ### Requirement: Próximo cobro automático
 Cuando pasa la fecha de cobro de una suscripción que se renueva, el sistema SHALL mover el próximo cobro un período hacia adelante.
@@ -55,22 +59,19 @@ Arriba de la pantalla, el sistema SHALL mostrar el total por mes de cada moneda,
 - **THEN** ve el total por moneda, «Próximo cobro: Game Pass · 18 nov» y «Próximo vencimiento: Ubisoft+ · 22 nov»
 
 ### Requirement: Copias de una suscripción
-Una copia de tipo Suscripción SHALL poder vincularse a una suscripción del usuario.
+Una copia de tipo Suscripción SHALL poder vincularse a una suscripción del usuario, desde la copia o desde la suscripción. En la suscripción, «Vincular juegos» lista las copias vigentes de tipo Suscripción que no están vinculadas a ninguna, para tildar varias de una vez, sin ninguna tildada de antemano. Si no hay ninguna para vincular, la suscripción lo dice en lugar de mostrar el botón.
 
 #### Scenario: Vincular una copia
 - **WHEN** el usuario vincula la copia de Forza Horizon 5 a su suscripción Game Pass
 - **THEN** Forza Horizon 5 figura entre los juegos de Game Pass
 
-### Requirement: Uso del mes
-Cada suscripción que se renueva SHALL mostrar cuántas horas jugó el usuario este mes con sus juegos vinculados, según las sesiones del diario. Si no jugó nada, MUST decirlo en ámbar.
+#### Scenario: Vincular varias
+- **WHEN** el usuario toca «Vincular juegos» en Game Pass, tilda Forza Horizon 5 y Hi-Fi Rush y confirma
+- **THEN** los dos figuran entre los juegos de Game Pass y ya no aparecen en la lista para vincular
 
-#### Scenario: Uso con sesiones
-- **WHEN** este mes el usuario registró sesiones por 6 h en juegos de Game Pass
-- **THEN** Game Pass muestra «Este mes jugaste 6 h con juegos de Game Pass»
-
-#### Scenario: Sin uso
-- **WHEN** este mes no hay sesiones en juegos de Humble Choice
-- **THEN** Humble Choice muestra en ámbar «Este mes no jugaste nada de lo que te dio»
+#### Scenario: Nada para vincular
+- **WHEN** todas las copias de tipo Suscripción del usuario ya están vinculadas
+- **THEN** Game Pass dice «No tenés copias de tipo Suscripción sin vincular» y no muestra «Vincular juegos»
 
 ### Requirement: Terminar una suscripción
 Al terminar una suscripción, o al pasar la fecha de vencimiento de una que no se renueva, el sistema SHALL marcar sus copias vinculadas como «Ya no lo tengo» con el motivo «Terminó la suscripción» y pasarla a «Terminadas».

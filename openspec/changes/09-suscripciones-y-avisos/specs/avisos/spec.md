@@ -1,22 +1,26 @@
 ## Purpose
 
-Avisar al usuario, por notificación o por mail, de cobros, vencimientos y juegos deseados que están gratis, según cómo lo configure.
+Avisar al usuario, con notificaciones, de cobros, vencimientos y juegos deseados que están gratis, según cómo lo configure.
 
 ## ADDED Requirements
 
 ### Requirement: Configuración de avisos
-El sistema SHALL permitir elegir cuántos días antes de cada cobro avisar (por defecto 3), cuántos días antes de cada vencimiento (por defecto 7) y por qué medio: Notificación (por defecto), Mail o Las dos.
+Ajustes SHALL tener una sección «Avisos» donde el usuario elige cuántos días antes de cada cobro avisar (por defecto 3) y cuántos días antes de cada vencimiento (por defecto 7). Los avisos llegan como notificación a los dispositivos donde el usuario los activó.
 
-#### Scenario: Cambiar el medio
-- **WHEN** el usuario elige «Las dos»
-- **THEN** los avisos siguientes le llegan por notificación y por mail
+#### Scenario: Cambiar los días
+- **WHEN** el usuario pone 5 días para los cobros y Game Pass cobra el 18 nov
+- **THEN** el aviso de ese cobro llega el 13 nov
 
 ### Requirement: Aviso de cobro
-El sistema SHALL avisar una sola vez por cada cobro, el día que falten los días configurados.
+El sistema SHALL avisar una sola vez por cada cobro, el día que falten los días configurados, con el precio cargado.
 
 #### Scenario: Tres días antes
-- **WHEN** el aviso de cobro es de 3 días y Game Pass cobra el 18 nov
-- **THEN** el 15 nov llega «Game Pass te cobra en 3 días» y no se repite
+- **WHEN** el aviso de cobro es de 3 días y Game Pass, a ARS 1000 por mes, cobra el 18 nov
+- **THEN** el 15 nov llega «Game Pass te cobra ARS 1000 en 3 días» y no se repite
+
+#### Scenario: Cobro sin precio
+- **WHEN** corresponde avisar el cobro de una suscripción sin precio cargado
+- **THEN** llega «Game Pass te cobra en 3 días»
 
 ### Requirement: Aviso de vencimiento
 El sistema SHALL avisar una sola vez por cada vencimiento de una suscripción que no se renueva, el día que falten los días configurados.
@@ -25,12 +29,12 @@ El sistema SHALL avisar una sola vez por cada vencimiento de una suscripción qu
 - **WHEN** el aviso de vencimiento es de 7 días y Ubisoft+ vence el 22 nov
 - **THEN** el 15 nov llega «Ubisoft+ vence en 7 días y no se renueva»
 
-### Requirement: Precisión de los avisos
-Los avisos SHALL revisarse una vez por día: llegan el día que corresponde, pero no a una hora exacta.
+### Requirement: Horario de los avisos
+Los avisos SHALL revisarse una vez por día, a la mañana de Argentina: llegan el día que corresponde, cerca de las 10 h, nunca de noche.
 
 #### Scenario: Hora del aviso
 - **WHEN** corresponde avisar un cobro un día dado
-- **THEN** el aviso llega en algún momento de ese día
+- **THEN** el aviso llega esa mañana, entre las 9 y las 11 h de Argentina
 
 ### Requirement: Interruptores de avisos
 El sistema SHALL ofrecer interruptores para «Antes de agregar algo que ya tenés», apagado por defecto, y «Juegos que querés y están gratis», prendido por defecto. «Bajadas de precio» MUST verse deshabilitado, con la etiqueta «Próximamente».
@@ -40,7 +44,7 @@ El sistema SHALL ofrecer interruptores para «Antes de agregar algo que ya tené
 - **THEN** «Antes de agregar algo que ya tenés» está apagado y «Juegos que querés y están gratis», prendido
 
 ### Requirement: Aviso antes de agregar algo que ya tenés
-Con el interruptor «Antes de agregar algo que ya tenés» prendido, al agregar una copia propia a un juego que ya es propio, el sistema SHALL avisar dónde lo tiene y pedir confirmación.
+Con el interruptor «Antes de agregar algo que ya tenés» prendido, cuando el usuario agrega a mano una copia propia a un juego que ya es propio, el sistema SHALL avisar dónde lo tiene y pedir confirmación. No pregunta en la importación ni en la sincronización, ni en los juegos donde el usuario apagó «Avisar si está repetido».
 
 #### Scenario: Agregar algo que ya tiene
 - **WHEN** el interruptor está prendido y el usuario agrega una copia de Epic a Hades, que ya tiene comprado en Steam
@@ -50,12 +54,20 @@ Con el interruptor «Antes de agregar algo que ya tenés» prendido, al agregar 
 - **WHEN** el interruptor está apagado y el usuario agrega una copia de Epic a Hades
 - **THEN** la copia se agrega sin preguntar
 
+#### Scenario: Importación
+- **WHEN** el interruptor está prendido y una importación suma una copia de Epic a Hades
+- **THEN** la copia se agrega sin preguntar
+
+#### Scenario: Juego con el aviso de repetido apagado
+- **WHEN** el interruptor está prendido, el usuario apagó «Avisar si está repetido» en Stardew Valley y le agrega otra copia propia
+- **THEN** la copia se agrega sin preguntar
+
 ### Requirement: Juegos deseados gratis en Epic
-Una vez por día, el sistema SHALL revisar los juegos gratis de Epic Games y avisar si alguno está en «Quiero jugarlo» o en «Backlog» y el usuario no tiene una copia propia vigente (Comprado, Gratis, Físico u Otro), una sola vez por cada promoción. Una copia Familia o Suscripción no cuenta como propia.
+Una vez por día, el sistema SHALL revisar los juegos gratis de Epic Games y avisar si alguno está en «Quiero jugarlo» o en «Backlog» y el usuario no tiene una copia propia vigente (Comprado, Gratis, Físico u Otro), una sola vez por cada promoción. Una copia Familia o Suscripción no cuenta como propia. El aviso dice hasta cuándo es gratis y abre la página del juego en Epic.
 
 #### Scenario: Juego deseado gratis
-- **WHEN** Frostpunk está en «Backlog» sin copias y aparece entre los gratis de la semana de Epic
-- **THEN** llega «Frostpunk está gratis en Epic Games» una sola vez
+- **WHEN** Frostpunk está en «Backlog» sin copias y aparece entre los gratis de Epic hasta el 18 dic
+- **THEN** llega una sola vez «Frostpunk está gratis en Epic Games hasta el jue 18 dic», y al tocarlo se abre su página en Epic
 
 #### Scenario: Ya lo tiene
 - **WHEN** Hades está en «Quiero jugarlo» con una copia Comprado en Steam y aparece entre los gratis de Epic
@@ -63,18 +75,23 @@ Una vez por día, el sistema SHALL revisar los juegos gratis de Epic Games y avi
 
 #### Scenario: Lo juega por suscripción
 - **WHEN** Forza Horizon 5 está en «Backlog» con una copia Suscripción de Game Pass y aparece entre los gratis de Epic
-- **THEN** llega «Forza Horizon 5 está gratis en Epic Games»
+- **THEN** llega «Forza Horizon 5 está gratis en Epic Games» con hasta cuándo
 
-### Requirement: Permiso de notificaciones
-Para avisar por notificación, el sistema SHALL pedir permiso en el dispositivo. Si el permiso se niega o el dispositivo no lo permite, MUST explicarlo y sugerir el mail.
+### Requirement: Notificaciones en cada dispositivo
+Las notificaciones SHALL activarse en cada dispositivo, desde Ajustes › Avisos, y el permiso del navegador se pide recién al activarlas. Si el dispositivo no las permite o el permiso está negado, MUST explicar qué hacer. Si no están activadas en ningún dispositivo, Ajustes › Avisos lo dice.
+
+#### Scenario: Activar en el celu
+- **WHEN** el usuario toca «Recibir avisos en este dispositivo» en su celu y acepta el permiso
+- **THEN** los avisos le llegan al celu, y a la PC no hasta que los active ahí
 
 #### Scenario: iPhone sin instalar
-- **WHEN** el usuario elige «Notificación» en un iPhone sin haber instalado la app
-- **THEN** ve que en iPhone las notificaciones solo funcionan con la app instalada, y la sugerencia de usar el mail
+- **WHEN** el usuario quiere activar los avisos en un iPhone sin haber instalado la app
+- **THEN** ve que en iPhone las notificaciones solo funcionan con la app instalada, con el acceso a «Instalar la app»
 
-### Requirement: Mails
-Los avisos por mail SHALL enviarse al mail de la cuenta del usuario.
+#### Scenario: Permiso negado
+- **WHEN** el usuario negó el permiso de notificaciones en el navegador
+- **THEN** ve que tiene que volver a permitirlas desde la configuración del navegador para ese sitio
 
-#### Scenario: Aviso por mail
-- **WHEN** el medio elegido es «Mail» y corresponde un aviso de cobro
-- **THEN** el aviso llega al mail con el que el usuario ingresa
+#### Scenario: Ningún dispositivo
+- **WHEN** el usuario no activó los avisos en ningún dispositivo
+- **THEN** Ajustes › Avisos dice «Todavía no activaste los avisos en ningún dispositivo: no te va a llegar ninguno»
