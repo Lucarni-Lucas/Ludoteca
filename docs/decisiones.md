@@ -49,7 +49,7 @@ Nada llega a `main` sin un PR: **rama → PR → CI en el PR → fusionar.**
 
 1. **Rama:** cada etapa o tarea suelta se trabaja en su propia rama.
 2. **PR a `main`:** al terminar, se abre un pull request.
-3. **CI en el PR:** GitHub Actions corre lint, typecheck, Vitest y los e2e de los cuatro proyectos (`mobile-es`, `desktop-es`, `mobile-en`, `desktop-en`) con cada push a la rama del PR, y se puede correr a mano (`workflow_dispatch`). No corre en el push a `main`: lo que llega ahí ya pasó por el PR, y así no corre dos veces. No hay un `next build` aparte: el de los e2e, con las variables de los servidores falsos, ya comprueba que la app compila.
+3. **CI en el PR:** GitHub Actions corre lint, typecheck, Vitest y los e2e de los cuatro proyectos (`mobile-es`, `desktop-es`, `mobile-en`, `desktop-en`) con cada push a la rama del PR, y se puede correr a mano (`workflow_dispatch`). No corre en el push a `main`: lo que llega ahí ya pasó por el PR, y así no corre dos veces. Los e2e se reparten en 4 máquinas en paralelo (`--shard` de Playwright): cada una instala, compila y corre su parte. No hay un `next build` aparte: el de los e2e, con las variables de los servidores falsos, ya comprueba que la app compila. El job «CI completo» espera a lint, typecheck, Vitest y las 4 partes, y queda en verde solo si pasó todo: es el único check que exige la regla de `main`.
 4. **Fusionar:** lo hace el usuario, con el CI en verde. Una etapa se archiva (`/opsx:archive`) dentro de su PR, y el PR se fusiona con el CI en verde después del archivo.
 
 **Migraciones:** la vista previa de Vercel y producción usan la misma base de Supabase. Por eso, si un PR trae migraciones (`drizzle/`), el usuario las corre desde su PC con `npm run db:migrate` (usa `DATABASE_MIGRATION_URL`, que solo está en su `.env.local`) **antes de probar la vista previa del PR y antes de fusionarlo**. Mientras el PR está abierto, producción sigue con el código de `main` sobre la base ya migrada, así que una migración no puede romperlo: suma tablas o columnas, y lo que borra o renombra va en un PR posterior.
@@ -60,7 +60,7 @@ Nada llega a `main` sin un PR: **rama → PR → CI en el PR → fusionar.**
 
 Además de la PC, se trabaja con Claude Code en la nube (claude.ai/code): cada sesión corre en un contenedor descartable con el repo recién clonado.
 
-- **Entorno:** el script de configuración del entorno (en claude.ai/code, menú del entorno › Editar) pone Node 24 por defecto, corre `npm ci` y baja el navegador de Playwright. La red de la nube no deja entrar a `cdn.playwright.dev`, así que el navegador se baja del mismo build de Chrome for Testing en `storage.googleapis.com`.
+- **Entorno:** el script de configuración del entorno (en claude.ai/code, menú del entorno › Editar) pone Node 24 por defecto, corre `npm ci` y `npx playwright install --with-deps chromium`. Para eso el entorno permite `cdn.playwright.dev`, de donde Playwright baja el navegador.
 - **Sin secretos:** la nube no tiene `.env.local` ni claves. Alcanza, porque los tests usan servidores falsos (Auth, IGDB, Steam) y PGlite. Por lo mismo, Claude no puede correr migraciones: las corre el usuario desde su PC.
 - **Ramas:** Claude trabaja en una rama `claude/…`, la sube y abre el PR a `main`. Nunca fusiona ni sube nada directo a `main`.
 - **Lo que se pierde:** el contenedor se borra al terminar la sesión; lo que no esté subido a la rama se pierde.
@@ -84,7 +84,7 @@ Todo con planes gratis.
 | Estilos | CSS Modules + `tokens.css`. Radix sin estilos para la ventana emergente, la barra del puntaje y los interruptores (solo aporta teclado y foco). Sin Tailwind ni librerías de componentes con diseño propio. |
 | Tests | Vitest + React Testing Library + MSW. PGlite (Postgres en memoria, sin Docker) para los tests de repositorios. Playwright para los e2e, a 390 y 1440 px. |
 | Calidad | ESLint estricto + `eslint-plugin-sonarjs`. SonarQube Cloud con el repo público: menos de 10 issues. |
-| CI | GitHub Actions en cada PR a `main` (y a mano): lint, typecheck, Vitest y los e2e, cuyo build comprueba que la app compila (§1, «Ramas, PR y CI»). Deploys de preview en Vercel. |
+| CI | GitHub Actions en cada PR a `main` (y a mano): lint, typecheck, Vitest y los e2e en 4 máquinas, cuyo build comprueba que la app compila (§1, «Ramas, PR y CI»). Deploys de preview en Vercel. |
 | Tareas programadas | Cron de Vercel, una vez por día (precisión de ±59 min). Como usa la base todos los días, también evita que Supabase pause el proyecto por inactividad. |
 | App instalable y sin conexión (desde `08`) | Manifest e íconos generados por Next. Service worker con Serwist en su integración de Turbopack (`@serwist/turbopack`): guarda al instalar los archivos de `/_next/static` y la página `/offline`, pide siempre las pantallas a la red con un tiempo máximo y guarda las portadas vistas. La copia de la biblioteca vive en IndexedDB y baja de `/api/offline/snapshot`. |
 | Notificaciones | Web Push (VAPID). En iPhone solo funcionan con la app instalada. |
