@@ -78,7 +78,7 @@ Una vez por día, el sistema SHALL revisar los juegos gratis de Epic Games y avi
 - **THEN** llega «Forza Horizon 5 está gratis en Epic Games» con hasta cuándo
 
 ### Requirement: Notificaciones en cada dispositivo
-Las notificaciones SHALL activarse en cada dispositivo, desde Ajustes › Avisos, y el permiso del navegador se pide recién al activarlas. Si el dispositivo no las permite o el permiso está negado, MUST explicar qué hacer. Si no están activadas en ningún dispositivo, Ajustes › Avisos lo dice.
+Las notificaciones SHALL activarse en cada dispositivo, desde Ajustes › Avisos, y el permiso del navegador se pide recién al activarlas. Si el dispositivo no las permite o el permiso está negado, MUST explicar qué hacer. Si no están activadas en ningún dispositivo, Ajustes › Avisos lo dice. El usuario MUST poder desactivarlas en un dispositivo y mandarse una notificación de prueba.
 
 #### Scenario: Activar en el celu
 - **WHEN** el usuario toca «Recibir avisos en este dispositivo» en su celu y acepta el permiso
@@ -95,3 +95,11 @@ Las notificaciones SHALL activarse en cada dispositivo, desde Ajustes › Avisos
 #### Scenario: Ningún dispositivo
 - **WHEN** el usuario no activó los avisos en ningún dispositivo
 - **THEN** Ajustes › Avisos dice «Todavía no activaste los avisos en ningún dispositivo: no te va a llegar ninguno»
+
+#### Scenario: Desactivar en un dispositivo
+- **WHEN** el usuario activó los avisos en el celu y en la PC, y los desactiva en la PC
+- **THEN** los avisos siguientes llegan solo al celu
+
+#### Scenario: Notificación de prueba
+- **WHEN** el usuario toca «Mandar una de prueba» en el celu
+- **THEN** le llega al celu «Las notificaciones de Ludoteca andan»

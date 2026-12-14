@@ -85,10 +85,11 @@ Todo con planes gratis.
 | Tests | Vitest + React Testing Library + MSW. PGlite (Postgres en memoria, sin Docker) para los tests de repositorios. Playwright para los e2e, a 390 y 1440 px. |
 | Calidad | ESLint estricto + `eslint-plugin-sonarjs`. SonarQube Cloud con el repo público: menos de 10 issues. |
 | CI | GitHub Actions en cada PR a `main` (y a mano): lint, typecheck, Vitest y los e2e en 4 máquinas, cuyo build comprueba que la app compila (§1, «Ramas, PR y CI»). Deploys de preview en Vercel. |
-| Tareas programadas | Cron de Vercel, una vez por día (precisión de ±59 min). Como usa la base todos los días, también evita que Supabase pause el proyecto por inactividad. |
+| Tareas programadas | Crons de Vercel, cada uno una vez por día (precisión de ±59 min): la sincronización de Steam a las 6 de Argentina (`05`) y los avisos a las 10 (`09`), separados para que la falla de uno no corte el otro. Como usan la base todos los días, también evitan que Supabase pause el proyecto por inactividad. |
 | App instalable y sin conexión (desde `08`) | Manifest e íconos generados por Next. Service worker con Serwist en su integración de Turbopack (`@serwist/turbopack`): guarda al instalar los archivos de `/_next/static` y la página `/offline`, pide siempre las pantallas a la red con un tiempo máximo y guarda las portadas vistas. La copia de la biblioteca vive en IndexedDB y baja de `/api/offline/snapshot`. |
 | Notificaciones | Web Push (VAPID). En iPhone solo funcionan con la app instalada. |
 | Mails | Ninguno por ahora. Resend gratis sin dominio propio solo manda a la casilla de su propia cuenta, y un dominio cuesta plata. Los avisos por mail vuelven con Resend cuando haya dominio propio (ver `10-rediseno`). |
+| Juegos gratis de Epic | El endpoint público y no oficial `freeGamesPromotions` de la tienda de Epic, sin clave; cruza con IGDB por el ID de catálogo de Epic y, si no, por título (`09` design.md §9). |
 | Catálogo | IGDB, siempre desde el servidor: no acepta llamadas desde el navegador. Token de Twitch guardado y límite de 4 consultas por segundo. |
 | Steam | Steam Web API oficial (`GetOwnedGames`: juegos y horas). |
 
@@ -104,9 +105,9 @@ Vercel / Next.js
    ├─ /api/steam   → Steam Web API
    ├─ /api/import  → archivos de IGN y Playnite
    ├─ /api/cron/steam-sync → cron diario: sincroniza Steam (05)
-   └─ cron diario  → avisos de cobros y vencimientos, gratis de Epic (09)
+   └─ /api/cron/notices → cron diario a las 10 de Argentina: avisos de cobros y vencimientos, gratis de Epic (09)
    ▼
-Supabase: Postgres · Auth · Storage        Web Push
+Supabase: Postgres · Auth · Storage        Web Push · Epic (gratis de la semana)
 ```
 
 **La biblioteca entera vive en el cliente.** Son cientos o pocos miles de juegos, así que filtros, orden y «¿Lo tengo?» se calculan en memoria, con las mismas funciones del modelo que usa el servidor.
@@ -149,7 +150,7 @@ copy                cómo lo tenés (de 0 a n por juego)
   única (user_id, store_id, store_game_id): las copias a mano, sin ID, no chocan,
   acquired_on, playtime_minutes (lo que dice la tienda), family_owner,
   subscription_id,
-  lost_at, lost_reason: left_family | subscription_ended | sold | other,
+  lost_at, lost_reason: left_family | subscription_ended | left_catalog | sold | other,
   store_account_id (de qué cuenta de la tienda vino), missing_since (desde cuándo la sincronización no la ve)
 
 store               las conocidas son de todos (user_id vacío); las «otra» son de cada usuario
@@ -171,12 +172,14 @@ journal_entry_reason  los motivos de un abandono, muchos a muchos con reason
 
 library_game        suma review (texto libre) y tags text[] (etiquetas libres; vacío es «sin etiquetas»)
 price_seen          dónde comprarlo: library_game_id, store_id (lo único obligatorio), url, price con su currency, seen_on
-subscription        name, price, currency, period_months, renews,
-                    next_charge_on, expires_on, started_on, ended_on
+subscription        name, description, price, currency, period_months, renews,
+                    next_charge_on, billing_day (el día del mes en que cobra), expires_on, started_on, ended_on
 
-user_settings       idioma, show_score_label (etiquetas del puntaje prendidas), días de aviso y avisos prendidos
-push_subscription   una por dispositivo
-notification_log    avisos ya mandados (para que el cron no los repita)
+user_settings       idioma, show_score_label (etiquetas del puntaje prendidas), charge_notice_days, expiry_notice_days,
+                    warn_before_adding_owned y notify_epic_free (los interruptores)
+push_subscription   una por dispositivo con notificaciones: endpoint (único), p256dh, auth
+notification_log    avisos ya mandados: kind (charge | expiry | epic_free) y notice_key, únicos por usuario,
+                    para que el cron no los repita
 store_connection    una cuenta por tienda y usuario: store_id, account_id (SteamID64), last_synced_at,
                     initial_load_at (primera importación confirmada), last_sync_failed_at, last_sync_failure
                     (unavailable | private), notice_seen_at (el último «Entendido» de lo que sumó la sincronización)
@@ -203,7 +206,7 @@ import_entry        un juego a revisar por cada juego de IGDB (o por fila que no
 6. **Estados con `system_key`:** aunque renombres un estado por defecto, la app sabe cuál es (ej. cuál es «Quiero jugarlo», aunque le cambies el nombre). La clave de «Quiero jugarlo» sigue siendo `wishlist`, aunque ya no sea la wishlist: es un nombre interno. Solo «Abandonado» pregunta por qué, y lo busca por su clave.
 7. **La importación se guarda en tablas aparte** hasta que la confirmás, así la revisión se puede hacer en varias tandas. No hay `import_batch`: la revisión abierta son las filas sin `confirmed_at`, y las confirmadas quedan como historia para reconocerlas al reimportar (`04` design.md §4).
 
-**No se guardan, se calculan:** el veredicto de «¿Lo tengo?», el aviso de duplicado, los totales por moneda, el «vence pronto» y las horas del mes de cada suscripción.
+**No se guardan, se calculan:** el veredicto de «¿Lo tengo?», el aviso de duplicado, los totales por moneda y el «vence pronto» de cada suscripción.
 
 ---
 
@@ -232,7 +235,7 @@ import_entry        un juego a revisar por cada juego de IGDB (o por fila que no
 | Celu | Se agrega un acceso a Ajustes. |
 | Revisión de importación | Pantalla nueva, diseñada en `04-importacion`: `design/Escritorio-Importar.dc.html` y `design/Movil-Importar.dc.html`. Se llega desde Ajustes y desde la biblioteca vacía. |
 | GOG y Microsoft Store | No se sincronizan solas en la v1 (el diseño las mostraba como sincronizadas). GOG entra por la importación de Playnite; Microsoft Store se carga a mano. |
-| Tiendas (desde `05`) | Cuentan solo los juegos visibles: una tienda está en «Importadas o a mano» si tiene al menos un juego que no está oculto. «Sin conectar» son las tiendas conocidas sin juegos visibles, salvo Game Pass, que se maneja en Suscripciones; se muestran como lista, sin acción. Una tienda propia sin juegos visibles no aparece. La sección «Avisos» del diseño llega con `06` y `09`. |
+| Tiendas (desde `05`) | Cuentan solo los juegos visibles: una tienda está en «Importadas o a mano» si tiene al menos un juego que no está oculto. «Sin conectar» son las tiendas conocidas sin juegos visibles, salvo Game Pass, que se maneja en Suscripciones; se muestran como lista, sin acción. Una tienda propia sin juegos visibles no aparece. La sección «Avisos» del diseño no va en Tiendas: los avisos se configuran en Ajustes › Avisos (`09`). |
 | Filtro de tiendas de la biblioteca (desde `05`) | Ofrece las tiendas de los juegos que se ven según «Ocultos»: con «No mostrar», una tienda con todos sus juegos ocultos no aparece. |
 | Sincronización con Steam (desde `05`) | Una vez por día (cron) y con «Sincronizar ahora». Actualiza las horas, avisa los juegos que ya no aparecen sin marcarlos y suma los nuevos en Jugando (si se jugaron en las últimas dos semanas) o Backlog, como «Steam · Comprado». Suma juegos recién con la carga inicial hecha: al confirmar la primera importación de Steam de esa cuenta, o al conectarla o traerla de nuevo sin que quede nada para revisar. El cartel «Confirmá la importación…» aparece solo si falta la carga y hay juegos de Steam esperando en Importar. Nunca cambia tipo, estado, puntaje ni «Oculto», ni toca las copias Familia. Una copia propia nueva vuelve a prender «Avisar si está repetido» en su juego (`06`). Lo que sumó se avisa en Tiendas hasta «Entendido» (`05` design.md). |
 | Fecha en que conseguiste un juego | Opcional: ni Steam ni Playnite la informan. |
@@ -306,7 +309,7 @@ Decisiones chicas que tomé para poder escribir las specs. Si alguna no te cierr
 
 - **Login:** con Google mediante Supabase Auth. El registro queda cerrado a una lista de mails permitidos, porque el modelo es multiusuario pero varios usuarios sigue fuera de alcance.
 - **Duración estimada:** se toma el tiempo «normal» de IGDB. Si IGDB no lo tiene, la duración principal de HowLongToBeat que vino de IGN.
-- **Avisos por defecto:** 3 días antes de cada cobro, 7 días antes de cada vencimiento, por notificación.
+- **Avisos por defecto:** 3 días antes de cada cobro, 7 días antes de cada vencimiento, por notificación (no hay mails). Se configuran en Ajustes › Avisos y las notificaciones se activan en cada dispositivo.
 - **«Vence pronto»:** se marca cuando faltan tantos días como los del aviso de vencimiento o menos.
 - **«Dónde comprarlo»:** el aviso de «puede haber cambiado» aparece cuando el precio tiene más de 30 días.
 - **Aviso de bajadas de precio:** se muestra deshabilitado, como «Próximamente», porque el seguimiento automático de precios está fuera de alcance.
@@ -329,7 +332,7 @@ También queda para después sincronizar solas Epic, GOG o Xbox. Cada una sería
 
 ## 9. Se resuelve dentro de cada cambio, con `/opsx:explore`
 
-- El endpoint de los gratis de Epic y cada cuánto consultarlo (etapa 9).
+- ~~El endpoint de los gratis de Epic y cada cuánto consultarlo (etapa 9).~~ Resuelto en `09-suscripciones-y-avisos` (design.md §9 y §11): `freeGamesPromotions`, una vez por día con el cron de avisos; un juego es gratis si tiene una promoción vigente con `discountPercentage` 0, y su `endDate` dice hasta cuándo.
 - ~~El formato exacto del export de Playnite (etapa 4).~~ Resuelto en `04-importacion` (design.md §5): PlayniteLibraryExporter con `schemaVersion = 1`; cada juego trae `sourceName`, `providerGameId`, `playtimeSeconds` y `releaseDate`, y los de Steam son solo los instalados, con 0 h.
 - ~~El diseño visual de la pantalla de revisión de importación (etapa 4).~~ Resuelto en `04-importacion` (design.md §15): `design/Escritorio-Importar.dc.html` y `design/Movil-Importar.dc.html`.
 - ~~Cómo detectar «solo multijugador» en IGDB (etapa 4).~~ Resuelto en `04-importacion` (design.md §7): IGDB lista modos de juego y ninguno es `single-player`; un juego sin modos cargados no cuenta.

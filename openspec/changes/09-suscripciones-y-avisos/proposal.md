@@ -23,6 +23,12 @@ Las suscripciones se acumulan sin darse cuenta o se vencen sin aviso, y cuando t
 ### Modified Capabilities
 - `copias`: el motivo «Salió del catálogo» en «Ya no lo tengo».
 
+## Fuera de alcance
+
+- Mails (ver Impact).
+- Convertir monedas entre sí y seguir precios solos: «Bajadas de precio» queda como «Próximamente».
+- Borrar una suscripción: se edita o se termina, y una terminada queda en «Terminadas».
+
 ## Impact
 
 - Cron diario de Vercel cerca de las 10 h de Argentina y Web Push (VAPID).
