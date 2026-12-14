@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useId } from "react";
 
 import { useStatusNames } from "@/components/status/status-names";
 
@@ -10,8 +10,11 @@ import styles from "./HelpTip.module.css";
 
 type HelpTipProps = Readonly<{ help: HelpText }>;
 
-/** Marca la ayuda abierta, para que una ventana emergente cierre primero la ayuda con Escape (ver Modal). */
-export const OPEN_HELP_SELECTOR = '[data-help-open="true"]';
+/**
+ * La ayuda abierta, para que una ventana emergente la cierre primero con Escape (ver Modal). Usa `:popover-open`, el
+ * estado del navegador: una marca puesta por React llega después, y un Escape apenas abierta la ayuda cerraba la ventana.
+ */
+export const OPEN_HELP_SELECTOR = "[data-help-tip]:popover-open";
 
 /**
  * Un «?» con el popover nativo: se cierra solo con Escape, tocando afuera o tocando otra vez el «?».
@@ -22,7 +25,6 @@ export function HelpTip({ help }: HelpTipProps) {
   // Una ayuda puede nombrar un estado de fábrica: dice su nombre actual («queda «Jugado»», `07` design.md §17).
   const names = useStatusNames();
   const id = useId();
-  const [open, setOpen] = useState(false);
 
   return (
     <>
@@ -31,13 +33,7 @@ export function HelpTip({ help }: HelpTipProps) {
           ?
         </span>
       </button>
-      <div
-        id={id}
-        popover="auto"
-        className={styles.popover}
-        data-help-open={open}
-        onToggle={(event) => setOpen(event.newState === "open")}
-      >
+      <div id={id} popover="auto" className={styles.popover} data-help-tip="">
         {t(`${help}.text`, names)}
       </div>
     </>
