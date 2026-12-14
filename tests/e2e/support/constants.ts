@@ -33,3 +33,18 @@ export const STEAM_ACCOUNT_PATH = "/__test/account";
 
 /** Una portada que sirve el servidor falso de IGDB, para los e2e de sin conexión (`08`); otra imagen de /covers/ no existe. */
 export const FAKE_COVER_PATH = "/covers/vista.png";
+
+/** Las variables de la app de los e2e: apuntan a los servidores falsos. Las públicas quedan fijas al compilar. */
+export const APP_ENV = {
+  NEXT_PUBLIC_SUPABASE_URL: AUTH_URL,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_e2e",
+  DATABASE_URL: DB_URL,
+  // Como en producción: el pooler de db-server.mts reparte la única conexión de PGlite.
+  DATABASE_POOL_MAX: "10",
+  TWITCH_CLIENT_ID: "cliente-e2e",
+  TWITCH_CLIENT_SECRET: "secreto-e2e",
+  IGDB_API_URL: `${IGDB_URL}/v4`,
+  TWITCH_TOKEN_URL: `${IGDB_URL}/token`,
+  STEAM_API_KEY,
+  STEAM_API_URL: STEAM_URL,
+};

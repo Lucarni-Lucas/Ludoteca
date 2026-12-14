@@ -22,6 +22,7 @@ Este archivo manda sobre la preferencia del agente, los tutoriales y el código 
 - Para arrancar una etapa, `/opsx:propose <nn-nombre>`: genera `design.md` y `tasks.md` del cambio existente. Si hay algo para charlar antes, `/opsx:explore`.
 - Después `/opsx:apply` para implementar y `/opsx:archive` al terminar.
 - Las etapas se hacen en orden (01 → 10) y cada una se archiva antes de empezar la siguiente.
+- **Rama → PR → CI en el PR → fusionar.** Cada etapa o tarea va en su rama y llega a `main` por un PR. El CI corre en el PR; fusiona el usuario, con el CI en verde. El agente nunca fusiona ni sube nada directo a `main`. El detalle, y el trabajo con Claude Code en la nube, está en `docs/decisiones.md` §1.
 
 ## Stack
 
@@ -117,7 +118,7 @@ Qué tests se corren y cuándo:
 
 - **Durante una tarea:** solo los afectados por lo que se tocó. `npx vitest related <archivos tocados> --run` corre los tests que importan esos archivos, directa o indirectamente; `npx vitest run --changed` hace lo mismo con todo lo que no está commiteado. En e2e, solo los specs de las pantallas tocadas: `npx playwright test tests/e2e/<pantalla>.spec.ts`.
 - **Cuando lo tocado no se ve en los imports**, se amplía a mano: una migración o un cambio en `persistence/sql/` corre todos los tests de `tests/persistence/`; un cambio en `config/`, `shared/` o `styles/tokens.css`, toda la suite de Vitest.
-- **Suite completa** (`npm test` y `npm run test:e2e`): solo en el CI, con cada push. El agente no la corre en la PC, tampoco al cerrar una etapa: la etapa se archiva recién con el CI en verde, y si falla se arregla antes.
+- **Suite completa** (`npm test` y `npm run test:e2e`): solo en el CI, que corre con cada push a la rama de un PR a `main`. El agente no la corre, ni en la PC ni en la nube, tampoco al cerrar una etapa: la etapa se archiva dentro de su PR, el PR se fusiona recién con el CI en verde, y si falla se arregla antes.
 
 **REGLA INNEGOCIABLE:** no se modifica ni se borra un test existente sin un «sí» explícito del usuario. Un test que falla se arregla arreglando el código, no el test. Mover un test de carpeta y ajustar solo sus imports no cuenta como modificarlo.
 
@@ -137,6 +138,7 @@ SonarQube Cloud con menos de 10 issues. El código se escribe así desde el prin
 ## VI. Persistencia explícita
 
 - Migraciones generadas con drizzle-kit y versionadas en `drizzle/`. Nunca se edita una migración ya aplicada.
+- Las migraciones las corre el usuario desde su PC (`npm run db:migrate`), antes de probar la vista previa del PR que las trae y antes de fusionarlo: la vista previa y producción comparten la base. El agente no las corre y avisa en el PR que trae migraciones. Mientras el PR está abierto, el código de `main` corre sobre la base migrada: una migración suma, y lo que borra o renombra va en un PR posterior.
 - Nombres de tablas y columnas explícitos, en snake_case. Nada de palabras reservadas de Postgres (`user`, `order`, `group`): se usa `app_user`, `status_group`, etc.
 - Ids uuid. Toda tabla tiene `created_at` y `updated_at`; las de datos de un usuario, `user_id`.
 - SQL crudo (`sql` de Drizzle) solo si de verdad hace falta, avisando y con aprobación antes de escribirlo.
@@ -167,9 +169,9 @@ SonarQube Cloud con menos de 10 issues. El código se escribe así desde el prin
 
 Una tarea o un cambio están terminados cuando:
 
-1. Los tests afectados pasan (ver «Qué tests se corren y cuándo»), con casos felices y de borde, y cada escenario de la spec tiene su test. Al cerrar la etapa, la suite completa pasa en el CI.
+1. Los tests afectados pasan (ver «Qué tests se corren y cuándo»), con casos felices y de borde, y cada escenario de la spec tiene su test. Al cerrar la etapa, la suite completa pasa en el CI del PR.
 2. `npm run lint`, `npm run typecheck` y `npm run build` terminan sin errores.
-3. Los e2e de las pantallas tocadas pasan, a 390 y a 1440 px. Al cerrar la etapa, los e2e completos pasan en el CI.
+3. Los e2e de las pantallas tocadas pasan, a 390 y a 1440 px. Al cerrar la etapa, los e2e completos pasan en el CI del PR.
 4. Cada pantalla tocada se comparó con su `.dc.html` de `design/`.
 5. No aparecen issues nuevos en SonarQube.
 6. Las tareas de `tasks.md` están marcadas.

@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import { clock } from "../../src/shared/clock.ts";
+
 import { expectNoHorizontalScroll, expectNoSpanish, switchToEnglish, translator } from "./support/i18n.ts";
 import { addFromIgdb, gameCard } from "./support/library.ts";
 import { signInAsNewAccount } from "./support/session.ts";
@@ -13,13 +15,14 @@ const en = translator("en");
 
 type Note = Readonly<{ store: string; url?: string; price?: string; currency?: string; seenOn?: string }>;
 
-/** El mismo día de hace dos meses, en el formato del campo de fecha. */
+/**
+ * El mismo día de hace dos meses, en el formato del campo de fecha. Parte del «hoy» de la app (hora de Buenos
+ * Aires), no del de la máquina: en una con UTC, de 21 a 24 h ya es el día siguiente y la app diría «hace 1 mes».
+ */
 function twoMonthsAgo(): string {
-  const today = new Date();
-  const date = new Date(today.getFullYear(), today.getMonth() - MONTHS_AGO, Math.min(today.getDate(), LAST_SAFE_DAY));
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
+  const [year, month, day] = clock.today().split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1 - MONTHS_AGO, Math.min(day, LAST_SAFE_DAY)));
+  return date.toISOString().slice(0, "AAAA-MM-DD".length);
 }
 
 function buySection(page: Page): Locator {
@@ -159,7 +162,9 @@ test.describe("Dónde comprarlo", () => {
   test("no tiene desplazamiento horizontal a 360 px", async ({ page }) => {
     await signInAsNewAccount(page);
     const frostpunk = await addFromIgdb(page, "frost", "Frostpunk");
-    await note(page, frostpunk, { store: "Steam", url: STORE_LINK, price: "1000", currency: "ARS" });
+    const dialog = await note(page, frostpunk, { store: "Steam", url: STORE_LINK, price: "1000", currency: "ARS" });
+    // Navegar antes de que se cierre cortaría la Server Action que guarda.
+    await expect(dialog).toBeHidden();
     await page.setViewportSize({ width: NARROW_WIDTH, height: NARROW_HEIGHT });
 
     await page.goto(frostpunk);

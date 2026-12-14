@@ -35,7 +35,7 @@ Necesitás Node 24.
 | `npm run lint` | ESLint, con las reglas de capas. |
 | `npm run typecheck` | Chequeo de tipos. |
 | `npm test` | Tests de modelo, servicio, repositorios y componentes. No necesitan base ni cuentas. |
-| `npm run test:e2e` | Playwright a 390 y 1440 px. |
+| `npm run test:e2e` | Playwright a 390 y 1440 px. Fuera del CI, si el código no cambió desde el último build de e2e, lo reusa. |
 | `npm run db:generate` | Genera una migración a partir de las tablas de `src/persistence/sql/`. |
 | `npm run db:migrate` | Aplica las migraciones, usando `DATABASE_MIGRATION_URL`. |
 
