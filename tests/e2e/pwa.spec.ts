@@ -327,6 +327,8 @@ test.describe("Sin conexión", () => {
     const seenCover = `${IGDB_URL}${FAKE_COVER_PATH}`;
     const unseenCover = `${IGDB_URL}/covers/nunca-vista.png`;
     await signInAsNewAccount(page);
+    // Se ingresa mientras el service worker se instala: la página que queda al ingresar puede no quedar controlada.
+    await page.goto("/library");
     await waitForServiceWorker(page);
     expect(await loadImage(page, seenCover)).toBeGreaterThan(0);
     await goOffline(page);
