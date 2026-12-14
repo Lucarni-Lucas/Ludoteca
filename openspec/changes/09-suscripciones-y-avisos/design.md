@@ -2,19 +2,21 @@
 
 ## Context
 
-La motivación está en `proposal.md` (Why) y los comportamientos en `specs/suscripciones` y `specs/avisos`. Lo que condiciona el cómo:
+La motivación está en `proposal.md` (Why) y los comportamientos en `specs/suscripciones`, `specs/avisos` y `specs/copias`. Lo que condiciona el cómo:
 
-- **Sin mails.** Al arrancar la etapa, Lucas sacó los mails: los avisos llegan solo por notificación (Web Push). La spec de avisos ya no tiene el medio «Mail / Las dos» ni el requisito «Mails», y suma «Notificaciones en cada dispositivo». Resend no se usa.
-- **Copias.** `copy.kind` ya tiene `subscription` y `copy.lost_reason` ya tiene `subscription_ended` (`02`). `markLost` y `recover` existen en el servicio de copias. Una copia Suscripción hoy no sabe de qué suscripción es.
-- **«¿Lo tengo?» y la propiedad** (`06`): `isOwnCopyKind` y `ownershipVerdict` de `model/copy/` ya dicen qué es una copia propia vigente (Comprado, Gratis, Físico u Otro, sin marca de perdida). Los avisos de Epic y de «antes de agregar» usan esas mismas funciones.
-- **El diario** (`07`): `journal_entry` con `kind = log`, `occurred_on` y `duration_minutes` son las sesiones. Es lo que suma el «Uso del mes».
+- **Sin mails** (`proposal.md`, Impact): los avisos llegan solo por notificación (Web Push) y se configuran en **Ajustes › Avisos**, no en Tiendas ni en Suscripciones.
+- **Copias.** `copy.kind` ya tiene `subscription` y `copy.lost_reason` ya tiene `subscription_ended` (`02`). `markLost` y `recover` existen en el servicio de copias, y el `LostCopyDialog` lista los motivos de `LOST_REASONS`. Una copia Suscripción hoy no sabe de qué suscripción es.
+- **«¿Lo tengo?» y la propiedad** (`06`): `isOwnCopyKind`, `isOwned` y `ownershipVerdict` de `model/copy/` ya dicen qué es una copia propia vigente. Los avisos de Epic y de «antes de agregar» usan esas funciones.
+- **«Avisar si está repetido»** (`06`): `library_game.warn_duplicate`, prendido por defecto, se apaga desde la ficha o el aviso de duplicados y **vuelve a prenderse con cada copia propia nueva**, también desde `addCopy`.
 - **Los estados** se buscan por `system_key` (`WISHLIST_KEY`, `BACKLOG_KEY`), nunca por nombre (`07` design.md, «Función conservada»).
 - **El cron de Steam** (`05`): `GET /api/cron/steam-sync` a las 9 UTC (`vercel.json`), con `CRON_SECRET` comparado en tiempo constante y la ruta exceptuada de la sesión en `security/resolve-access.ts` (`CRON_PATHS`).
-- **La app instalable** (`08`): service worker de Serwist en `src/app/sw.ts`, compilado con esbuild; la detección de iPhone (`isAppleMobile`) y de app instalada (`standalone`) ya existen en `model/device/install-option.ts` y `hooks/use-install-app.tsx`; la sección para instalar vive en Ajustes › Cuenta.
+- **La app instalable** (`08`): service worker de Serwist en `src/app/sw.ts`, compilado con esbuild; la detección de iPhone (`isAppleMobile`) y de app instalada ya existen en `model/device/install-option.ts` y `hooks/use-install-app.tsx`; la sección «Instalar la app» vive en Ajustes › Cuenta (`InstallSection`).
+- **Ajustes** tiene `/settings/statuses` y `/settings/account`, con `SettingsNav` y `useSettingsPage` (que hoy distingue solo esas dos). El diseño de Ajustes (`design/Escritorio-Estados.dc.html`) ya tenía una entrada «Tiendas y avisos».
+- **«Dónde comprarlo»** (`06`) elige la moneda con `CurrencyPicker` (`components/ui/`) y `use-currencies.ts`; el servidor solo exige el código ISO con `assertCurrencyCode`.
 - **`clock`** da el día en la zona de Buenos Aires (`APP_TIME_ZONE`), aunque Vercel corra en UTC.
 - **`user_settings`** tiene una fila por usuario, que no existe hasta que cambia algo: sin fila, todo vale por defecto.
 - **Los e2e** arrancan la app con `next start` y las variables de `APP_ENV` (`tests/e2e/support/constants.ts`), que apuntan a servidores falsos. En la PC de Lucas, Next además lee su `.env.local`: una variable que `APP_ENV` no define sale de ahí.
-- **Pantallas actuales:** `/subscriptions` es un `ComingSoon`; `/stores` no tiene la sección «Avisos» del diseño (`05` la dejó para `06` y `09`).
+- **Pantallas actuales:** `/subscriptions` es un `ComingSoon`.
 
 ### Lo confirmado del endpoint de Epic
 
@@ -22,6 +24,7 @@ La motivación está en `proposal.md` (Why) y los comportamientos en `specs/susc
 
 - La lista está en `data.Catalog.searchStore.elements`. Cada elemento es una oferta: `title`, `id` (la oferta, 32 hexadecimales), `namespace` (el catálogo del producto, 32 hexadecimales), `items[]` (`id` y `namespace` del ítem de catálogo), `offerType` (`BASE_GAME`, `ADD_ON`, `BUNDLE`, `OTHERS`…), `productSlug`, `urlSlug`, `catalogNs.mappings[]` y `offerMappings[]` (`pageSlug` y `pageType`), `keyImages`, `price.totalPrice` y `promotions`.
 - **Hasta cuándo es gratis:** `promotions.promotionalOffers[].promotionalOffers[]` trae las promociones vigentes y `upcomingPromotionalOffers` las próximas, cada una con `startDate`, `endDate` (ISO en UTC, por ejemplo `2023-11-02T15:00:00.000Z`) y `discountSetting.discountPercentage`, que es **el porcentaje que se paga**: `0` es gratis. Un mismo elemento puede tener a la vez una promoción del 50 % y otra del 0 %, así que no alcanza con mirar la primera. `promotions` puede venir `null`, y `price.totalPrice` puede venir vacío, así que el precio no sirve para decidir.
+- **La página del juego:** el `pageSlug` de `offerMappings` (o de `catalogNs.mappings`) con `pageType` `productHome` arma `https://store.epicgames.com/p/<pageSlug>`. `urlSlug` no sirve: a veces es un hexadecimal; `productSlug` a veces viene `null`.
 - Los gratis semanales cambian los jueves a las 15 UTC (las 12 de Argentina). En diciembre Epic suele regalar uno por día, de 16 UTC a 16 UTC; antes de revelarse, esos aparecen como «Mystery Game» solo en `upcomingPromotionalOffers`.
 - **Cómo se cruza con IGDB:** el endpoint no trae ningún ID de Steam ni de IGDB. IGDB guarda en `external_games` (fuente 26, Epic Games Store) el ID de catálogo de Epic, «32 hexadecimales o un UUID, dos filas por juego» (`04` design.md §7, verificado contra IGDB real). Ese ID es el `namespace` o el `id` de `items[]` de este endpoint; cuál de los dos, se verifica en la primera tarea del adapter contra IGDB real (§9). Si ninguno cruza, se cruza por título con las reglas de `04`.
 
@@ -29,17 +32,18 @@ La motivación está en `proposal.md` (Why) y los comportamientos en `specs/susc
 
 **Goals:**
 
-- Las reglas de suscripciones y de avisos, puras en `model/`, probadas sin base ni red: cobros, totales, vencimientos, uso, qué avisar y a quién.
+- Las reglas de suscripciones y de avisos, puras en `model/`, probadas sin base ni red: cobros, totales, vencimientos, qué copias se pueden vincular, qué avisar y a quién.
 - Un aviso nunca sale dos veces: lo garantiza una restricción única en la base, no la memoria del cron.
 - Ninguna corrida de tests ni de e2e puede mandar una notificación de verdad ni pedirle algo a Epic real.
-- La migración solo suma tablas y columnas.
+- La migración solo suma tablas, columnas y un valor de enumerado.
 
 **Non-Goals:**
 
-- Mails, conversión de monedas y «Bajadas de precio» (`proposal.md`, Fuera de alcance).
-- Borrar una suscripción (`proposal.md`).
+- Lo que `proposal.md` deja fuera de alcance: mails, convertir monedas, seguir precios y borrar una suscripción.
+- Las horas jugadas con cada suscripción: la spec de `main` sacó «Uso del mes».
 - Avisar por notificación lo que sumó la sincronización de Steam: sigue en Tiendas (`05` §11).
-- Ver Suscripciones sin conexión: no entra en la copia del dispositivo de `08`.
+- La sección «Avisos» de Tiendas del diseño: los avisos viven en Ajustes › Avisos, y Tiendas no cambia.
+- Ver Suscripciones o Ajustes › Avisos sin conexión: no entran en la copia del dispositivo de `08`.
 - Avisar de juegos gratis en otras tiendas que no sean Epic.
 - Reintentar un aviso que no llegó porque el servicio de notificaciones del navegador falló (§8).
 
@@ -49,19 +53,19 @@ La motivación está en `proposal.md` (Why) y los comportamientos en `specs/susc
 
 | Pantalla | Referencia | Diferencias |
 |---|---|---|
-| Suscripciones (PC y celu) | `design/Escritorio-Suscripciones.dc.html`, `design/Movil-Suscripciones.dc.html` | En «Avisos» no va «Por dónde te avisamos» (Notificación / Mail / Las dos): sin mails, su lugar lo ocupa «Notificaciones en este dispositivo» (§10). El aviso de vencimiento viene en 7 días y no en 30 (spec). La tarjeta de resumen del vencimiento dice «Próximo vencimiento», como la spec, y no «Vence pronto». Cada suscripción que se renueva muestra su uso del mes, también las anuales: en el diseño, Nintendo Switch Online decía «Se cobra una vez por año…» en vez del uso (spec «Uso del mes»). Se suman, sin diseño: el botón «Editar» de cada suscripción, la ventana de agregar y editar (§5), la línea con sus juegos, «Terminar» dentro de la ventana de editar y «Reactivar» en cada terminada (§6). En «Terminadas», cada fila no es un link a «¿Lo tengo?»: muestra nombre, «hasta jun 2023», «1 juego que ya no tenés» y «Reactivar». |
-| Tiendas, sección «Avisos» (PC y celu) | El panel «Avisos» de `design/Escritorio-Tiendas.dc.html` y `design/Movil-Tiendas.dc.html` | Los títulos son los de la spec: «Antes de agregar algo que ya tenés» (el diseño decía «comprar») y «Juegos que querés y están gratis». «Antes de agregar…» viene apagado (el prototipo lo tenía prendido). «Bajadas de precio» va deshabilitado con la etiqueta «Próximamente». Si este dispositivo no tiene las notificaciones activadas, debajo de «Juegos que querés…» va «Para recibirlo, activá las notificaciones en Suscripciones», con el link. |
-| Ficha de un juego, copias | Sin diseño propio; la ventana de copias de `02` | Con el tipo «Suscripción», la ventana de agregar copia suma «¿De qué suscripción?». Cada copia Suscripción de la lista dice de cuál es y ofrece «Vincular» o «Cambiar» (§7). La confirmación «Ya tenés Hades en Steam…» es el `ConfirmDialog` de `02` (§12). |
+| Suscripciones (PC y celu) | `design/Escritorio-Suscripciones.dc.html`, `design/Movil-Suscripciones.dc.html` | Sin la sección «Avisos» (días y «Por dónde te avisamos»): pasa a Ajustes › Avisos. Sin la línea de uso de cada suscripción («Este mes jugaste…» o «Se cobra una vez por año…»): en su lugar va la línea de sus juegos y «Vincular juegos» (§7). La tarjeta de resumen del vencimiento dice «Próximo vencimiento», como la spec, y no «Vence pronto». Se suman, sin diseño: «Editar» en cada suscripción, la ventana de agregar y editar (§5), «Terminar» dentro de la ventana de editar y «Reactivar» en cada terminada (§6). En «Terminadas», cada fila no es un link a «¿Lo tengo?»: muestra nombre, «hasta jun 2023», «1 juego que ya no tenés» y «Reactivar». |
+| Ajustes › Avisos (PC y celu), nueva | El panel «Avisos» de `design/Escritorio-Tiendas.dc.html` y `design/Movil-Tiendas.dc.html` (interruptores) y el de Suscripciones (días) | Una opción nueva de `SettingsNav`, «Avisos», entre «Estados y motivos» y «Cuenta». Tres bloques: «Este dispositivo» (§10), «Cuándo te avisamos» (los dos días, el de vencimiento en 7 y no en 30 como el prototipo) y «Qué te avisamos» (los interruptores). Los títulos son los de la spec: «Antes de agregar algo que ya tenés» (el diseño decía «comprar») y «Juegos que querés y están gratis»; «Antes de agregar…» viene apagado (el prototipo lo tenía prendido); «Bajadas de precio» va deshabilitado con la etiqueta «Próximamente». |
+| Ficha de un juego, copias | Sin diseño propio; la ventana de copias de `02` | Con el tipo «Suscripción», la ventana de agregar copia suma «¿De qué suscripción?». Cada copia Suscripción de la lista dice de cuál es y ofrece «Vincular» o «Cambiar» (§7). El `LostCopyDialog` suma el motivo «Salió del catálogo» (spec `copias`). La confirmación «Ya tenés Hades en Steam…» es el `ConfirmDialog` de `02` (§12). |
 
 ### 2. Rutas, acciones y cron
 
 | Ruta | Contenido |
 |---|---|
 | `/subscriptions` | La pantalla de Suscripciones. `maxDuration = 20`, como las demás con base. Al abrirla, se ponen al día las suscripciones del usuario (§5). |
+| `/settings/notices` | Ajustes › Avisos. `maxDuration = 20`. `useSettingsPage` suma `notices`. |
 | `GET /api/cron/notices` | El cron diario de avisos (§11). Solo con el `Authorization` correcto; devuelve cantidades, sin datos de nadie. `maxDuration = 60`. Se suma a `CRON_PATHS`. |
 
-- **Server Actions** en `app/(app)/subscriptions/actions.ts`: agregar, editar, cambiar el precio, terminar y reactivar una suscripción; guardar los días de aviso; guardar y quitar la suscripción de notificaciones del dispositivo y mandar la de prueba. Cada una valida con Zod (nombre con trim, moneda en mayúsculas, precio ≥ 0 con dos decimales, fechas `AAAA-MM-DD`, endpoint `https`), llama al servicio y devuelve la pantalla actualizada.
-- En `app/(app)/stores/actions.ts`: `updateNoticeTogglesAction`. En `app/(app)/games/[id]/actions.ts`: `linkCopySubscriptionAction`, y `addCopyAction` suma el campo `confirmed` (§12).
+- **Server Actions** en `app/(app)/subscriptions/actions.ts`: agregar, editar, cambiar el precio, terminar, reactivar y vincular varias copias. En `app/(app)/settings/notices/actions.ts`: guardar los días, guardar un interruptor, guardar y quitar la suscripción del dispositivo y mandar la de prueba. En `app/(app)/games/[id]/actions.ts`: `linkCopySubscriptionAction`, y `addCopyAction` suma el campo `confirmed` (§12). Cada una valida con Zod (nombre con trim, moneda en mayúsculas, precio ≥ 0 con dos decimales, fechas `AAAA-MM-DD`, endpoint `https` o del servidor falso), llama al servicio y devuelve la pantalla actualizada.
 - La comparación del secreto del cron pasa de la ruta de Steam a `security/cron-secret.ts`, que usan las dos rutas: así no se duplica. Es mover la función, sin cambiar su comportamiento.
 
 ### 3. Carpetas nuevas
@@ -69,12 +73,12 @@ La motivación está en `proposal.md` (Why) y los comportamientos en `specs/susc
 Se proponen con este diseño y se crean al aprobarlo:
 
 - Contexto `subscription`: `model/subscription/`, `service/subscription/`, `persistence/sql|mapper|repository/subscription/`, `components/subscription/`.
-- Contexto `notification`: `model/notification/`, `service/notification/`, `persistence/sql|mapper|repository/notification/`, `components/notification/`.
+- Contexto `notification`: `model/notification/`, `service/notification/`, `persistence/sql|mapper|repository/notification/`, `components/notification/` (las secciones de Ajustes › Avisos).
 - `adapter/epic/` (proveedor ya previsto en `CLAUDE.md`) y **`adapter/web-push/`**, un proveedor nuevo: el servicio de notificaciones de cada navegador (Google, Mozilla, Apple, Microsoft) se alcanza solo por ahí.
-- `app/api/cron/notices/` y `app/(app)/subscriptions/` (que ya existe, con el `ComingSoon`).
+- `app/api/cron/notices/` y `app/(app)/settings/notices/`. `app/(app)/subscriptions/` ya existe, con el `ComingSoon`.
 - Los tests copian esa estructura; los e2e van en `tests/e2e/subscriptions.spec.ts` y `tests/e2e/notices.spec.ts`, con dos servidores falsos nuevos en `tests/e2e/support/` (§14).
 
-Archivos nuevos en carpetas que ya existen: `model/device/push-option.ts`, `model/copy/owned-warning.ts`, `device/push-device.ts`, `app/sw-push.ts`, `security/cron-secret.ts`, `hooks/use-subscriptions.ts`, `hooks/use-push-device.ts`, `hooks/use-notice-settings.ts` y `components/store/NoticeToggles.tsx`.
+Archivos nuevos en carpetas que ya existen: `model/device/push-option.ts`, `model/copy/owned-warning.ts`, `device/push-device.ts`, `app/sw-push.ts`, `security/cron-secret.ts`, `hooks/use-subscriptions.ts`, `hooks/use-push-device.ts` y `hooks/use-notice-settings.ts`.
 
 ### 4. Modelo de datos
 
@@ -84,14 +88,15 @@ Una sola migración, generada por drizzle-kit, **que solo suma**:
 |---|---|---|
 | `subscription` (nueva) | `user_id`, `name`, `description` (vacía), `renews`, `price` (`numeric(14,2)`, vacío), `currency` (vacía), `period_months` (vacío), `next_charge_on` (vacío), `billing_day` (`smallint`, vacío), `started_on`, `expires_on` (vacío), `ended_on` (vacío), `created_at`, `updated_at` | Las dos clases de suscripción en una tabla: comparten nombre, historial y copias. Qué campos exige cada clase lo dice el modelo, como «precio con moneda» en `price_seen` |
 | `copy` | Suma `subscription_id`, vacío, con referencia a `subscription` y `on delete set null` | De qué suscripción es una copia (§7) |
+| enumerado `lost_reason` | Suma el valor `left_catalog` | «Salió del catálogo» (spec `copias`). `ALTER TYPE … ADD VALUE` solo suma: los valores que ya están no cambian |
 | `user_settings` | Suma `charge_notice_days` (`not null default 3`), `expiry_notice_days` (`not null default 7`), `warn_before_adding_owned` (`not null default false`) y `notify_epic_free` (`not null default true`) | Los días y los interruptores (spec «Configuración de avisos», «Interruptores de avisos») |
-| `push_subscription` (nueva) | `user_id`, `endpoint` (único), `p256dh`, `auth`, `created_at`, `updated_at` | Una fila por dispositivo con notificaciones activadas (§10) |
+| `push_subscription` (nueva) | `user_id`, `endpoint` (único), `p256dh`, `auth`, `created_at`, `updated_at` | Una fila por dispositivo con avisos activados (§10) |
 | `notification_log` (nueva) | `user_id`, `kind` (enumerado `notice_kind`: `charge` · `expiry` · `epic_free`), `notice_key`, `created_at`, `updated_at`, única `(user_id, kind, notice_key)` | Lo ya avisado: la única hace que un aviso salga una sola vez aunque el cron corra dos veces (§8) |
 
 - Todas con `enableRLS()`, `user_id` e índice por `user_id`, como el resto.
 - Los defaults hacen que las filas de `user_settings` que ya existen queden con los valores de la spec, sin SQL a mano.
-- **Las corre Lucas desde su PC** (`npm run db:migrate`), antes de probar la vista previa del PR y antes de fusionarlo (`CLAUDE.md` §VI). Mientras el PR está abierto, `main` corre sobre la base migrada sin enterarse: nada de lo que usa cambió.
-- `price` y `period_months` son `numeric` e `integer` y no un enumerado: «cada cuánto» es una cantidad de meses (1, 3, 6 o 12) que el modelo valida, y así el total por mes es una división.
+- **Las corre Lucas desde su PC** (`npm run db:migrate`), antes de probar la vista previa del PR y antes de fusionarlo (`CLAUDE.md` §VI). Mientras el PR está abierto, `main` corre sobre la base migrada sin enterarse: nada de lo que usa cambió, y `main` nunca lee `left_catalog`.
+- `period_months` es un `integer` y no un enumerado: «cada cuánto» es una cantidad de meses (1, 3, 6 o 12) que el modelo valida, y así el total por mes es una división.
 - **`billing_day`** guarda el día del mes en que cobra. Sin él, un cobro del 31 de enero pasaría al 28 de febrero y desde ahí quedaría en 28 para siempre.
 
 ### 5. Suscripciones: reglas del modelo
@@ -105,46 +110,48 @@ En `model/subscription/`, funciones puras sobre `Subscription` (una unión: `ren
 - **Total por mes** (`monthlyTotals`): por moneda, de las activas que se renuevan, la suma de `price / period_months`; con precio vacío, esa moneda dice «Cargá el precio en la lista» y suma las demás. Se redondea a dos decimales solo al mostrar. Las que no se renuevan y las terminadas no suman.
 - **Resumen**: el próximo cobro (el `next_charge_on` más cercano, con «En 13 días · te avisamos 3 días antes») y el próximo vencimiento (el `expires_on` más cercano de las que no se renuevan, «Faltan 17 días · no se renueva»).
 - **Barra y «Vence pronto»** (`prepaidProgress`): la barra es lo que queda sobre el total, `(expires_on − hoy) / (expires_on − started_on)`, como en el diseño (70 días de un año, 19 %). «Vence pronto» y la barra en ámbar cuando faltan `expiry_notice_days` días o menos (spec «Faltan pocos días»). `started_on` es la fecha de alta, y en una que no se renueva se puede cambiar en la ventana («Desde»), para que la barra de un año pagado hace meses no arranque llena.
-- **Uso del mes** (`monthlyUsage`): la suma de `duration_minutes` de las entradas `log` del diario, con `occurred_on` desde el primer día del mes de `clock.today()` hasta hoy, de los juegos con una copia vigente vinculada a esa suscripción (cada juego una vez, aunque tenga dos copias vinculadas). Se muestra en horas con el mismo formato que la biblioteca. En 0, el texto ámbar de la spec. Sin ningún juego vinculado, en gris: «Vinculá sus juegos desde la ficha de cada uno».
-- **Sus juegos**: debajo del uso, «2 juegos: Forza Horizon 5 y Ori», con tres nombres y «y N más», cada uno link a su ficha (spec «Vincular una copia»).
+- **Formato del precio** (`formatMoney`): el código y el número con el formato del idioma, sin separar los miles de cuatro cifras, como en la spec («ARS 1000», «ARS 2000»). Lo usan la pantalla y el aviso de cobro.
 
-**Agregar y editar** van en una sola ventana (`Modal` de `02`): «¿Se renueva sola?» con «Sí, todos los meses o cada tanto» y «No, la pagué una vez» (ninguna marcada), y después los campos de esa clase. El precio de una que se renueva se carga al agregarla y después se cambia en la lista, como en el diseño, y se guarda al salir del campo, con el aviso «Precio guardado». Por eso la ventana de editar no tiene precio: serían dos controles para lo mismo en una pantalla.
+**Agregar y editar** van en una sola ventana (`Modal` de `02`): «¿Se renueva sola?» con «Sí, todos los meses o cada tanto» y «No, la pagué una vez» (ninguna marcada), y después los campos de esa clase. La moneda se elige con el `CurrencyPicker` de «Dónde comprarlo», con ARS y USD primero. El campo del precio lleva debajo, siempre visible y unido al campo con `aria-describedby`, «El precio final que te cobran, con impuestos» (spec «Precio con impuestos»); el de la lista también. El precio de una que se renueva se carga al agregarla y después se cambia en la lista, como en el diseño, y se guarda al salir del campo, con el aviso «Precio guardado». Por eso la ventana de editar no tiene precio: serían dos controles para lo mismo en una pantalla.
 
 ### 6. Terminar y reactivar
 
 - **Terminar** está en la ventana de editar y pregunta con el `ConfirmDialog`: «¿Terminar Game Pass? Sus 2 juegos pasan a «Ya no lo tengo».» con «Sí, terminarla» y «No». Guarda `ended_on = hoy` y marca cada copia vinculada y vigente con `lost_at = ended_on` y `lost_reason = subscription_ended`, en una transacción.
 - **Al vencer** una que no se renueva pasa lo mismo, con `ended_on = expires_on`, cuando el cron o la pantalla la ponen al día (spec «Vence una prepaga»).
 - **«Terminadas»** lista las que tienen `ended_on`: «Game Pass · hasta jun 2023» y «1 juego que ya no tenés», que cuenta las copias vinculadas marcadas por ese fin.
-- **Las copias que marcó el fin** son las vinculadas con `lost_reason = subscription_ended` y `lost_at = ended_on`. Reactivar solo devuelve esas (spec «Volver a Game Pass»): una copia que el usuario marcó a mano otro día, o por otro motivo, no vuelve. No hace falta una columna más para recordarlas.
+- **Las copias que marcó el fin** son las vinculadas con `lost_reason = subscription_ended` y `lost_at = ended_on`. Reactivar solo devuelve esas (spec «Volver a Game Pass»). Una copia que el usuario marcó a mano, por ejemplo con «Salió del catálogo», no vuelve: Hi-Fi Rush salió de Game Pass aunque Game Pass vuelva. No hace falta una columna más para recordarlas.
+- **«Salió del catálogo»** marca la copia como cualquier otro motivo y no toca `subscription_id`: la copia sigue vinculada y figura en la ficha con su suscripción (spec `copias`, «Salió del catálogo»). En la lista de juegos de la suscripción no aparece, porque esa lista muestra las vigentes.
 - **Reactivar** una que se renueva vacía `ended_on` y pone al día el próximo cobro. Una que no se renueva pregunta «¿Hasta cuándo?» con la fecha nueva, que tiene que ser posterior a hoy: si no, volvería a terminar sola al día siguiente.
 
 ### 7. Vincular copias
 
-- `subscription_id` solo vale en una copia Suscripción: el modelo lo exige (`CopyNotSubscriptionError`), y el servicio comprueba que la suscripción sea del usuario y esté activa.
-- Al agregar una copia Suscripción en la ficha, «¿De qué suscripción?» lista las activas y «Ninguna»; ninguna viene marcada.
-- Cada copia Suscripción de la ficha dice «Game Pass» o «Sin vincular», con «Vincular» o «Cambiar», que abre la misma elección. Así se vinculan las copias que ya existían, cargadas antes de esta etapa o por la importación.
+- `subscription_id` solo vale en una copia Suscripción: el modelo lo exige (`CopyNotSubscriptionError`), y el servicio comprueba que la copia y la suscripción sean del usuario y que la suscripción esté activa.
+- **Desde la copia**, en la ficha: al agregar una copia Suscripción, «¿De qué suscripción?» lista las activas y «Ninguna», sin ninguna marcada. Cada copia Suscripción de la lista dice «Game Pass» o «Sin vincular», con «Vincular» o «Cambiar», que abre la misma elección. Así se vinculan también las copias que ya existían, cargadas antes de esta etapa o por la importación.
+- **Desde la suscripción**: cada activa muestra sus juegos («2 juegos: Forza Horizon 5 y Ori», tres nombres y «y N más», cada uno link a su ficha) y, debajo, «Vincular juegos». La ventana lista las copias que devuelve `linkableCopies` (`model/subscription/linking.ts`): de tipo Suscripción, vigentes y sin `subscription_id`, ordenadas por título, con la tienda («Forza Horizon 5 · Game Pass»). Cada una es una casilla (`Checkbox` de `02`), ninguna tildada, y «Vincular» queda deshabilitado hasta tildar una. Se guardan todas en una transacción y el aviso dice «Vinculamos 2 juegos a Game Pass» (spec «Vincular varias»).
+- **Sin copias para vincular**, en lugar del botón va «No tenés copias de tipo Suscripción sin vincular» (spec «Nada para vincular»). No hay un botón deshabilitado: el texto dice por qué.
+- Las terminadas no ofrecen «Vincular juegos».
 - La tienda de la copia no cambia: «Lo jugás con Game Pass» de «¿Lo tengo?» sigue saliendo de la tienda (`06`).
 
 ### 8. Avisos: qué se avisa, cuándo y una sola vez
 
 `model/notification/due-notices.ts` decide, para un usuario y un día:
 
-| Aviso | Cuándo | Clave (`notice_key`) | Texto (título · cuerpo) |
-|---|---|---|---|
-| Cobro | Activa, se renueva y `next_charge_on − charge_notice_days ≤ hoy ≤ next_charge_on` | `<id de la suscripción>:<next_charge_on>` | «Game Pass te cobra en 3 días» · «El 18 nov · ARS 1000» (sin precio, solo la fecha) |
-| Vencimiento | Activa, no se renueva y `expires_on − expiry_notice_days ≤ hoy ≤ expires_on` | `<id>:<expires_on>` | «Ubisoft+ vence en 7 días y no se renueva» · «El 22 nov» |
-| Gratis en Epic | §9 | `<namespace>:<id de la oferta>:<startDate>` | «Frostpunk está gratis en Epic Games» · «Hasta el jue 18 dic, 12:00» |
+| Aviso | Cuándo | Clave (`notice_key`) | Texto (título · cuerpo) | Al tocarlo |
+|---|---|---|---|---|
+| Cobro | Activa, se renueva y `next_charge_on − charge_notice_days ≤ hoy ≤ next_charge_on` | `<id de la suscripción>:<next_charge_on>` | «Game Pass te cobra ARS 1000 en 3 días» · «El 18 nov». Sin precio cargado: «Game Pass te cobra en 3 días» | `/subscriptions` |
+| Vencimiento | Activa, no se renueva y `expires_on − expiry_notice_days ≤ hoy ≤ expires_on` | `<id>:<expires_on>` | «Ubisoft+ vence en 7 días y no se renueva» · «El 22 nov» | `/subscriptions` |
+| Gratis en Epic | §9 | `<namespace>:<id de la oferta>:<startDate>` | «Frostpunk está gratis en Epic Games hasta el jue 18 dic» · «Tocá para verlo en Epic» | La página del juego en Epic |
 
-- **Una ventana y no un solo día.** El aviso corresponde el día que faltan los días configurados, pero si ese día el cron no corrió (Vercel no reintenta), sale al día siguiente con los días que faltan de verdad («te cobra en 2 días»). Con 0 días, «te cobra hoy». Los plurales son ICU, en los dos catálogos.
+- **Una ventana y no un solo día.** El aviso corresponde el día que faltan los días configurados, pero si ese día el cron no corrió (Vercel no reintenta), sale al día siguiente con los días que faltan de verdad («te cobra ARS 1000 en 2 días»). Con 0 días, «te cobra … hoy». Los plurales son ICU, en los dos catálogos.
+- **Hasta cuándo, en Epic:** el día de `endsAt` en la zona de la app, con el día de la semana abreviado («hasta el jue 18 dic»); el `endDate` de las 15 UTC del jueves es el jueves 18 a las 12 de Argentina. Si `endsAt` cae a medianoche en punto de Argentina, se toma el día anterior, que es el último que se puede reclamar.
 - **Una sola vez.** Antes de mandar, el servicio inserta la fila en `notification_log` con `on conflict do nothing` y manda solo si la insertó. Una segunda corrida el mismo día, o el día siguiente dentro de la ventana, no la inserta y no manda nada. Cambiar los días después de avisado no repite el aviso de ese cobro, porque la clave es el cobro y no el día.
 - **Primero se anota y después se manda.** Si el servicio de notificaciones del navegador falla, ese aviso no se reintenta: la spec pide «una sola vez», y un duplicado molesta más que un aviso perdido (Risks).
-- **Sin dispositivos no se anota nada.** Un usuario sin `push_subscription` no recibe avisos; si activa las notificaciones dentro de la ventana, le llegan los que todavía correspondan.
+- **Sin dispositivos no se anota nada.** Un usuario sin `push_subscription` no recibe avisos; si los activa dentro de la ventana, le llegan los que todavía correspondan.
 - **Idioma:** el de `user_settings.locale`, o español si no eligió (a la hora del cron no hay navegador). Los textos salen de los catálogos con el traductor del servidor de `03`, en `notices.*`.
-- **Al tocar la notificación** se abre `/subscriptions` (cobro y vencimiento) o la ficha del juego (Epic).
 
 ### 9. Juegos gratis de Epic
 
-**Adapter `adapter/epic/`**: `listPromotions()` pide el endpoint (§Context) con `country=AR` y `locale=en-US`, con un tiempo máximo de 8 s como Steam, y devuelve `EpicPromotion` de `model/notification/epic-free.ts`: `offerId`, `namespace`, `itemIds`, `title`, `offerType` y las promociones vigentes (`startsAt`, `endsAt`, `paidPercentage`). Un DTO con Zod valida solo lo que se usa; un elemento con otra forma se descarta sin tirar abajo el resto. Timeout, 4xx, 5xx o una respuesta sin `data.Catalog.searchStore.elements` se convierten en `EpicUnavailableError`. `country=AR` es una constante: la app es de una persona en Argentina y las promociones de Epic casi siempre son mundiales.
+**Adapter `adapter/epic/`**: `listPromotions()` pide el endpoint (§Context) con `country=AR` y `locale=en-US`, con un tiempo máximo de 8 s como Steam, y devuelve `EpicPromotion` de `model/notification/epic-free.ts`: `offerId`, `namespace`, `itemIds`, `title`, `offerType`, `storeUrl` y las promociones vigentes (`startsAt`, `endsAt`, `paidPercentage`). `storeUrl` lo arma el mapper con el `pageSlug` de `productHome` (§Context); sin ninguno, `https://store.epicgames.com/free-games`, la página de los gratis. Un DTO con Zod valida solo lo que se usa; un elemento con otra forma se descarta sin tirar abajo el resto. Timeout, 4xx, 5xx o una respuesta sin `data.Catalog.searchStore.elements` se convierten en `EpicUnavailableError`. `country=AR` es una constante: la app es de una persona en Argentina y las promociones de Epic casi siempre son mundiales.
 
 **Qué está gratis** (`freeNow(promotions, now)`, puro, con el instante de `clock`): ofertas que no son `ADD_ON`, con alguna promoción de `paidPercentage = 0` y `startsAt ≤ now < endsAt`. Las próximas y los «Mystery Game» quedan afuera hasta que estén vigentes.
 
@@ -154,7 +161,7 @@ En `model/subscription/`, funciones puras sobre `Subscription` (una unión: `ren
 2. Los que no cruzan, por título con `searchMany` y `matchByTitle` de `04`: solo vale un resultado `matched`.
 3. Se compara por id base de IGDB, como `markSearchResults` de `06`: una edición cuenta como el juego.
 
-La primera tarea del adapter verifica contra IGDB real cuál de esos IDs guarda IGDB, como hizo `04` §7. Lucas corre el script que deja la tarea, porque desde la nube no se llega a Epic ni a IGDB. Si ninguno cruza, todo va por título y el diseño no cambia.
+La primera tarea del adapter verifica contra IGDB real cuál de esos IDs guarda IGDB, como hizo `04` §7. Lucas corre los comandos que deja la tarea, porque desde la nube no se llega a Epic ni a IGDB. Si ninguno cruza, todo va por título y el diseño no cambia.
 
 **A quién se avisa** (`epicFreeNotices`, puro): por cada usuario con `notify_epic_free`, cada juego de la biblioteca en «Quiero jugarlo» o «Backlog» (por `system_key`) sin copia propia vigente (`isOwned` de `06`) cuyo id base de IGDB es el de un gratis. Un juego cargado a mano, sin IGDB, cruza si su título normalizado (`normalizeText`) es igual al de Epic. Copias Familia y Suscripción no cuentan como propias (spec «Lo juega por suscripción»).
 
@@ -164,47 +171,52 @@ Si Epic o IGDB fallan, se registra y los avisos de cobros y vencimientos salen i
 
 **Claves VAPID.** Un par generado una vez con `npx web-push generate-vapid-keys --json`. La pública va en `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (la necesita el navegador para suscribirse); la privada en `VAPID_PRIVATE_KEY`, y `VAPID_SUBJECT` es un `mailto:` de contacto que exige el protocolo. Van en variables y no en el código porque el repo es público y el mail es de Lucas. **El mismo par en Production y Preview**: comparten la base, y una suscripción hecha con una clave pública solo acepta envíos firmados con su privada.
 
-**El dispositivo** (`device/push-device.ts`, solo lo usa el hook): lee `Notification.permission`, pide permiso, se suscribe con `registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })` sobre el service worker de `08`, y se desuscribe. `use-push-device.ts` guarda el resultado con las acciones y, cada vez que se abre Suscripciones con permiso dado, vuelve a guardar la suscripción actual: si el navegador la renovó, la fila se actualiza por `endpoint`.
+**El dispositivo** (`device/push-device.ts`, solo lo usa el hook): lee `Notification.permission`, pide permiso **recién al tocar «Recibir avisos en este dispositivo»** (spec «Activar en el celu»), se suscribe con `registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })` sobre el service worker de `08`, y se desuscribe. `use-push-device.ts` guarda el resultado con las acciones y, cada vez que se abre Ajustes › Avisos con permiso dado, vuelve a guardar la suscripción actual: si el navegador la renovó, la fila se actualiza por `endpoint`.
 
-**Qué muestra «Notificaciones en este dispositivo»** (`pushOption`, puro, en `model/device/push-option.ts`, a partir de soporte, iPhone, app instalada, permiso, suscripción y si hay claves):
+**El bloque «Este dispositivo»** de Ajustes › Avisos sale de `pushOption`, puro, en `model/device/push-option.ts`, a partir de soporte, iPhone, app instalada, permiso, suscripción y si hay claves:
 
 | Opción | Cuándo | Qué se ve |
 |---|---|---|
-| `notConfigured` | Falta la clave pública | «Las notificaciones todavía no están configuradas en esta app.» |
-| `iosInstall` | iPhone o iPad sin la app instalada | «En iPhone, las notificaciones solo funcionan con la app instalada.» y el link «Cómo instalarla» a Ajustes › Cuenta (spec «iPhone sin instalar») |
-| `unsupported` | Sin `PushManager` ni service worker | «Este navegador no permite notificaciones.» |
-| `denied` | Permiso negado | «Bloqueaste las notificaciones de Ludoteca. Para recibir avisos, permitilas en los ajustes del navegador.» (spec «Permiso negado») |
-| `off` | Se puede y no está activada | «Activar notificaciones en este dispositivo» |
-| `on` | Activada | «Este dispositivo recibe los avisos», «Mandar una de prueba» y «Desactivar en este dispositivo» |
+| `notConfigured` | Falta la clave pública | «Los avisos todavía no están configurados en esta app.» |
+| `iosInstall` | iPhone o iPad sin la app instalada | «En iPhone, las notificaciones solo funcionan con la app instalada.» y el link «Instalar la app» a la sección de Ajustes › Cuenta (spec «iPhone sin instalar») |
+| `unsupported` | Sin `PushManager` ni service worker | «Este navegador no permite notificaciones. Probá con otro o instalá la app.» |
+| `denied` | Permiso negado | «Bloqueaste las notificaciones de Ludoteca. Para recibir avisos, permitilas para este sitio desde la configuración del navegador.» (spec «Permiso negado») |
+| `off` | Se puede y no está activada | «Recibir avisos en este dispositivo» |
+| `on` | Activada | «Este dispositivo recibe los avisos», «Mandar una de prueba» y «Dejar de recibirlos acá» |
+
+**Ningún dispositivo.** Arriba de Ajustes › Avisos, si el usuario no tiene ninguna fila en `push_subscription`, un `Notice` ámbar dice «Todavía no activaste los avisos en ningún dispositivo: no te va a llegar ninguno» (spec «Ningún dispositivo»). Lo decide el servidor, que sabe de todos los dispositivos; desaparece al activar uno.
 
 **El envío** (`adapter/web-push/`): con la librería `web-push`, `generateRequestDetails` cifra el contenido (`aes128gcm`) y firma con VAPID; el pedido lo hace el adapter con `fetch` y un tiempo máximo de 8 s, como los demás, así MSW lo intercepta en los tests. `TTL` de 24 h: un aviso de hace dos días ya no sirve. Respuestas: `201` enviado; `404` o `410` → `PushSubscriptionGoneError` y el servicio borra esa fila; lo demás (`403` por claves que no coinciden, `429`, `5xx`, tiempo agotado) → `PushDeliveryError`, que se registra. Al usuario se le manda a todos sus dispositivos.
 
 **Hosts permitidos.** El servidor solo guarda y solo manda a un `endpoint` `https` cuyo host termina en uno de `WEB_PUSH_ALLOWED_HOSTS` (por defecto `fcm.googleapis.com`, `push.services.mozilla.com`, `push.apple.com` y `notify.windows.com`, los de Chrome, Firefox, Safari y Edge). Sin esto, cualquiera con sesión podría hacer que el servidor mande pedidos a una dirección cualquiera. Un host `localhost` o `127.0.0.1` puede ser `http`, pero solo si está en la lista, y solo los e2e lo ponen (§14).
 
-**El service worker**: `sw.ts` suma los eventos `push` (muestra la notificación con el ícono de la app y `tag` = la clave del aviso) y `notificationclick` (enfoca una ventana abierta de la app o abre la dirección del aviso). Lo que decide cada uno vive en `app/sw-push.ts`, puro, como `sw-routes.ts`.
+**El service worker**: `sw.ts` suma los eventos `push` (muestra la notificación con el ícono de la app y `tag` = la clave del aviso) y `notificationclick` (para una ruta de la app, enfoca una ventana abierta o abre una; para Epic, abre la página del juego en una pestaña nueva). Lo que decide cada uno vive en `app/sw-push.ts`, puro, como `sw-routes.ts`, y solo acepta rutas de la app o direcciones `https://store.epicgames.com/`: un contenido con otra dirección abre la app.
 
-**La prueba** («Mandar una de prueba») manda «Las notificaciones de Ludoteca andan» solo a ese dispositivo y no anota nada en `notification_log`. Sirve para que Lucas compruebe en producción que las claves están bien.
+**La prueba** («Mandar una de prueba») manda «Las notificaciones de Ludoteca andan» solo a ese dispositivo y no anota nada en `notification_log` (spec «Notificación de prueba»). Sirve para que Lucas compruebe en producción que las claves están bien.
 
 ### 11. El cron diario de avisos
 
-- **`vercel.json` suma `{ "path": "/api/cron/notices", "schedule": "0 13 * * *" }`**: 13 UTC son las 10 de Argentina, que no cambia de hora. En Hobby el cron corre una vez por día y en cualquier minuto de esa hora, así que llega entre las 10:00 y las 10:59 (spec «Precisión de los avisos»).
+- **`vercel.json` suma `{ "path": "/api/cron/notices", "schedule": "0 13 * * *" }`**: 13 UTC son las 10 de Argentina, que no cambia de hora. En Hobby el cron corre una vez por día y en cualquier minuto de esa hora, así que llega entre las 10:00 y las 10:59, dentro de lo que pide la spec («entre las 9 y las 11 h»).
 - **Límites de Hobby:** hoy, 100 crons por proyecto, cada uno a lo sumo una vez por día y con precisión de ±59 min; una expresión más frecuente falla al desplegar. Solo corren en producción, sin reintentos, y Vercel manda `Authorization: Bearer <CRON_SECRET>`. Con el de Steam son dos; también entrarían en el límite viejo de 2 por cuenta, mientras no haya crons en otros proyectos de la cuenta.
-- **Aparte del de Steam, no sumado.** El de Steam corre a las 6 a propósito: a las 10 ya están las horas del día. Juntos, un error en uno cortaría el otro y compartirían los 60 s. Aparte, cada uno tiene su `maxDuration`, su log y su botón **Run** en Vercel para probarlo. Se descartó juntarlos porque no ahorra nada en Hobby.
+- **Aparte del de Steam, no sumado.** El de Steam corre a las 6 a propósito. Juntos, un error en uno cortaría el otro y compartirían los 60 s; el de Steam pasaría a las 10 o los avisos a las 6, de noche para la spec. Aparte, cada uno tiene su hora, su `maxDuration`, su log y su botón **Run** en Vercel. Se descartó juntarlos porque no ahorra nada en Hobby.
 - **Lo que hace** `noticeService.runDaily()`, en este orden: pone al día las suscripciones de todos (§5); pide los gratis de Epic y los cruza con IGDB una vez (§9); por cada usuario con dispositivos, arma sus avisos (§8), los anota y los manda; devuelve cuántos usuarios revisó, cuántos avisos mandó y cuántos envíos fallaron.
 - **Epic a las 10 y no a las 12:** los gratis de la semana cambian los jueves a las 12 de Argentina, así que el cron los ve el viernes a las 10, con seis días por delante. Los de un día de diciembre (de 13 a 13 de Argentina) siempre pasan por las 10.
 - **Sin claves VAPID** (`findWebPushEnv` vacío), el cron igual pone al día las suscripciones, no manda nada y lo registra.
 
 ### 12. Aviso antes de agregar algo que ya tenés
 
-- `ownedCopyWarning(copies, newKind, enabled)` en `model/copy/owned-warning.ts`: si el interruptor está prendido, la copia nueva es propia (`isOwnCopyKind`) y el juego ya tiene una copia propia vigente, devuelve esa copia (la misma que elegiría `ownershipVerdict`); si no, nada.
+- `ownedCopyWarning({ copies, warnDuplicate }, newKind, enabled)` en `model/copy/owned-warning.ts`: si el interruptor está prendido, «Avisar si está repetido» del juego no está apagado, la copia nueva es propia (`isOwnCopyKind`) y el juego ya tiene una copia propia vigente, devuelve esa copia (la misma que elegiría `ownershipVerdict`); si no, nada (spec «Juego con el aviso de repetido apagado»).
+- `warnDuplicate` se lee **antes** de agregar: al guardar una copia propia nueva, `addCopy` lo vuelve a prender (`06`), así que leerlo después diría siempre «prendido».
 - `addCopy` del servicio de copias recibe `confirmed`. Sin confirmar y con aviso, no guarda y devuelve `{ kind: "needs_confirmation", copy }`; la ficha abre «Ya tenés Hades en Steam (comprado, nov 2021). ¿Lo agregás igual?» con «Sí, agregarla» y «No». Sin fecha, «(comprado)».
-- Solo al agregar a mano desde la ficha, que es donde se agrega una copia a un juego que ya está: «Agregar juego» con un juego que ya está lleva a la ficha (`02`). La importación y la sincronización no preguntan.
+- **Solo al agregar a mano**, desde la ficha, que es donde se agrega una copia a un juego que ya está: «Agregar juego» con un juego que ya está lleva a la ficha (`02`). La importación (`confirmation-writer.ts`) y la sincronización de Steam (`steam-sync-writer.ts`) no pasan por `addCopy` del servicio y no preguntan (spec «Importación»).
 
-### 13. Interruptores en Tiendas
+### 13. Ajustes › Avisos
 
-- `NoticeToggles` con el `Toggle` de Radix de `02`. Cada cambio guarda al instante con `updateNoticeTogglesAction` y avisa «Aviso prendido» o «Aviso apagado».
-- Los días de aviso van en Suscripciones, donde están en el diseño. Los dos lugares leen y escriben `user_settings` por `settings-service.ts`.
-- Días permitidos: de 0 («el mismo día») a 60, enteros (`MIN_NOTICE_DAYS`, `MAX_NOTICE_DAYS`, `NoticeDaysOutOfRangeError`). Se guardan al salir del campo, con «Avisos guardados» o «Ya estaba así».
+- Tres bloques en este orden, porque sin un dispositivo los otros dos no sirven de nada: «Este dispositivo» (§10), «Cuándo te avisamos» y «Qué te avisamos».
+- **Días**: «Días antes de cada cobro» y «Días antes de que algo venza», de 0 («el mismo día») a 60, enteros (`MIN_NOTICE_DAYS`, `MAX_NOTICE_DAYS`, `NoticeDaysOutOfRangeError`). Se guardan al salir del campo, con «Avisos guardados» o «Ya estaba así».
+- **Interruptores** con el `Toggle` de Radix de `02`: «Antes de agregar algo que ya tenés» («Te preguntamos antes de sumar una copia de un juego que ya es tuyo.»), «Juegos que querés y están gratis» («Por ejemplo, los gratis de la semana de Epic Games.») y «Bajadas de precio», deshabilitado con la etiqueta «Próximamente». Cada cambio guarda al instante y avisa «Aviso prendido» o «Aviso apagado».
+- `SettingsNav` suma «Avisos»; `useSettingsPage` pasa a devolver `statuses`, `notices` o `account`.
+- En la pantalla de Suscripciones, el resumen del próximo cobro dice «te avisamos 3 días antes» con los días de los ajustes, y no hay otro control de avisos.
 
 ### 14. Variables y servidores falsos en los e2e
 
@@ -234,7 +246,7 @@ Son tres barreras para que un e2e nunca mande una notificación de verdad: la ba
 
 - `push-server.mts` (`PUSH_PORT`): recibe `POST /push/<id>` y responde `201`, o `410` si el e2e lo pidió para ese id; `GET /__test/pushes` dice cuántos recibió cada id. No descifra el contenido: el texto se prueba en el servicio, antes de cifrar.
 - `epic-server.mts` (`EPIC_PORT`): sirve `/freeGamesPromotions` con la forma real (§Context) y `POST /__test/free-games` cambia qué está gratis.
-- `tests/e2e/support/push.ts`: con `addInitScript`, reemplaza el permiso y el `pushManager` del navegador por uno que devuelve una suscripción con `endpoint` en el servidor falso. Los e2e corren con el service worker bloqueado (`08`), así que sin esto no hay suscripción posible.
+- `tests/e2e/support/push.ts`: con `addInitScript`, reemplaza el permiso y el `pushManager` del navegador por uno que devuelve una suscripción con `endpoint` en el servidor falso, o que niega el permiso. Los e2e corren con el service worker bloqueado (`08`), así que sin esto no hay suscripción posible.
 - El servidor falso de IGDB suma Frostpunk y su `external_games` de Epic.
 
 ### 15. Dependencias nuevas
@@ -246,28 +258,29 @@ No se suma nada para Epic: es un `fetch` con Zod.
 
 ### 16. Tests
 
-- **Modelo:** cobro (fin de mes, varios períodos atrasados), totales (spec «Mensual más anual», «Dos monedas», «Precio sin cargar»), barra y «Vence pronto», uso del mes, fin y reactivación, `due-notices` (ventana, 0 días, clave), `freeNow` (50 % y 0 % a la vez, próximas, `ADD_ON`, fechas en el borde), `epicFreeNotices` (los tres escenarios de la spec), `ownedCopyWarning`, `pushOption` y `sw-push`.
-- **Servicio:** con repositorios y adapters falsos y `clock` fijo: «Tres días antes», «Siete días antes», «Hora del aviso», que no se repite en una segunda corrida, dispositivos que se borran con `410`, Epic caído sin cortar los cobros, terminar y reactivar.
-- **Repositorio:** contra PGlite con las migraciones reales, con «el usuario A no ve ni cambia nada del B» en `subscription`, `push_subscription` y `notification_log`, y la única de `notification_log`.
-- **Adapters con MSW:** Epic (la respuesta de ejemplo, `promotions: null`, forma rota, timeout, 5xx) y Web Push (`201`, `410`, `403`, timeout, encabezados `TTL` y `Content-Encoding: aes128gcm`).
+- **Modelo:** cobro (fin de mes, varios períodos atrasados), totales (spec «Mensual más anual», «Dos monedas», «Precio sin cargar»), barra y «Vence pronto», `linkableCopies`, fin y reactivación (con «Salió del catálogo»), `due-notices` (ventana, 0 días, con y sin precio, clave), `freeNow` (50 % y 0 % a la vez, próximas, `ADD_ON`, fechas en el borde), «hasta el jue 18 dic», `epicFreeNotices` (los tres escenarios de la spec), `ownedCopyWarning`, `pushOption` y `sw-push`.
+- **Servicio:** con repositorios y adapters falsos y `clock` fijo: «Tres días antes», «Cobro sin precio», «Siete días antes», «Hora del aviso», que no se repite en una segunda corrida, dispositivos que se borran con `410`, Epic caído sin cortar los cobros, vincular varias, terminar y reactivar.
+- **Repositorio:** contra PGlite con las migraciones reales, con «el usuario A no ve ni cambia nada del B» en `subscription`, `push_subscription`, `notification_log` y los métodos nuevos de copias y ajustes, y la única de `notification_log`.
+- **Adapters con MSW:** Epic (la respuesta de ejemplo, `promotions: null`, la página del juego, forma rota, timeout, 5xx) y Web Push (`201`, `410`, `403`, timeout, encabezados `TTL` y `Content-Encoding: aes128gcm`).
 - **Ruta del cron:** sin secreto, secreto incorrecto y correcto, como la de Steam.
-- **E2e** a 390 y 1440 px, con los de idioma en inglés (`@i18n`): `subscriptions.spec.ts` (cargar las dos clases, totales, precio en la lista, vincular una copia desde la ficha, terminar y reactivar) y `notices.spec.ts` (activar en el dispositivo y la de prueba, permiso negado, iPhone sin instalar, los interruptores de Tiendas, «Ya tenés Hades en Steam…», y el cron: un cobro a 3 días y un gratis de Epic llegan una sola vez aunque el cron corra dos veces).
+- **E2e** a 390 y 1440 px, con los de idioma en inglés (`@i18n`): `subscriptions.spec.ts` (cargar las dos clases, totales, precio en la lista, vincular desde la ficha y con «Vincular juegos», terminar y reactivar, «Salió del catálogo») y `notices.spec.ts` (Ajustes › Avisos: ningún dispositivo, activar y la de prueba, desactivar, permiso negado, iPhone sin instalar, los interruptores, «Ya tenés Hades en Steam…»; y el cron: un cobro a 3 días y un gratis de Epic llegan una sola vez aunque el cron corra dos veces).
 
 ## Risks / Trade-offs
 
 - **[Epic cambia o corta el endpoint, que no es oficial]** → El adapter lo convierte en `EpicUnavailableError`, el cron sigue con los demás avisos y el log lo dice. La dirección es una variable, así que se cambia sin tocar código.
 - **[IGDB no guarda el ID de Epic de este endpoint]** → Se cruza por título, con las reglas de `04`. Un juego con un nombre distinto en Epic y en IGDB no avisa: se pierde un aviso, pero nunca se avisa de un juego equivocado.
+- **[Epic no trae `pageSlug` para un juego]** → El aviso abre la página de los gratis de Epic, donde el juego está.
 - **[Se anota antes de mandar: si el servicio del navegador falla, el aviso se pierde]** → Es la elección de «una sola vez». La falla queda en el log del cron.
 - **[Vercel no reintenta el cron]** → La ventana de §8 manda al día siguiente lo que no salió, y la pantalla pone al día las suscripciones al abrirse.
-- **[En iPhone, si la app se desinstala o se cambia de celu, el `endpoint` deja de servir]** → El servicio de Apple responde `410` y la fila se borra.
-- **[El cron llega a las 10:59 y no a las 10]** → Es la precisión de Hobby; la spec ya dice «no a una hora exacta».
-- **[Los gratis semanales se avisan un día después]** → El cron de las 10 los ve el viernes y quedan seis días. Moverlo a las 13 los avisaría el mismo jueves; se mantuvo la hora pedida.
+- **[En iPhone, si la app se desinstala o se cambia de celu, el `endpoint` deja de servir]** → El servicio de Apple responde `410` y la fila se borra. Mientras tanto, Ajustes › Avisos puede no decir «ningún dispositivo» aunque ninguno reciba: se corrige solo con el primer envío.
+- **[El cron llega a las 10:59 y no a las 10]** → Es la precisión de Hobby; sigue dentro de «entre las 9 y las 11».
+- **[Los gratis semanales se avisan un día después]** → El cron de las 10 los ve el viernes y quedan seis días. Moverlo a las 13 los avisaría el mismo jueves, pero saldría de la ventana de la spec.
 - **[El límite de crons de Hobby cambió más de una vez]** → Si volviera a ser de 2 por cuenta y hubiera crons en otros proyectos, se suma el de avisos al final de la ruta de Steam; el servicio ya está separado y no cambia.
-- **[Dos copias vinculadas de un mismo juego]** → El uso las cuenta una vez, por juego.
+- **[`ALTER TYPE … ADD VALUE` en Postgres no se puede usar dentro de la misma transacción que lo agrega]** → La migración solo lo agrega; el valor se usa recién desde la app.
 
 ## Migration Plan
 
 1. La migración (§4) se genera con `npm run db:generate` en la tarea del modelo de datos. **Lucas la corre desde su PC** con `npm run db:migrate` antes de probar la vista previa del PR, y el PR lo avisa.
 2. Lucas genera las claves VAPID y las carga en su `.env.local` y en Vercel (Production y Preview), cuando lo pide la tarea (`docs/configuracion-externa.md`, etapa 09).
 3. Al fusionar, Vercel registra el cron nuevo de `vercel.json` en producción. Se prueba con **Run** en Settings → Cron Jobs y con «Mandar una de prueba» en el celu.
-4. **Vuelta atrás:** revertir el PR. Las tablas y columnas nuevas quedan sin usar y no molestan a la versión anterior; se borran, si hace falta, en un PR posterior.
+4. **Vuelta atrás:** revertir el PR. Las tablas y columnas nuevas quedan sin usar y no molestan a la versión anterior; se borran, si hace falta, en un PR posterior. El valor `left_catalog` no se puede sacar de un enumerado sin recrearlo, y la versión anterior no conoce ese motivo: antes de revertir, las copias marcadas con «Salió del catálogo» se pasan a «Otro».
