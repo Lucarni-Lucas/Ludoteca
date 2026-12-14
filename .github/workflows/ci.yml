@@ -17,6 +17,8 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # La suite e2e tarda ~30 min con un solo worker; sin tope, un cuelgue esperaría las 6 h por defecto.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
