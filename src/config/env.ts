@@ -37,6 +37,36 @@ const cronEnvSchema = z.object({
   CRON_SECRET: z.string().min(1),
 });
 
+// Los servicios de notificaciones de Chrome, Firefox, Safari y Edge: el servidor no manda a ningún otro host.
+const DEFAULT_WEB_PUSH_ALLOWED_HOSTS = "fcm.googleapis.com,push.services.mozilla.com,push.apple.com,notify.windows.com";
+
+function hostList(value: string): readonly string[] {
+  return value
+    .split(",")
+    .map((host) => host.trim().toLowerCase())
+    .filter((host) => host !== "");
+}
+
+// Aparte, como Steam: sin las claves VAPID, la app anda y los avisos dicen que no están configurados (`09` §14).
+const webPushEnvSchema = z.object({
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().min(1),
+  VAPID_PRIVATE_KEY: z.string().min(1),
+  // El protocolo pide un contacto: un mailto o una dirección https (`09` design.md §10).
+  VAPID_SUBJECT: z.string().regex(/^(mailto:|https:\/\/)\S+$/),
+  WEB_PUSH_ALLOWED_HOSTS: z.string().default(DEFAULT_WEB_PUSH_ALLOWED_HOSTS).transform(hostList),
+});
+
+const DEFAULT_EPIC_FREE_GAMES_URL = "https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions";
+
+// La dirección es pública y no oficial: va en una variable para cambiarla sin tocar código, y la pisan los e2e.
+const epicEnvSchema = z.object({
+  EPIC_FREE_GAMES_URL: z.url().default(DEFAULT_EPIC_FREE_GAMES_URL),
+});
+
+/** Las variables de Web Push y de Epic: los e2e tienen que definirlas todas (`09` design.md §14). */
+export const WEB_PUSH_ENV_KEYS: readonly string[] = Object.keys(webPushEnvSchema.shape);
+export const EPIC_ENV_KEYS: readonly string[] = Object.keys(epicEnvSchema.shape);
+
 const storageEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   SUPABASE_SECRET_KEY: z.string().min(1),
@@ -48,6 +78,8 @@ export type IgdbEnv = z.infer<typeof igdbEnvSchema>;
 export type StorageEnv = z.infer<typeof storageEnvSchema>;
 export type SteamEnv = z.infer<typeof steamEnvSchema>;
 export type CronEnv = z.infer<typeof cronEnvSchema>;
+export type WebPushEnv = z.infer<typeof webPushEnvSchema>;
+export type EpicEnv = z.infer<typeof epicEnvSchema>;
 
 type EnvSource = Readonly<Record<string, string | undefined>>;
 
@@ -87,12 +119,22 @@ export function parseCronEnv(source: EnvSource): CronEnv {
   return parseEnv(cronEnvSchema, source);
 }
 
+export function parseWebPushEnv(source: EnvSource): WebPushEnv {
+  return parseEnv(webPushEnvSchema, source);
+}
+
+export function parseEpicEnv(source: EnvSource): EpicEnv {
+  return parseEnv(epicEnvSchema, source);
+}
+
 let cachedPublicEnv: PublicEnv | undefined;
 let cachedServerEnv: ServerEnv | undefined;
 let cachedIgdbEnv: IgdbEnv | undefined;
 let cachedStorageEnv: StorageEnv | undefined;
 let cachedSteamEnv: SteamEnv | undefined;
 let cachedCronEnv: CronEnv | undefined;
+let cachedWebPushEnv: WebPushEnv | undefined;
+let cachedEpicEnv: EpicEnv | undefined;
 
 export function getPublicEnv(): PublicEnv {
   cachedPublicEnv ??= parsePublicEnv({
@@ -153,4 +195,28 @@ export function findCronEnv(): CronEnv | null {
   }
 
   return cachedCronEnv ?? null;
+}
+
+/**
+ * Sin las claves VAPID devuelve `null`: no hay avisos, y Ajustes › Avisos lo dice (`09` design.md §10). La clave
+ * privada firma cada envío: solo la usa el adapter de Web Push, que nunca la registra.
+ */
+export function findWebPushEnv(): WebPushEnv | null {
+  if (cachedWebPushEnv) {
+    return cachedWebPushEnv;
+  }
+
+  const parsed = webPushEnvSchema.safeParse(process.env);
+
+  if (parsed.success) {
+    cachedWebPushEnv = parsed.data;
+  }
+
+  return cachedWebPushEnv ?? null;
+}
+
+/** Sin la variable vale la dirección real: solo la cambian los e2e, que usan un servidor falso. */
+export function getEpicEnv(): EpicEnv {
+  cachedEpicEnv ??= parseEpicEnv(process.env);
+  return cachedEpicEnv;
 }

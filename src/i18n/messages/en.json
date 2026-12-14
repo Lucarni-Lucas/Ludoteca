@@ -141,7 +141,24 @@
     "TAG_TOO_LONG": "A tag can be up to {max} characters",
     "TOO_MANY_TAGS": "A game can have up to {max} tags",
     "STATUS_REMOVAL_TARGET": "Choose another active status for its games",
-    "OWN_STATUS_RESTORE": "A status of yours has no built-in name"
+    "OWN_STATUS_RESTORE": "A status of yours has no built-in name",
+    "SUBSCRIPTION_NAME_REQUIRED": "Enter the subscription's name",
+    "SUBSCRIPTION_NAME_TOO_LONG": "The name can be up to {max} characters long",
+    "SUBSCRIPTION_DESCRIPTION_TOO_LONG": "The description can be up to {max} characters long",
+    "INVALID_BILLING_PERIOD": "Choose how often it's charged: monthly, every 3 months, every 6 months or yearly",
+    "SUBSCRIPTION_PRICE_NEGATIVE": "The price can't be negative",
+    "EXPIRY_BEFORE_START": "The end date has to be after the date you've had it since",
+    "REACTIVATION_DATE_NOT_FUTURE": "The new end date has to be after today",
+    "SUBSCRIPTION_NOT_FOUND": "We couldn't find that subscription.",
+    "SUBSCRIPTION_NOT_ACTIVE": "That subscription already ended.",
+    "SUBSCRIPTION_NOT_ENDED": "That subscription is still active.",
+    "SUBSCRIPTION_KIND_MISMATCH": "That subscription is of the other kind: whether it renews can't be changed.",
+    "COPY_NOT_SUBSCRIPTION": "Only a Subscription copy can be linked to a subscription.",
+    "COPY_NOT_LINKABLE": "One of those copies is already linked or you no longer have it.",
+    "NOTICE_DAYS_OUT_OF_RANGE": "Notice days go from {min} to {max}",
+    "PUSH_ENDPOINT_NOT_ALLOWED": "This browser uses a notification service Ludoteca doesn't know.",
+    "PUSH_DEVICE_NOT_FOUND": "This device doesn't have notifications turned on.",
+    "PUSH_NOT_CONFIGURED": "Notifications aren't set up in this app yet."
   },
   "validation": {
     "titleRequired": "Enter the game’s title",
@@ -171,7 +188,8 @@
       "left_family": "I left the family",
       "subscription_ended": "The subscription ended",
       "sold": "I sold it",
-      "other": "Other"
+      "other": "Other",
+      "left_catalog": "It left the catalog"
     },
     "familyOwner": "from {owner}",
     "noLonger": "no longer",

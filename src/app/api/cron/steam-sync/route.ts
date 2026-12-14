@@ -1,8 +1,7 @@
-import { timingSafeEqual } from "node:crypto";
-
 import { type NextRequest, NextResponse } from "next/server";
 
 import { findCronEnv } from "@/config/env";
+import { isCronAuthorized } from "@/security/cron-secret";
 import { getSteamSyncService } from "@/service/store/instance";
 import { logger } from "@/shared/logger";
 
@@ -10,13 +9,6 @@ import { logger } from "@/shared/logger";
 export const maxDuration = 60;
 
 const HTTP_UNAUTHORIZED = 401;
-
-/** Comparación en tiempo constante: el tiempo de respuesta no dice cuántos caracteres coinciden. */
-function sameSecret(received: string, expected: string): boolean {
-  const a = Buffer.from(received);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 /** El cron diario de Vercel (`vercel.json`). Responde solo cantidades: nada de los usuarios (`05` design.md §15). */
 export async function GET(request: NextRequest): Promise<NextResponse> {
@@ -27,7 +19,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return new NextResponse(null, { status: HTTP_UNAUTHORIZED });
   }
 
-  if (!sameSecret(request.headers.get("authorization") ?? "", `Bearer ${env.CRON_SECRET}`)) {
+  if (!isCronAuthorized(request.headers.get("authorization"), env.CRON_SECRET)) {
     return new NextResponse(null, { status: HTTP_UNAUTHORIZED });
   }
 

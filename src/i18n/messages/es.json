@@ -141,7 +141,24 @@
     "TAG_TOO_LONG": "Una etiqueta puede tener hasta {max} caracteres",
     "TOO_MANY_TAGS": "Un juego puede tener hasta {max} etiquetas",
     "STATUS_REMOVAL_TARGET": "Elegí otro estado activo para sus juegos",
-    "OWN_STATUS_RESTORE": "Un estado tuyo no tiene nombre de fábrica"
+    "OWN_STATUS_RESTORE": "Un estado tuyo no tiene nombre de fábrica",
+    "SUBSCRIPTION_NAME_REQUIRED": "Escribí el nombre de la suscripción",
+    "SUBSCRIPTION_NAME_TOO_LONG": "El nombre puede tener hasta {max} caracteres",
+    "SUBSCRIPTION_DESCRIPTION_TOO_LONG": "La descripción puede tener hasta {max} caracteres",
+    "INVALID_BILLING_PERIOD": "Elegí cada cuánto se cobra: mensual, trimestral, semestral o anual",
+    "SUBSCRIPTION_PRICE_NEGATIVE": "El precio no puede ser negativo",
+    "EXPIRY_BEFORE_START": "El vencimiento tiene que ser posterior a la fecha desde la que la tenés",
+    "REACTIVATION_DATE_NOT_FUTURE": "La nueva fecha de vencimiento tiene que ser posterior a hoy",
+    "SUBSCRIPTION_NOT_FOUND": "No encontramos esa suscripción.",
+    "SUBSCRIPTION_NOT_ACTIVE": "Esa suscripción ya terminó.",
+    "SUBSCRIPTION_NOT_ENDED": "Esa suscripción sigue activa.",
+    "SUBSCRIPTION_KIND_MISMATCH": "Esa suscripción es de la otra clase: no se puede cambiar si se renueva o no.",
+    "COPY_NOT_SUBSCRIPTION": "Solo una copia de tipo Suscripción se vincula a una suscripción.",
+    "COPY_NOT_LINKABLE": "Alguna de esas copias ya está vinculada o ya no la tenés.",
+    "NOTICE_DAYS_OUT_OF_RANGE": "Los días de aviso van de {min} a {max}",
+    "PUSH_ENDPOINT_NOT_ALLOWED": "Este navegador usa un servicio de notificaciones que Ludoteca no conoce.",
+    "PUSH_DEVICE_NOT_FOUND": "Este dispositivo no tiene los avisos activados.",
+    "PUSH_NOT_CONFIGURED": "Los avisos todavía no están configurados en esta app."
   },
   "validation": {
     "titleRequired": "Poné el título del juego",
@@ -171,7 +188,8 @@
       "left_family": "Salí de la familia",
       "subscription_ended": "Terminó la suscripción",
       "sold": "Lo vendí",
-      "other": "Otro"
+      "other": "Otro",
+      "left_catalog": "Salió del catálogo"
     },
     "familyOwner": "de {owner}",
     "noLonger": "ya no",
