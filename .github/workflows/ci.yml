@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   verify:
+    name: Lint, tipos y Vitest
     runs-on: ubuntu-latest
-    # La suite e2e tarda ~30 min con un solo worker; sin tope, un cuelgue esperaría las 6 h por defecto.
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,13 +29,46 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+
+  e2e:
+    name: e2e ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    # Un cuarto de la suite; sin tope, un cuelgue esperaría las 6 h por defecto.
+    timeout-minutes: 30
+    strategy:
+      # Que las otras partes terminen igual: así se ven todas las fallas de una vez.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium
-      # Compila la app con `next build` y las variables de los servidores falsos: también comprueba que el build anda.
-      - run: npm run test:e2e
+      # Cada máquina compila su propio build de e2e (`next build` con las variables de los servidores falsos), que
+      # también comprueba que la app compila: no hay un build aparte.
+      - run: npx playwright test --shard=${{ matrix.shard }}/4
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-traces
+          name: playwright-traces-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
           if-no-files-found: ignore
+
+  # El único check que tiene que exigir la regla de main: queda en verde solo si pasó todo lo anterior.
+  done:
+    name: CI completo
+    needs: [verify, e2e]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          VERIFY: ${{ needs.verify.result }}
+          E2E: ${{ needs.e2e.result }}
+        run: |
+          echo "Lint, tipos y Vitest: $VERIFY · e2e (las 4 partes): $E2E"
+          [ "$VERIFY" = success ] && [ "$E2E" = success ]
