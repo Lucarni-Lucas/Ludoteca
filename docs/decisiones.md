@@ -85,7 +85,7 @@ Todo con planes gratis.
 | Tests | Vitest + React Testing Library + MSW. PGlite (Postgres en memoria, sin Docker) para los tests de repositorios. Playwright para los e2e, a 390 y 1440 px. |
 | Calidad | ESLint estricto + `eslint-plugin-sonarjs`. SonarQube Cloud con el repo público: menos de 10 issues. |
 | CI | GitHub Actions en cada PR a `main` (y a mano): lint, typecheck, Vitest y los e2e en 4 máquinas, cuyo build comprueba que la app compila (§1, «Ramas, PR y CI»). Deploys de preview en Vercel. |
-| Tareas programadas | Crons de Vercel, cada uno una vez por día (precisión de ±59 min): la sincronización de Steam a las 6 de Argentina (`05`) y los avisos a las 10 (`09`), separados para que la falla de uno no corte el otro. Como usan la base todos los días, también evitan que Supabase pause el proyecto por inactividad. |
+| Tareas programadas | Tres crons de Vercel, cada uno una vez por día y en cualquier minuto de su hora (precisión de ±59 min): la sincronización de Steam a las 6 de Argentina (`05`), los avisos de cobros y vencimientos a las 10 y los gratis de Epic a las 14, apenas Epic los cambia (`09`). Van separados para que la falla de uno no corte a los otros. Como usan la base todos los días, también evitan que Supabase pause el proyecto por inactividad. |
 | App instalable y sin conexión (desde `08`) | Manifest e íconos generados por Next. Service worker con Serwist en su integración de Turbopack (`@serwist/turbopack`): guarda al instalar los archivos de `/_next/static` y la página `/offline`, pide siempre las pantallas a la red con un tiempo máximo y guarda las portadas vistas. La copia de la biblioteca vive en IndexedDB y baja de `/api/offline/snapshot`. |
 | Notificaciones | Web Push (VAPID). En iPhone solo funcionan con la app instalada. |
 | Mails | Ninguno por ahora. Resend gratis sin dominio propio solo manda a la casilla de su propia cuenta, y un dominio cuesta plata. Los avisos por mail vuelven con Resend cuando haya dominio propio (ver `10-rediseno`). |
@@ -105,7 +105,8 @@ Vercel / Next.js
    ├─ /api/steam   → Steam Web API
    ├─ /api/import  → archivos de IGN y Playnite
    ├─ /api/cron/steam-sync → cron diario: sincroniza Steam (05)
-   └─ /api/cron/notices → cron diario a las 10 de Argentina: avisos de cobros y vencimientos, gratis de Epic (09)
+   ├─ /api/cron/notices → cron diario a las 10 de Argentina: avisos de cobros y vencimientos (09)
+   └─ /api/cron/epic-free → cron diario a las 14 de Argentina: gratis de Epic (09)
    ▼
 Supabase: Postgres · Auth · Storage        Web Push · Epic (gratis de la semana)
 ```
@@ -332,7 +333,7 @@ También queda para después sincronizar solas Epic, GOG o Xbox. Cada una sería
 
 ## 9. Se resuelve dentro de cada cambio, con `/opsx:explore`
 
-- ~~El endpoint de los gratis de Epic y cada cuánto consultarlo (etapa 9).~~ Resuelto en `09-suscripciones-y-avisos` (design.md §9 y §11): `freeGamesPromotions`, una vez por día con el cron de avisos; un juego es gratis si tiene una promoción vigente con `discountPercentage` 0, y su `endDate` dice hasta cuándo.
+- ~~El endpoint de los gratis de Epic y cada cuánto consultarlo (etapa 9).~~ Resuelto en `09-suscripciones-y-avisos` (design.md §9 y §11): `freeGamesPromotions`, una vez por día con su propio cron a las 14 de Argentina (los gratis cambian a las 12); un juego es gratis si tiene una promoción vigente con `discountPercentage` 0, y su `endDate` dice hasta cuándo.
 - ~~El formato exacto del export de Playnite (etapa 4).~~ Resuelto en `04-importacion` (design.md §5): PlayniteLibraryExporter con `schemaVersion = 1`; cada juego trae `sourceName`, `providerGameId`, `playtimeSeconds` y `releaseDate`, y los de Steam son solo los instalados, con 0 h.
 - ~~El diseño visual de la pantalla de revisión de importación (etapa 4).~~ Resuelto en `04-importacion` (design.md §15): `design/Escritorio-Importar.dc.html` y `design/Movil-Importar.dc.html`.
 - ~~Cómo detectar «solo multijugador» en IGDB (etapa 4).~~ Resuelto en `04-importacion` (design.md §7): IGDB lista modos de juego y ninguno es `single-player`; un juego sin modos cargados no cuenta.

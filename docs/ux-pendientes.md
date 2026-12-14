@@ -49,4 +49,8 @@ Cómo anotar: una línea por cosa, en la sección de su pantalla, con qué pasa 
 
 ## Agregar juego (`/add`)
 
+## Suscripciones (`/subscriptions`)
+
+- «Terminar» una suscripción está adentro de «Editar»: cuesta encontrarlo. → Que esté más a mano, en la tarjeta de cada suscripción.
+
 ## Otras pantallas

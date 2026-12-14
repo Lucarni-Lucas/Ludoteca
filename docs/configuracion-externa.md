@@ -319,8 +319,8 @@ La etapa trae una migración que solo suma tablas y columnas. Corrala desde tu P
 
 ### Para saber
 
-- **El cron de avisos** corre todos los días a las 13 UTC (las 10 de Argentina), en algún minuto entre las 10:00 y las 10:59: es la precisión del plan Hobby. Usa el mismo `CRON_SECRET` de la etapa 05; no hay que cargar nada nuevo. Está aparte del de Steam, que sigue a las 6.
-- Los crons **solo corren en producción**. Para probarlo: en Vercel, **Settings → Cron Jobs**, botón **Run** del cron de avisos.
+- **Dos crons de avisos**, además del de Steam (que sigue a las 6): el de cobros y vencimientos a las 13 UTC (entre las 10:00 y las 10:59 de Argentina) y el de los gratis de Epic a las 17 UTC (entre las 14:00 y las 14:59), apenas Epic los cambia. Corren en algún minuto de esa hora: es la precisión del plan Hobby. Usan el mismo `CRON_SECRET` de la etapa 05; no hay que cargar nada nuevo.
+- Los crons **solo corren en producción**. Para probarlos: en Vercel, **Settings → Cron Jobs**, botón **Run** de cada uno.
 - **En iPhone, las notificaciones solo funcionan con la app instalada** (etapa 08) y abierta desde su ícono. En Android y en la PC andan también desde el navegador.
 - Las notificaciones se activan **en cada dispositivo**, desde Ajustes › Avisos. Con «Mandar una de prueba» comprobás que las claves están bien.
 - Si bloqueaste las notificaciones de Ludoteca en el navegador, se vuelven a permitir desde los ajustes del sitio en ese navegador.

@@ -30,11 +30,15 @@ El sistema SHALL avisar una sola vez por cada vencimiento de una suscripción qu
 - **THEN** el 15 nov llega «Ubisoft+ vence en 7 días y no se renueva»
 
 ### Requirement: Horario de los avisos
-Los avisos SHALL revisarse una vez por día, a la mañana de Argentina: llegan el día que corresponde, cerca de las 10 h, nunca de noche.
+Los avisos SHALL revisarse una vez por día y llegar el día que corresponde, nunca de noche: los de cobros y vencimientos a la mañana de Argentina, cerca de las 10 h; el de juegos gratis de Epic cerca de las 14 h, apenas cambian los gratis de Epic.
 
 #### Scenario: Hora del aviso
 - **WHEN** corresponde avisar un cobro un día dado
 - **THEN** el aviso llega esa mañana, entre las 9 y las 11 h de Argentina
+
+#### Scenario: Hora del aviso de Epic
+- **WHEN** el jueves a las 12 h de Argentina Epic cambia los gratis de la semana y Frostpunk, que está en «Backlog» sin copias, pasa a estar gratis
+- **THEN** «Frostpunk está gratis en Epic Games hasta el jue 18 dic» llega ese mismo jueves, entre las 13 y las 15 h de Argentina
 
 ### Requirement: Interruptores de avisos
 El sistema SHALL ofrecer interruptores para «Antes de agregar algo que ya tenés», apagado por defecto, y «Juegos que querés y están gratis», prendido por defecto. «Bajadas de precio» MUST verse deshabilitado, con la etiqueta «Próximamente».

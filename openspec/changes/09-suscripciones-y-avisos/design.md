@@ -63,10 +63,11 @@ La motivación está en `proposal.md` (Why) y los comportamientos en `specs/susc
 |---|---|
 | `/subscriptions` | La pantalla de Suscripciones. `maxDuration = 20`, como las demás con base. Al abrirla, se ponen al día las suscripciones del usuario (§5). |
 | `/settings/notices` | Ajustes › Avisos. `maxDuration = 20`. `useSettingsPage` suma `notices`. |
-| `GET /api/cron/notices` | El cron diario de avisos (§11). Solo con el `Authorization` correcto; devuelve cantidades, sin datos de nadie. `maxDuration = 60`. Se suma a `CRON_PATHS`. |
+| `GET /api/cron/notices` | El cron diario de cobros y vencimientos, a las 10 de Argentina (§11). Solo con el `Authorization` correcto; devuelve cantidades, sin datos de nadie. `maxDuration = 60`. Se suma a `CRON_PATHS`. |
+| `GET /api/cron/epic-free` | El cron diario de los gratis de Epic, a las 14 de Argentina (§11). Igual que el anterior. |
 
 - **Server Actions** en `app/(app)/subscriptions/actions.ts`: agregar, editar, cambiar el precio, terminar, reactivar y vincular varias copias. En `app/(app)/settings/notices/actions.ts`: guardar los días, guardar un interruptor, guardar y quitar la suscripción del dispositivo y mandar la de prueba. En `app/(app)/games/[id]/actions.ts`: `linkCopySubscriptionAction`, y `addCopyAction` suma el campo `confirmed` (§12). Cada una valida con Zod (nombre con trim, moneda en mayúsculas, precio ≥ 0 con dos decimales, fechas `AAAA-MM-DD`, endpoint `https` o del servidor falso), llama al servicio y devuelve la pantalla actualizada.
-- La comparación del secreto del cron pasa de la ruta de Steam a `security/cron-secret.ts`, que usan las dos rutas: así no se duplica. Es mover la función, sin cambiar su comportamiento.
+- La comparación del secreto del cron pasa de la ruta de Steam a `security/cron-secret.ts`, que usan las tres rutas: así no se duplica. Es mover la función, sin cambiar su comportamiento.
 
 ### 3. Carpetas nuevas
 
@@ -75,7 +76,7 @@ Se proponen con este diseño y se crean al aprobarlo:
 - Contexto `subscription`: `model/subscription/`, `service/subscription/`, `persistence/sql|mapper|repository/subscription/`, `components/subscription/`.
 - Contexto `notification`: `model/notification/`, `service/notification/`, `persistence/sql|mapper|repository/notification/`, `components/notification/` (las secciones de Ajustes › Avisos).
 - `adapter/epic/` (proveedor ya previsto en `CLAUDE.md`) y **`adapter/web-push/`**, un proveedor nuevo: el servicio de notificaciones de cada navegador (Google, Mozilla, Apple, Microsoft) se alcanza solo por ahí.
-- `app/api/cron/notices/` y `app/(app)/settings/notices/`. `app/(app)/subscriptions/` ya existe, con el `ComingSoon`.
+- `app/api/cron/notices/`, `app/api/cron/epic-free/` y `app/(app)/settings/notices/`. `app/(app)/subscriptions/` ya existe, con el `ComingSoon`.
 - Los tests copian esa estructura; los e2e van en `tests/e2e/subscriptions.spec.ts` y `tests/e2e/notices.spec.ts`, con dos servidores falsos nuevos en `tests/e2e/support/` (§14).
 
 Archivos nuevos en carpetas que ya existen: `model/device/push-option.ts`, `model/copy/owned-warning.ts`, `device/push-device.ts`, `app/sw-push.ts`, `security/cron-secret.ts`, `hooks/use-subscriptions.ts`, `hooks/use-push-device.ts` y `hooks/use-notice-settings.ts`.
@@ -145,6 +146,7 @@ En `model/subscription/`, funciones puras sobre `Subscription` (una unión: `ren
 - **Una ventana y no un solo día.** El aviso corresponde el día que faltan los días configurados, pero si ese día el cron no corrió (Vercel no reintenta), sale al día siguiente con los días que faltan de verdad («te cobra ARS 1000 en 2 días»). Con 0 días, «te cobra … hoy». Los plurales son ICU, en los dos catálogos.
 - **Hasta cuándo, en Epic:** el día de `endsAt` en la zona de la app, con el día de la semana abreviado («hasta el jue 18 dic»); el `endDate` de las 15 UTC del jueves es el jueves 18 a las 12 de Argentina. Si `endsAt` cae a medianoche en punto de Argentina, se toma el día anterior, que es el último que se puede reclamar.
 - **Una sola vez.** Antes de mandar, el servicio inserta la fila en `notification_log` con `on conflict do nothing` y manda solo si la insertó. Una segunda corrida el mismo día, o el día siguiente dentro de la ventana, no la inserta y no manda nada. Cambiar los días después de avisado no repite el aviso de ese cobro, porque la clave es el cobro y no el día.
+- **Epic tiene su propio cron** (§11), a las 14: los gratis cambian a las 12 y así se avisan el mismo día. Usa la misma clave, el mismo `claim` y el mismo envío.
 - **Primero se anota y después se manda.** Si el servicio de notificaciones del navegador falla, ese aviso no se reintenta: la spec pide «una sola vez», y un duplicado molesta más que un aviso perdido (Risks).
 - **Sin dispositivos no se anota nada.** Un usuario sin `push_subscription` no recibe avisos; si los activa dentro de la ventana, le llegan los que todavía correspondan.
 - **Idioma:** el de `user_settings.locale`, o español si no eligió (a la hora del cron no hay navegador). Los textos salen de los catálogos con el traductor del servidor de `03`, en `notices.*`.
@@ -194,14 +196,24 @@ Si Epic o IGDB fallan, se registra y los avisos de cobros y vencimientos salen i
 
 **La prueba** («Mandar una de prueba») manda «Las notificaciones de Ludoteca andan» solo a ese dispositivo y no anota nada en `notification_log` (spec «Notificación de prueba»). Sirve para que Lucas compruebe en producción que las claves están bien.
 
-### 11. El cron diario de avisos
+### 11. Los crons de avisos
 
-- **`vercel.json` suma `{ "path": "/api/cron/notices", "schedule": "0 13 * * *" }`**: 13 UTC son las 10 de Argentina, que no cambia de hora. En Hobby el cron corre una vez por día y en cualquier minuto de esa hora, así que llega entre las 10:00 y las 10:59, dentro de lo que pide la spec («entre las 9 y las 11 h»).
-- **Límites de Hobby:** hoy, 100 crons por proyecto, cada uno a lo sumo una vez por día y con precisión de ±59 min; una expresión más frecuente falla al desplegar. Solo corren en producción, sin reintentos, y Vercel manda `Authorization: Bearer <CRON_SECRET>`. Con el de Steam son dos; también entrarían en el límite viejo de 2 por cuenta, mientras no haya crons en otros proyectos de la cuenta.
-- **Aparte del de Steam, no sumado.** El de Steam corre a las 6 a propósito. Juntos, un error en uno cortaría el otro y compartirían los 60 s; el de Steam pasaría a las 10 o los avisos a las 6, de noche para la spec. Aparte, cada uno tiene su hora, su `maxDuration`, su log y su botón **Run** en Vercel. Se descartó juntarlos porque no ahorra nada en Hobby.
-- **Lo que hace** `noticeService.runDaily()`, en este orden: pone al día las suscripciones de todos (§5); pide los gratis de Epic y los cruza con IGDB una vez (§9); por cada usuario con dispositivos, arma sus avisos (§8), los anota y los manda; devuelve cuántos usuarios revisó, cuántos avisos mandó y cuántos envíos fallaron.
-- **Epic a las 10 y no a las 12:** los gratis de la semana cambian los jueves a las 12 de Argentina, así que el cron los ve el viernes a las 10, con seis días por delante. Los de un día de diciembre (de 13 a 13 de Argentina) siempre pasan por las 10.
-- **Sin claves VAPID** (`findWebPushEnv` vacío), el cron igual pone al día las suscripciones, no manda nada y lo registra.
+`vercel.json` queda con tres crons, cada uno una vez por día:
+
+| Cron | Ruta | Expresión (UTC) | Llega en Argentina | Qué hace |
+|---|---|---|---|---|
+| Steam (`05`) | `/api/cron/steam-sync` | `0 9 * * *` | 6:00 a 6:59 | Sin cambios |
+| Cobros y vencimientos | `/api/cron/notices` | `0 13 * * *` | 10:00 a 10:59 | `noticeService.runSubscriptions()` |
+| Gratis de Epic | `/api/cron/epic-free` | `0 17 * * *` | 14:00 a 14:59 | `noticeService.runEpicFree()` |
+
+- **Argentina no cambia de hora**, así que la hora UTC fija da siempre la misma hora local. En Hobby cada cron corre en cualquier minuto de la hora configurada: la mañana queda dentro de «entre las 9 y las 11 h» y Epic dentro de «entre las 13 y las 15 h» (spec «Hora del aviso», «Hora del aviso de Epic»). Ninguno llega de noche.
+- **Por qué Epic a las 14:** los gratis de la semana cambian los jueves a las 15 UTC (12 de Argentina). A las 10 se avisarían recién el viernes; a las 14 llegan el mismo jueves, con casi siete días por delante. Los diarios de diciembre van de 16 UTC a 16 UTC (13 a 13 de Argentina): a las 10 quedarían 3 horas para reclamarlos; a las 14 quedan casi 23.
+- **Por qué los cobros siguen a las 10:** es la hora que pidió Lucas para empezar el día sabiendo qué le cobran; no depende de Epic.
+- **Límites de Hobby:** hoy, 100 crons por proyecto, cada uno a lo sumo una vez por día y con precisión de ±59 min; una expresión más frecuente falla al desplegar. Solo corren en producción, sin reintentos, y Vercel manda `Authorization: Bearer <CRON_SECRET>` a los tres. Con tres crons, el proyecto ya no entraría en el límite viejo de 2 por cuenta (Risks).
+- **Separados y no sumados.** Cada uno tiene su hora, su `maxDuration` de 60 s, su log y su botón **Run** en Vercel, y la falla de uno no corta a los otros. Juntar dos obligaría a correr uno a una hora que no le sirve.
+- **`runSubscriptions()`**, en este orden: pone al día las suscripciones de todos (§5); por cada usuario con dispositivos, arma sus avisos de cobro y vencimiento (§8), los anota y los manda. Sin claves VAPID (`findWebPushEnv` vacío) igual pone al día y no manda nada.
+- **`runEpicFree()`**: pide los gratis de Epic y los cruza con IGDB una vez (§9); por cada usuario con dispositivos y el interruptor prendido, arma sus avisos de Epic, los anota y los manda. No pone al día las suscripciones: eso es de la mañana.
+- Los dos devuelven cuántos usuarios revisaron, cuántos avisos mandaron y cuántos envíos fallaron, y comparten el armado por usuario, el `claim` y el envío, para no duplicar código.
 
 ### 12. Aviso antes de agregar algo que ya tenés
 
@@ -262,8 +274,8 @@ No se suma nada para Epic: es un `fetch` con Zod.
 - **Servicio:** con repositorios y adapters falsos y `clock` fijo: «Tres días antes», «Cobro sin precio», «Siete días antes», «Hora del aviso», que no se repite en una segunda corrida, dispositivos que se borran con `410`, Epic caído sin cortar los cobros, vincular varias, terminar y reactivar.
 - **Repositorio:** contra PGlite con las migraciones reales, con «el usuario A no ve ni cambia nada del B» en `subscription`, `push_subscription`, `notification_log` y los métodos nuevos de copias y ajustes, y la única de `notification_log`.
 - **Adapters con MSW:** Epic (la respuesta de ejemplo, `promotions: null`, la página del juego, forma rota, timeout, 5xx) y Web Push (`201`, `410`, `403`, timeout, encabezados `TTL` y `Content-Encoding: aes128gcm`).
-- **Ruta del cron:** sin secreto, secreto incorrecto y correcto, como la de Steam.
-- **E2e** a 390 y 1440 px, con los de idioma en inglés (`@i18n`): `subscriptions.spec.ts` (cargar las dos clases, totales, precio en la lista, vincular desde la ficha y con «Vincular juegos», terminar y reactivar, «Salió del catálogo») y `notices.spec.ts` (Ajustes › Avisos: ningún dispositivo, activar y la de prueba, desactivar, permiso negado, iPhone sin instalar, los interruptores, «Ya tenés Hades en Steam…»; y el cron: un cobro a 3 días y un gratis de Epic llegan una sola vez aunque el cron corra dos veces).
+- **Rutas de los crons:** sin secreto, secreto incorrecto y correcto, como la de Steam, para las dos nuevas.
+- **E2e** a 390 y 1440 px, con los de idioma en inglés (`@i18n`): `subscriptions.spec.ts` (cargar las dos clases, totales, precio en la lista, vincular desde la ficha y con «Vincular juegos», terminar y reactivar, «Salió del catálogo») y `notices.spec.ts` (Ajustes › Avisos: ningún dispositivo, activar y la de prueba, desactivar, permiso negado, iPhone sin instalar, los interruptores, «Ya tenés Hades en Steam…»; y los crons: un cobro a 3 días y un gratis de Epic llegan una sola vez aunque cada cron corra dos veces).
 
 ## Risks / Trade-offs
 
@@ -271,16 +283,16 @@ No se suma nada para Epic: es un `fetch` con Zod.
 - **[IGDB no guarda el ID de Epic de este endpoint]** → Se cruza por título, con las reglas de `04`. Un juego con un nombre distinto en Epic y en IGDB no avisa: se pierde un aviso, pero nunca se avisa de un juego equivocado.
 - **[Epic no trae `pageSlug` para un juego]** → El aviso abre la página de los gratis de Epic, donde el juego está.
 - **[Se anota antes de mandar: si el servicio del navegador falla, el aviso se pierde]** → Es la elección de «una sola vez». La falla queda en el log del cron.
-- **[Vercel no reintenta el cron]** → La ventana de §8 manda al día siguiente lo que no salió, y la pantalla pone al día las suscripciones al abrirse.
+- **[Vercel no reintenta un cron]** → La ventana de §8 manda al día siguiente lo que no salió, y la pantalla pone al día las suscripciones al abrirse. Un gratis de Epic que dura un solo día y cae justo el día que el cron de las 14 falló, se pierde.
 - **[En iPhone, si la app se desinstala o se cambia de celu, el `endpoint` deja de servir]** → El servicio de Apple responde `410` y la fila se borra. Mientras tanto, Ajustes › Avisos puede no decir «ningún dispositivo» aunque ninguno reciba: se corrige solo con el primer envío.
-- **[El cron llega a las 10:59 y no a las 10]** → Es la precisión de Hobby; sigue dentro de «entre las 9 y las 11».
-- **[Los gratis semanales se avisan un día después]** → El cron de las 10 los ve el viernes y quedan seis días. Moverlo a las 13 los avisaría el mismo jueves, pero saldría de la ventana de la spec.
-- **[El límite de crons de Hobby cambió más de una vez]** → Si volviera a ser de 2 por cuenta y hubiera crons en otros proyectos, se suma el de avisos al final de la ruta de Steam; el servicio ya está separado y no cambia.
+- **[Un cron llega a las 10:59 o a las 14:59, y no en punto]** → Es la precisión de Hobby; sigue dentro de la ventana de la spec.
+- **[Epic cambia la hora en que rota los gratis]** → Con la hora de hoy (12 de Argentina) quedan 2 horas de margen. Si los rotara después de las 14, el aviso llegaría al día siguiente, como antes; se corrige moviendo la expresión del cron, sin tocar código.
+- **[El límite de crons de Hobby cambió más de una vez]** → Hoy son 100 por proyecto. Si volviera a ser de 2 por cuenta, el de Epic se suma al final de la ruta de cobros (y se avisa a las 10, como en la primera versión de este diseño); los servicios ya están separados y no cambian.
 - **[`ALTER TYPE … ADD VALUE` en Postgres no se puede usar dentro de la misma transacción que lo agrega]** → La migración solo lo agrega; el valor se usa recién desde la app.
 
 ## Migration Plan
 
 1. La migración (§4) se genera con `npm run db:generate` en la tarea del modelo de datos. **Lucas la corre desde su PC** con `npm run db:migrate` antes de probar la vista previa del PR, y el PR lo avisa.
 2. Lucas genera las claves VAPID y las carga en su `.env.local` y en Vercel (Production y Preview), cuando lo pide la tarea (`docs/configuracion-externa.md`, etapa 09).
-3. Al fusionar, Vercel registra el cron nuevo de `vercel.json` en producción. Se prueba con **Run** en Settings → Cron Jobs y con «Mandar una de prueba» en el celu.
+3. Al fusionar, Vercel registra los dos crons nuevos de `vercel.json` en producción. Se prueban con **Run** en Settings → Cron Jobs y con «Mandar una de prueba» en el celu.
 4. **Vuelta atrás:** revertir el PR. Las tablas y columnas nuevas quedan sin usar y no molestan a la versión anterior; se borran, si hace falta, en un PR posterior. El valor `left_catalog` no se puede sacar de un enumerado sin recrearlo, y la versión anterior no conoce ese motivo: antes de revertir, las copias marcadas con «Salió del catálogo» se pasan a «Otro».
