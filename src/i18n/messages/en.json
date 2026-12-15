@@ -231,6 +231,22 @@
       "name": "Copy {number}",
       "removeLabel": "Remove copy {number}",
       "remove": "Remove"
+    },
+    "subscription": {
+      "question": "Which subscription?",
+      "none": "None",
+      "linked": "Subscription: {name}",
+      "unlinked": "Not linked to a subscription",
+      "link": "Link",
+      "change": "Change",
+      "linkLabel": "Link the {store} copy to a subscription",
+      "dialogTitle": "Which subscription is this copy from?",
+      "saved": "We saved the copy's subscription"
+    },
+    "ownedWarning": {
+      "title": "You already have it",
+      "description": "You already have {title} on {store} ({detail}). Add it anyway?",
+      "confirm": "Yes, add it"
     }
   },
   "help": {

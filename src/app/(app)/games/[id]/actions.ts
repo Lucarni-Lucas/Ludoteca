@@ -6,10 +6,11 @@ import { z } from "zod";
 
 import type { ValidationKey } from "@/i18n/messages";
 import { COPY_KINDS, LOST_REASONS, type LostReason } from "@/model/copy/copy";
+import type { AddCopyResult } from "@/model/copy/owned-warning";
 import { GameNotFoundError } from "@/model/game/errors";
 import { toCorrections } from "@/model/game/library-game";
 import { requireSessionUser } from "@/security/session";
-import { getCopyService } from "@/service/copy/instance";
+import { getCopyAddingService, getCopyService } from "@/service/copy/instance";
 import { getLibraryService, getPlayedHoursService, getReviewService, getTagService } from "@/service/game/instance";
 import type { ReviewChange } from "@/service/game/review-service";
 import { getJournalService } from "@/service/journal/instance";
@@ -54,6 +55,10 @@ const addCopySchema = z
     familyOwner: z.preprocess(blankToNull, z.string().trim().max(MAX_TEXT_LENGTH).nullable()),
     // Sin tope acá: lo pone el modelo, con el mensaje que pide la spec.
     kindDetail: z.preprocess(blankToNull, z.string().trim().nullable().optional()),
+    // Solo en una copia Suscripción: el servicio comprueba que sea del usuario y esté activa (`09` design.md §7).
+    subscriptionId: z.preprocess(blankToNull, z.uuid().nullable().optional()),
+    // «Sí, agregarla» después de «Ya tenés … ¿Lo agregás igual?» (`09` design.md §12).
+    confirmed: z.boolean().optional(),
   })
   .refine((copy) => copy.storeId !== null || copy.otherStoreName !== null, { error: STORE_REQUIRED });
 
@@ -116,18 +121,25 @@ export async function setPlayedHoursAction(gameId: string, hours: number | null)
   );
 }
 
-export async function addCopyAction(gameId: string, values: AddCopyFormValues): Promise<ActionResult<void>> {
+/** Agregar una copia a mano: si el juego ya es propio y el aviso está prendido, primero pregunta. */
+export async function addCopyAction(gameId: string, values: AddCopyFormValues): Promise<ActionResult<AddCopyResult>> {
   return runGameAction(gameId, (userId, id) => {
     const input = parseInput(addCopySchema, values);
     const store = input.otherStoreName ? { otherName: input.otherStoreName } : { storeId: input.storeId ?? "" };
 
-    return getCopyService().addCopy(userId, id, {
-      store,
-      kind: input.kind,
-      acquiredOn: input.acquiredOn,
-      familyOwner: input.familyOwner,
-      kindDetail: input.kindDetail,
-    });
+    return getCopyAddingService().addCopy(
+      userId,
+      id,
+      {
+        store,
+        kind: input.kind,
+        acquiredOn: input.acquiredOn,
+        familyOwner: input.familyOwner,
+        kindDetail: input.kindDetail,
+        ...(input.subscriptionId ? { subscriptionId: input.subscriptionId } : {}),
+      },
+      input.confirmed === true,
+    );
   });
 }
 

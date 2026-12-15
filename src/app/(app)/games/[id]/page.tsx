@@ -8,6 +8,7 @@ import { getCopyService } from "@/service/copy/instance";
 import { getLibraryService, getTagService } from "@/service/game/instance";
 import { getJournalService } from "@/service/journal/instance";
 import { getReasonService, getStatusService } from "@/service/status/instance";
+import { getSubscriptionService } from "@/service/subscription/instance";
 import { clock } from "@/shared/clock";
 
 import { noteAbandonAction } from "./actions";
@@ -17,6 +18,7 @@ import { GameScreen } from "./game-screen";
 import { JournalSection } from "./journal-section";
 import { RememberGameDetail } from "./remember-game-detail";
 import { ReviewSection } from "./review-section";
+import { linkCopySubscriptionAction } from "./subscription-actions";
 import { TagsSection } from "./tags-section";
 
 // Usa la base: corta mucho antes de los 300 s por defecto de Vercel (design.md §17).
@@ -36,7 +38,7 @@ export default async function GamePage({ params, searchParams }: GamePageProps) 
     notFound();
   }
 
-  const [game, statusGroups, stores, journal, reasons, usedTags, preferences] = await Promise.all([
+  const [game, statusGroups, stores, journal, reasons, usedTags, preferences, subscriptions] = await Promise.all([
     getLibraryService().findGame(user.id, id),
     getStatusService().listGrouped(user.id),
     getCopyService().listStores(user.id),
@@ -44,6 +46,7 @@ export default async function GamePage({ params, searchParams }: GamePageProps) 
     getReasonService().listReasons(user.id),
     getTagService().listUsedTags(user.id),
     getPreferencesService().getPreferences(user.id),
+    getSubscriptionService().listActiveOptions(user.id),
   ]);
 
   if (!game) {
@@ -66,6 +69,7 @@ export default async function GamePage({ params, searchParams }: GamePageProps) 
         tags={<TagsSection gameId={game.id} tags={game.tags ?? []} usedTags={usedTags} />}
         review={<ReviewSection gameId={game.id} review={game.review ?? null} />}
         showScoreLabel={preferences.showScoreLabel}
+        subscriptionLink={{ subscriptions, link: linkCopySubscriptionAction }}
         abandon={{ reasons, note: noteAbandonAction }}
       />
     </StatusNamesProvider>

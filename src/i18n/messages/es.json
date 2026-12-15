@@ -231,6 +231,22 @@
       "name": "Copia {number}",
       "removeLabel": "Quitar la copia {number}",
       "remove": "Quitar"
+    },
+    "subscription": {
+      "question": "¿De qué suscripción?",
+      "none": "Ninguna",
+      "linked": "Suscripción: {name}",
+      "unlinked": "Sin vincular a una suscripción",
+      "link": "Vincular",
+      "change": "Cambiar",
+      "linkLabel": "Vincular la copia de {store} a una suscripción",
+      "dialogTitle": "¿De qué suscripción es esta copia?",
+      "saved": "Guardamos la suscripción de la copia"
+    },
+    "ownedWarning": {
+      "title": "Ya lo tenés",
+      "description": "Ya tenés {title} en {store} ({detail}). ¿Lo agregás igual?",
+      "confirm": "Sí, agregarla"
     }
   },
   "help": {
