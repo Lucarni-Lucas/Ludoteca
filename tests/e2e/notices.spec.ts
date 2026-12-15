@@ -123,7 +123,13 @@ test.describe("Ajustes › Avisos", () => {
     expect(await pushesTo(deviceId)).toBe(2);
   });
 
-  test("en inglés @i18n", async ({ page }) => {
+});
+
+test.describe("Ajustes › Avisos en inglés", { tag: "@i18n" }, () => {
+  // Ingresa con el navegador en español y pasa a inglés en Ajustes, como el usuario.
+  test.use({ locale: "es-AR" });
+
+  test("muestra que no hay dispositivo y el interruptor de los gratis de Epic", async ({ page }) => {
     await signInAsNewAccount(page);
     await switchToEnglish(page);
 

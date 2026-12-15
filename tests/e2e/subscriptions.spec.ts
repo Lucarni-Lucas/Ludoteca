@@ -63,7 +63,7 @@ test.describe("Suscripciones", () => {
 
     // Hades sale del catálogo: queda marcada y vinculada.
     await page.goto(hades);
-    await page.getByRole("button", { name: "Ya no lo tengo" }).click();
+    await page.getByRole("button", { name: "Ya no lo tengo", exact: true }).click();
     const lostDialog = page.getByRole("dialog", { name: "Ya no lo tengo" });
     await lostDialog.getByRole("combobox", { name: "Motivo" }).selectOption({ label: "Salió del catálogo" });
     await lostDialog.getByRole("button", { name: /Guardar/ }).click();
@@ -101,7 +101,13 @@ test.describe("Suscripciones", () => {
     await expectNoHorizontalScroll(page, "Suscripciones");
   });
 
-  test("en inglés @i18n", async ({ page }) => {
+});
+
+test.describe("Suscripciones en inglés", { tag: "@i18n" }, () => {
+  // Ingresa con el navegador en español y pasa a inglés en Ajustes, como el usuario.
+  test.use({ locale: "es-AR" });
+
+  test("carga una suscripción que se renueva y la suma en los totales", async ({ page }) => {
     await signInAsNewAccount(page);
     await switchToEnglish(page);
     await page.goto("/subscriptions");

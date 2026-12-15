@@ -315,7 +315,7 @@ No hace falta cargar `WEB_PUSH_ALLOWED_HOSTS` ni `EPIC_FREE_GAMES_URL`: tienen s
 
 ### 4. La migración
 
-La etapa trae una migración que solo suma tablas y columnas. Corrala desde tu PC con `npm run db:migrate` antes de probar la vista previa del PR y antes de fusionarlo (el PR lo avisa).
+La etapa trae una migración que solo suma tablas, columnas y el motivo «Salió del catálogo». Corrala desde tu PC con `npm run db:migrate` antes de probar la vista previa del PR y antes de fusionarlo (el PR lo avisa).
 
 ### Para saber
 
