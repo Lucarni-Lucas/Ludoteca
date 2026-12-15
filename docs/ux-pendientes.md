@@ -52,5 +52,10 @@ Cómo anotar: una línea por cosa, en la sección de su pantalla, con qué pasa 
 ## Suscripciones (`/subscriptions`)
 
 - «Terminar» una suscripción está adentro de «Editar»: cuesta encontrarlo. → Que esté más a mano, en la tarjeta de cada suscripción.
+- Cuando no quedan copias de tipo Suscripción sin vincular, «No tenés copias de tipo Suscripción sin vincular» se repite en cada tarjeta. → Decirlo una sola vez, arriba de las listas.
+
+## Ajustes › Avisos (`/settings/notices`)
+
+- Mientras el navegador no tiene listo el service worker (hasta 10 s, o si no se registró), «Este dispositivo» muestra solo el título. → Un texto de «Revisando este navegador…» mientras tanto.
 
 ## Otras pantallas

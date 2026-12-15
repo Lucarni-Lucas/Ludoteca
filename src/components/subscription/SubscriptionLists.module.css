@@ -108,8 +108,11 @@
   color: var(--color-text-faint);
 }
 
+/* El diseño reserva 130 px, pero sus fechas no tienen año: con «11 ene 2027» crece en vez de partirse. */
 .next {
-  flex: 0 0 130px;
+  flex: 0 0 auto;
+  min-width: 130px;
+  white-space: nowrap;
   font-size: var(--text-14);
   color: var(--color-text-soft);
 }
