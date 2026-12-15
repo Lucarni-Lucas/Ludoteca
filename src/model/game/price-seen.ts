@@ -116,3 +116,10 @@ export function priceParts(price: number): PriceParts {
   const [whole, cents] = price.toFixed(CENTS_DIGITS).split(".");
   return { whole, cents: Number(cents) === 0 ? "" : cents };
 }
+
+/** «ARS 1000», «USD 12,50»: el separador decimal sale del catálogo de cada idioma. */
+export function formatMoney(price: number, currency: string, decimalSeparator: string): string {
+  const parts = priceParts(price);
+  const amount = parts.cents ? `${parts.whole}${decimalSeparator}${parts.cents}` : parts.whole;
+  return `${currency} ${amount}`;
+}

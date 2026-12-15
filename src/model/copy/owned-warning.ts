@@ -20,3 +20,8 @@ export function ownedCopyWarning(
   const verdict = ownershipVerdict(game.copies);
   return verdict.kind === "owned" ? verdict.copy : null;
 }
+
+/** Agregar una copia: se agregó, o hay que preguntar antes porque el juego ya es propio (spec «Agregar algo que ya tiene»). */
+export type AddCopyResult =
+  | Readonly<{ kind: "added" }>
+  | Readonly<{ kind: "needs_confirmation"; gameTitle: string; owned: Copy }>;

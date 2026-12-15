@@ -3,15 +3,10 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { markCopyLost, NO_LOST_MARK } from "@/model/copy/copy";
 import type { EndPlan, ReactivationPlan } from "@/model/subscription/ending";
 import { SubscriptionNotActiveError, SubscriptionNotEndedError } from "@/model/subscription/errors";
+import { isSettled, type SubscriptionSettlement } from "@/model/subscription/settlement";
 import type { Database } from "@/persistence/db";
 import { copy } from "@/persistence/sql/copy/copy";
 import { subscription } from "@/persistence/sql/subscription/subscription";
-
-/** Lo que cambia al poner al día a un usuario: cobros que avanzan y prepagas que vencieron (`09` design.md §5). */
-export type SubscriptionSettlement = Readonly<{
-  charges: readonly Readonly<{ id: string; nextChargeOn: string }>[];
-  ends: readonly Readonly<{ id: string; plan: EndPlan }>[];
-}>;
 
 export type SubscriptionEndingWriter = Readonly<{
   settle(userId: string, settlement: SubscriptionSettlement): Promise<void>;
@@ -51,7 +46,7 @@ async function endIn(tx: Database, userId: string, id: string, plan: EndPlan): P
 export function createSubscriptionEndingWriter(db: Database): SubscriptionEndingWriter {
   return {
     settle(userId, settlement) {
-      if (settlement.charges.length === 0 && settlement.ends.length === 0) {
+      if (isSettled(settlement)) {
         return Promise.resolve();
       }
 

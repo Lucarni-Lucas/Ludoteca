@@ -129,6 +129,15 @@ describe("send", () => {
     await expect(sending).rejects.toBeInstanceOf(PushDeliveryError);
   });
 
+  it("dice si el servicio de un dispositivo está permitido, y sin claves ninguno lo está", () => {
+    const configured = adapter();
+    const unconfigured = createWebPushAdapter({ getEnv: () => null });
+
+    const answers = [configured.allowsEndpoint(ENDPOINT), configured.allowsEndpoint("https://otro.test/x"), unconfigured.allowsEndpoint(ENDPOINT)];
+
+    expect(answers).toEqual([true, false, false]);
+  });
+
   it("sin claves VAPID no manda nada", async () => {
     const unconfigured = createWebPushAdapter({ getEnv: () => null });
 

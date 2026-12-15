@@ -284,7 +284,17 @@
     },
     "dayMonth": "{month} {day}",
     "monthYear": "{month} {year}",
-    "dayMonthYear": "{month} {day}, {year}"
+    "dayMonthYear": "{month} {day}, {year}",
+    "weekdays": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    },
+    "weekdayDayMonth": "{weekday}, {month} {day}"
   },
   "filters": {
     "duration": "Estimated length",
@@ -1086,6 +1096,25 @@
       "veryGood": "Very good",
       "excellent": "Excellent",
       "masterpiece": "Masterpiece"
+    }
+  },
+  "notices": {
+    "charge": {
+      "withPrice": "{name} charges you {price} {days, plural, =0 {today} one {in # day} other {in # days}}",
+      "withoutPrice": "{name} charges you {days, plural, =0 {today} one {in # day} other {in # days}}",
+      "body": "On {date}"
+    },
+    "expiry": {
+      "title": "{name} ends {days, plural, =0 {today} one {in # day} other {in # days}} and doesn't renew",
+      "body": "On {date}"
+    },
+    "epicFree": {
+      "title": "{title} is free on Epic Games until {date}",
+      "body": "Tap to see it on Epic"
+    },
+    "test": {
+      "title": "Ludoteca notifications work",
+      "body": "This is how charge, expiry and free game notices will reach you."
     }
   }
 }

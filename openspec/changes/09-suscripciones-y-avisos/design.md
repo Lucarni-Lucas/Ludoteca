@@ -167,7 +167,7 @@ En `model/subscription/`, funciones puras sobre `Subscription` (una unión: `ren
 
 **A quién se avisa** (`epicFreeNotices`, puro): por cada usuario con `notify_epic_free`, cada juego de la biblioteca en «Quiero jugarlo» o «Backlog» (por `system_key`) sin copia propia vigente (`isOwned` de `06`) cuyo id base de IGDB es el de un gratis. Un juego cargado a mano, sin IGDB, cruza si su título normalizado (`normalizeText`) es igual al de Epic. Copias Familia y Suscripción no cuentan como propias (spec «Lo juega por suscripción»).
 
-Si Epic o IGDB fallan, se registra y los avisos de cobros y vencimientos salen igual.
+Si Epic falla, no hay avisos de gratis ese día; si falla IGDB, los gratis quedan sin cruzar y solo avisan los juegos cargados a mano. Las dos cosas se registran, y los avisos de cobros y vencimientos, que son de otro cron, no se enteran.
 
 ### 10. Web Push
 

@@ -7,3 +7,6 @@ export type NoticeKind = (typeof NOTICE_KINDS)[number];
 export function sentKey(kind: NoticeKind, key: string): string {
   return `${kind}:${key}`;
 }
+
+/** A la hora del cron no hay navegador: quien nunca eligió idioma recibe los avisos en español (`09` design.md §8). */
+export const NOTICE_FALLBACK_LOCALE = "es";

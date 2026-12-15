@@ -44,7 +44,13 @@ export function validateCopyDetails(details: NewCopyDetails): CopyDetails {
     acquiredOn: details.acquiredOn,
     familyOwner: details.kind === "family" ? details.familyOwner : null,
     ...kindDetailOf(details),
+    ...subscriptionOf(details),
   };
+}
+
+/** La suscripción solo tiene sentido en una copia Suscripción (`09` design.md §7). */
+function subscriptionOf(details: NewCopyDetails): Pick<NewCopy, "subscriptionId"> {
+  return details.kind === "subscription" && details.subscriptionId ? { subscriptionId: details.subscriptionId } : {};
 }
 
 export function buildNewCopy(storeId: string, details: CopyDetails): NewCopy {
@@ -54,6 +60,7 @@ export function buildNewCopy(storeId: string, details: CopyDetails): NewCopy {
     acquiredOn: details.acquiredOn,
     familyOwner: details.familyOwner,
     ...(details.kindDetail ? { kindDetail: details.kindDetail } : {}),
+    ...(details.subscriptionId ? { subscriptionId: details.subscriptionId } : {}),
   };
 }
 

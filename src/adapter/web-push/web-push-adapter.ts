@@ -17,6 +17,8 @@ export type WebPushAdapter = Readonly<{
   isConfigured(): boolean;
   /** La clave pública, para que el navegador se suscriba; `null` sin claves. */
   publicKey(): string | null;
+  /** El servicio de ese dispositivo es uno de los permitidos: si no, ni se guarda (`09` design.md §10). */
+  allowsEndpoint(endpoint: string): boolean;
   send(device: PushDevice, payload: PushPayload): Promise<void>;
 }>;
 
@@ -86,6 +88,11 @@ export function createWebPushAdapter({ getEnv, timeoutMs = DEFAULT_TIMEOUT_MS }:
 
     publicKey() {
       return getEnv()?.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null;
+    },
+
+    allowsEndpoint(endpoint) {
+      const env = getEnv();
+      return env !== null && isAllowedPushEndpoint(endpoint, env.WEB_PUSH_ALLOWED_HOSTS);
     },
 
     async send(device, payload) {

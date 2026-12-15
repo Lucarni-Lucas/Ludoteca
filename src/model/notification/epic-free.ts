@@ -1,4 +1,7 @@
 import type { Copy } from "@/model/copy/copy";
+import type { IgdbSearchResult } from "@/model/game/catalog";
+import { withoutEdition } from "@/model/import/edition";
+import { matchByTitle } from "@/model/import/title-match";
 import { isOwned } from "@/model/copy/ownership";
 import { normalizeText } from "@/model/game/normalize-text";
 import type { Status } from "@/model/status/status";
@@ -86,6 +89,41 @@ export function freeNow(promotions: readonly EpicPromotion[], now: Date): readon
  */
 export function epicIdCandidates(game: Pick<EpicFreeGame, "namespace" | "itemIds" | "offerId" | "imageNamespaces">): readonly string[] {
   return [...new Set([game.namespace, ...game.itemIds, game.offerId, ...game.imageNamespaces])];
+}
+
+/** Lo que se busca en IGDB: el título sin la edición, porque se avisa del juego base (`09` design.md §9). */
+export function epicSearchTitle(title: string): string {
+  return withoutEdition(title) ?? title;
+}
+
+/** Lo que devolvió IGDB para los gratis: por ID externo, el id base de cada juego, y lo buscado por título. */
+export type EpicIgdbAnswers = Readonly<{
+  /** uid de Epic → juego de IGDB. */
+  byUid: ReadonlyMap<string, number>;
+  /** juego de IGDB → su juego base. */
+  baseOf: ReadonlyMap<number, number>;
+  /** título buscado → resultados. */
+  byTitle: ReadonlyMap<string, readonly IgdbSearchResult[]>;
+}>;
+
+function idMatch(game: EpicFreeGame, answers: EpicIgdbAnswers): number | null {
+  const igdbId = epicIdCandidates(game)
+    .map((uid) => answers.byUid.get(uid))
+    .find((id) => id !== undefined);
+
+  return igdbId === undefined ? null : (answers.baseOf.get(igdbId) ?? null);
+}
+
+/** Por título, solo una única clave idéntica: nunca se avisa de un juego equivocado. */
+function titleMatch(game: EpicFreeGame, answers: EpicIgdbAnswers): number | null {
+  const title = epicSearchTitle(game.title);
+  const match = matchByTitle({ titles: [title], year: null }, answers.byTitle.get(title) ?? []);
+  return match.kind === "matched" ? match.result.baseIgdbId : null;
+}
+
+/** El juego base de IGDB de cada gratis: primero por ID y, si no, por título sin la edición. */
+export function resolveEpicFreeGames(freeGames: readonly EpicFreeGame[], answers: EpicIgdbAnswers): readonly ResolvedEpicFreeGame[] {
+  return freeGames.map((game) => ({ ...game, igdbId: idMatch(game, answers) ?? titleMatch(game, answers) }));
 }
 
 /**

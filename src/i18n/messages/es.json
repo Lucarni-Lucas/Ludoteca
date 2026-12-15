@@ -284,7 +284,17 @@
     },
     "dayMonth": "{day} {month}",
     "monthYear": "{month} {year}",
-    "dayMonthYear": "{day} {month} {year}"
+    "dayMonthYear": "{day} {month} {year}",
+    "weekdays": {
+      "0": "dom",
+      "1": "lun",
+      "2": "mar",
+      "3": "mié",
+      "4": "jue",
+      "5": "vie",
+      "6": "sáb"
+    },
+    "weekdayDayMonth": "{weekday} {day} {month}"
   },
   "filters": {
     "duration": "Duración estimada",
@@ -1086,6 +1096,25 @@
       "veryGood": "Muy bueno",
       "excellent": "Excelente",
       "masterpiece": "Obra maestra"
+    }
+  },
+  "notices": {
+    "charge": {
+      "withPrice": "{name} te cobra {price} {days, plural, =0 {hoy} one {en # día} other {en # días}}",
+      "withoutPrice": "{name} te cobra {days, plural, =0 {hoy} one {en # día} other {en # días}}",
+      "body": "El {date}"
+    },
+    "expiry": {
+      "title": "{name} vence {days, plural, =0 {hoy} one {en # día} other {en # días}} y no se renueva",
+      "body": "El {date}"
+    },
+    "epicFree": {
+      "title": "{title} está gratis en Epic Games hasta el {date}",
+      "body": "Tocá para verlo en Epic"
+    },
+    "test": {
+      "title": "Las notificaciones de Ludoteca andan",
+      "body": "Así te van a llegar los avisos de cobros, vencimientos y juegos gratis."
     }
   }
 }
