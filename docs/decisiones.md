@@ -89,7 +89,7 @@ Todo con planes gratis.
 | App instalable y sin conexión (desde `08`) | Manifest e íconos generados por Next. Service worker con Serwist en su integración de Turbopack (`@serwist/turbopack`): guarda al instalar los archivos de `/_next/static` y la página `/offline`, pide siempre las pantallas a la red con un tiempo máximo y guarda las portadas vistas. La copia de la biblioteca vive en IndexedDB y baja de `/api/offline/snapshot`. |
 | Notificaciones | Web Push (VAPID). En iPhone solo funcionan con la app instalada. |
 | Mails | Ninguno por ahora. Resend gratis sin dominio propio solo manda a la casilla de su propia cuenta, y un dominio cuesta plata. Los avisos por mail vuelven con Resend cuando haya dominio propio (ver `10-rediseno`). |
-| Juegos gratis de Epic | El endpoint público y no oficial `freeGamesPromotions` de la tienda de Epic, sin clave; cruza con IGDB por el ID de catálogo de Epic y, si no, por título (`09` design.md §9). |
+| Juegos gratis de Epic | El endpoint público y no oficial `freeGamesPromotions` de la tienda de Epic, sin clave. Cuenta todo lo que no es un complemento (en las ofertas de fiestas llegan como `OTHERS`, envueltos por Epic). Cruza con IGDB por ID (catálogo, ítems, oferta y el catálogo de las direcciones de sus imágenes) y, si no, por título sin la edición (`09` design.md §9). |
 | Catálogo | IGDB, siempre desde el servidor: no acepta llamadas desde el navegador. Token de Twitch guardado y límite de 4 consultas por segundo. |
 | Steam | Steam Web API oficial (`GetOwnedGames`: juegos y horas). |
 
@@ -178,7 +178,7 @@ subscription        name, description, price, currency, period_months, renews,
 
 user_settings       idioma, show_score_label (etiquetas del puntaje prendidas), charge_notice_days, expiry_notice_days,
                     warn_before_adding_owned y notify_epic_free (los interruptores)
-push_subscription   una por dispositivo con notificaciones: endpoint (único), p256dh, auth
+push_subscription   una por dispositivo con notificaciones: endpoint, p256dh, auth; única (user_id, endpoint)
 notification_log    avisos ya mandados: kind (charge | expiry | epic_free) y notice_key, únicos por usuario,
                     para que el cron no los repita
 store_connection    una cuenta por tienda y usuario: store_id, account_id (SteamID64), last_synced_at,
