@@ -1116,5 +1116,97 @@
       "title": "Ludoteca notifications work",
       "body": "This is how charge, expiry and free game notices will reach you."
     }
+  },
+  "subscriptions": {
+    "title": "Subscriptions",
+    "description": "What you pay every month and what's about to end.",
+    "add": "Add subscription",
+    "edit": "Edit",
+    "empty": "You haven't added any subscriptions yet. Add the first one with “Add subscription”.",
+    "totals": {
+      "label": "Per month in {currency}",
+      "noAmount": "{currency} —",
+      "count": "{count, plural, one {# subscription} other {# subscriptions}}",
+      "missing": "Enter the price in the list",
+      "note": "Totals go by currency, without converting. Yearly ones add their price divided by 12."
+    },
+    "nextCharge": {
+      "label": "Next charge",
+      "value": "{name} · {date}",
+      "detail": "{days, plural, =0 {Today} one {In # day} other {In # days}} · we'll let you know {notice, plural, =0 {the same day} one {# day before} other {# days before}}"
+    },
+    "nextExpiry": {
+      "label": "Next end date",
+      "detail": "{days, plural, =0 {Ends today} one {# day left} other {# days left}} · doesn't renew"
+    },
+    "renewing": {
+      "title": "Renew on their own",
+      "period": {
+        "1": "Monthly",
+        "3": "Every 3 months",
+        "6": "Every 6 months",
+        "12": "Yearly"
+      },
+      "charges": "Charges on {date}",
+      "priceLabel": "Price of {name} in {currency}",
+      "pricePlaceholder": "price",
+      "priceSaved": "Price saved"
+    },
+    "priceHint": "The final price you're charged, with taxes",
+    "prepaid": {
+      "title": "Don't renew",
+      "notCounted": "Not in the total",
+      "soon": "Ends soon",
+      "left": "Ends on {date} · {days, plural, =0 {ends today} one {# day left} other {# days left}}",
+      "remaining": "Time left on {name}"
+    },
+    "games": {
+      "more": "and {count} more",
+      "none": "No games linked yet.",
+      "link": "Link games",
+      "nothingToLink": "You have no unlinked Subscription copies",
+      "count": "{count, plural, one {# game} other {# games}}:"
+    },
+    "ended": {
+      "title": "Ended",
+      "until": "{name} · until {date}",
+      "lostGames": "{count, plural, =0 {No games you no longer have} one {# game you no longer have} other {# games you no longer have}}",
+      "reactivate": "Reactivate"
+    },
+    "dialog": {
+      "addTitle": "Add subscription",
+      "editTitle": "Edit {name}",
+      "renewsQuestion": "Does it renew on its own?",
+      "renewsYes": "Yes, every month or every so often",
+      "renewsNo": "No, I paid for it once",
+      "name": "Name",
+      "price": "Price (optional)",
+      "currency": "Currency",
+      "period": "How often it's charged",
+      "nextCharge": "Next charge",
+      "description": "Description (optional)",
+      "startedOn": "Since",
+      "expiresOn": "Ends on",
+      "end": "End subscription",
+      "added": "We added {name}",
+      "saved": "We saved {name}"
+    },
+    "end": {
+      "title": "End {name}?",
+      "description": "{count, plural, =0 {It has no linked games: it moves to “Ended”.} one {Its game moves to “I no longer have it”.} other {Its # games move to “I no longer have it”.}}",
+      "confirm": "Yes, end it",
+      "done": "You ended {name}"
+    },
+    "reactivate": {
+      "title": "Until when do you have {name}?",
+      "confirm": "Reactivate",
+      "done": "You reactivated {name}"
+    },
+    "link": {
+      "title": "Link games to {name}",
+      "description": "Your Subscription copies that aren't linked to any yet.",
+      "confirm": "Link",
+      "done": "{count, plural, one {We linked # game to {name}} other {We linked # games to {name}}}"
+    }
   }
 }

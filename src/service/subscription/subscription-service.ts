@@ -3,12 +3,11 @@ import { CopyNotLinkableError, CopyNotSubscriptionError } from "@/model/copy/err
 import { settleCharge } from "@/model/subscription/billing";
 import { type EndPlan, gamesLostByEnd, planEnd, planReactivation, type ReactivationPlan } from "@/model/subscription/ending";
 import { SubscriptionNotActiveError, SubscriptionNotFoundError } from "@/model/subscription/errors";
-import { type PrepaidProgress, prepaidProgress } from "@/model/subscription/expiry";
+import { prepaidProgress } from "@/model/subscription/expiry";
 import {
   assertLinkable,
   linkableCopies,
   type SubscriptionCopy,
-  type SubscriptionGame,
   subscriptionGames,
 } from "@/model/subscription/linking";
 import { isSettled, needsCopiesToSettle, planSettlement, type SubscriptionSettlement } from "@/model/subscription/settlement";
@@ -24,7 +23,12 @@ import {
   validateSubscription,
   validPrice,
 } from "@/model/subscription/subscription";
-import { type CurrencyTotal, monthlyTotals, nextCharge, nextExpiry } from "@/model/subscription/totals";
+import type {
+  SubscriptionOption,
+  SubscriptionsScreen,
+  UpcomingDate,
+} from "@/model/subscription/screen";
+import { monthlyTotals, nextCharge, nextExpiry } from "@/model/subscription/totals";
 import { daysBetween } from "@/shared/calendar-day";
 import type { Clock } from "@/shared/clock";
 
@@ -52,32 +56,7 @@ type SubscriptionServiceDependencies = Readonly<{
   clock: Clock;
 }>;
 
-/** Un cobro o un vencimiento del resumen, con los días que faltan. */
-export type UpcomingDate = Readonly<{ id: string; name: string; date: string; daysLeft: number }>;
-
-export type RenewingView = Readonly<{ subscription: RenewingSubscription; games: readonly SubscriptionGame[] }>;
-export type PrepaidView = Readonly<{
-  subscription: PrepaidSubscription;
-  games: readonly SubscriptionGame[];
-  progress: PrepaidProgress;
-}>;
-export type EndedView = Readonly<{ subscription: Subscription; lostGames: number }>;
-
-/** Todo lo que muestra Suscripciones, ya puesto al día (`09` design.md §5 a §7). */
-export type SubscriptionsScreen = Readonly<{
-  totals: readonly CurrencyTotal[];
-  nextCharge: UpcomingDate | null;
-  nextExpiry: UpcomingDate | null;
-  renewing: readonly RenewingView[];
-  prepaid: readonly PrepaidView[];
-  ended: readonly EndedView[];
-  /** Las copias Suscripción vigentes y sin vincular: las que ofrece «Vincular juegos». */
-  linkable: readonly SubscriptionCopy[];
-  chargeNoticeDays: number;
-}>;
-
-/** Las activas, para «¿De qué suscripción?» en la ficha. */
-export type SubscriptionOption = Readonly<{ id: string; name: string }>;
+export type { SubscriptionOption, SubscriptionsScreen } from "@/model/subscription/screen";
 
 export type SubscriptionService = Readonly<{
   getScreen(userId: string): Promise<SubscriptionsScreen>;
@@ -159,6 +138,7 @@ export function createSubscriptionService({
       totals: monthlyTotals(subscriptions),
       nextCharge: charge ? upcoming(charge, charge.nextChargeOn, today) : null,
       nextExpiry: expiry ? upcoming(expiry, expiry.expiresOn, today) : null,
+      nextExpirySoon: expiry ? prepaidProgress(expiry, today, settings.expiryNoticeDays).soon : false,
       renewing: active.filter(isRenewing).map((subscription) => ({ subscription, games: subscriptionGames(copies, subscription.id) })),
       prepaid: active
         .filter((subscription): subscription is PrepaidSubscription => subscription.kind === "prepaid")

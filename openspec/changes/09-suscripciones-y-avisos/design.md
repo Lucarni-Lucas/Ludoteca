@@ -119,7 +119,7 @@ En `model/subscription/`, funciones puras sobre `Subscription` (una unión: `ren
 
 ### 6. Terminar y reactivar
 
-- **Terminar** está en la ventana de editar y pregunta con el `ConfirmDialog`: «¿Terminar Game Pass? Sus 2 juegos pasan a «Ya no lo tengo».» con «Sí, terminarla» y «No». Guarda `ended_on = hoy` y marca cada copia vinculada y vigente con `lost_at = ended_on` y `lost_reason = subscription_ended`, en una transacción.
+- **Terminar** está en la ventana de editar y pregunta con el `ConfirmDialog`: «¿Terminar Game Pass? Sus 2 juegos pasan a «Ya no lo tengo».» con «Sí, terminarla» y «Cancelar», como los demás `ConfirmDialog`. Guarda `ended_on = hoy` y marca cada copia vinculada y vigente con `lost_at = ended_on` y `lost_reason = subscription_ended`, en una transacción.
 - **Al vencer** una que no se renueva pasa lo mismo, con `ended_on = expires_on`, cuando el cron o la pantalla la ponen al día (spec «Vence una prepaga»).
 - **«Terminadas»** lista las que tienen `ended_on`: «Game Pass · hasta jun 2023» y «1 juego que ya no tenés», que cuenta las copias vinculadas marcadas por ese fin.
 - **Las copias que marcó el fin** son las vinculadas con `lost_reason = subscription_ended` y `lost_at = ended_on`. Reactivar solo devuelve esas (spec «Volver a Game Pass»). Una copia que el usuario marcó a mano, por ejemplo con «Salió del catálogo», no vuelve: Hi-Fi Rush salió de Game Pass aunque Game Pass vuelva. No hace falta una columna más para recordarlas.
@@ -219,7 +219,7 @@ Si Epic falla, no hay avisos de gratis ese día; si falla IGDB, los gratis queda
 
 - `ownedCopyWarning({ copies, warnDuplicate }, newKind, enabled)` en `model/copy/owned-warning.ts`: si el interruptor está prendido, «Avisar si está repetido» del juego no está apagado, la copia nueva es propia (`isOwnCopyKind`) y el juego ya tiene una copia propia vigente, devuelve esa copia (la misma que elegiría `ownershipVerdict`); si no, nada (spec «Juego con el aviso de repetido apagado»).
 - `warnDuplicate` se lee **antes** de agregar: al guardar una copia propia nueva, `addCopy` lo vuelve a prender (`06`), así que leerlo después diría siempre «prendido».
-- `addCopy` del servicio de copias recibe `confirmed`. Sin confirmar y con aviso, no guarda y devuelve `{ kind: "needs_confirmation", copy }`; la ficha abre «Ya tenés Hades en Steam (comprado, nov 2021). ¿Lo agregás igual?» con «Sí, agregarla» y «No». Sin fecha, «(comprado)».
+- `addCopy` del servicio de copias recibe `confirmed`. Sin confirmar y con aviso, no guarda y devuelve `{ kind: "needs_confirmation", copy }`; la ficha abre «Ya tenés Hades en Steam (comprado, nov 2021). ¿Lo agregás igual?» con «Sí, agregarla» y «Cancelar». Sin fecha, «(comprado)».
 - **Solo al agregar a mano**, desde la ficha, que es donde se agrega una copia a un juego que ya está: «Agregar juego» con un juego que ya está lleva a la ficha (`02`). La importación (`confirmation-writer.ts`) y la sincronización de Steam (`steam-sync-writer.ts`) no pasan por `addCopy` del servicio y no preguntan (spec «Importación»).
 
 ### 13. Ajustes › Avisos
