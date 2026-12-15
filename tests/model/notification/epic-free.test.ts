@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  epicIdCandidates,
   type EpicPromotion,
   epicFreeNotices,
   freeNow,
@@ -22,6 +23,7 @@ function promotion(overrides: Partial<EpicPromotion> = {}): EpicPromotion {
     offerId: "oferta-frostpunk",
     namespace: "ns-frostpunk",
     itemIds: ["item-frostpunk"],
+    imageNamespaces: ["imagen-frostpunk"],
     title: "Frostpunk",
     offerType: "BASE_GAME",
     storeUrl: "https://store.epicgames.com/p/frostpunk",
@@ -55,6 +57,7 @@ describe("freeNow", () => {
         offerId: "oferta-frostpunk",
         namespace: "ns-frostpunk",
         itemIds: ["item-frostpunk"],
+        imageNamespaces: ["imagen-frostpunk"],
         title: "Frostpunk",
         storeUrl: "https://store.epicgames.com/p/frostpunk",
         startsAt: THURSDAY_START,
@@ -62,6 +65,14 @@ describe("freeNow", () => {
         key: `ns-frostpunk:oferta-frostpunk:${THURSDAY_START}`,
       },
     ]);
+  });
+
+  it("cuenta un gratis de fiestas con offerType OTHERS: solo se excluyen los complementos", () => {
+    const promotions = [promotion({ title: "Skull and Bones Deluxe Edition", offerType: "OTHERS" })];
+
+    const free = freeNow(promotions, NOW);
+
+    expect(free.map((game) => game.title)).toEqual(["Skull and Bones Deluxe Edition"]);
   });
 
   it("no cuenta un descuento, una promoción próxima ni un complemento", () => {
@@ -91,6 +102,16 @@ describe("freeNow", () => {
 
     expect(free).toHaveLength(1);
     expect(lastFreeDay(free[0].endsAt)).toBe("2025-12-18");
+  });
+});
+
+describe("epicIdCandidates", () => {
+  it("prueba el catálogo, los ítems, la oferta y el catálogo de las imágenes, sin repetir", () => {
+    const [free] = freeNow([promotion({ imageNamespaces: ["0c05e0889c3e42a4be1d81077d6e653a", "ns-frostpunk"] })], NOW);
+
+    const candidates = epicIdCandidates(free);
+
+    expect(candidates).toEqual(["ns-frostpunk", "item-frostpunk", "oferta-frostpunk", "0c05e0889c3e42a4be1d81077d6e653a"]);
   });
 });
 

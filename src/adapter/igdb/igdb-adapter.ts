@@ -52,7 +52,9 @@ const MAX_RESULTS = 500;
 const BATCH_GAME_FIELDS = `${GAME_FIELDS},game_modes.slug`;
 
 /** Los ids de `external_game_sources` verificados contra IGDB real (design.md §7). */
-const EXTERNAL_SOURCES = { steam: 1, gog: 5 } as const;
+// Epic (26) solo lo usan los avisos de gratis, y como un intento antes del título: no se sabe qué ID de Epic guarda
+// IGDB, y en los gratis de fiestas los IDs son los del envoltorio de Epic (`09` design.md §9).
+const EXTERNAL_SOURCES = { steam: 1, gog: 5, epic: 26 } as const;
 
 export type ExternalStore = keyof typeof EXTERNAL_SOURCES;
 

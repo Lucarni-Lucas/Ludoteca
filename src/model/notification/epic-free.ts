@@ -15,6 +15,8 @@ export type EpicPromotion = Readonly<{
   offerId: string;
   namespace: string;
   itemIds: readonly string[];
+  /** El catálogo que aparece en las direcciones de sus imágenes: en los gratis de fiestas es el del juego. */
+  imageNamespaces: readonly string[];
   title: string;
   offerType: string;
   /** La página del juego en Epic, o la de los gratis si Epic no trae la del juego. */
@@ -27,6 +29,7 @@ export type EpicFreeGame = Readonly<{
   offerId: string;
   namespace: string;
   itemIds: readonly string[];
+  imageNamespaces: readonly string[];
   title: string;
   storeUrl: string;
   startsAt: string;
@@ -65,6 +68,7 @@ export function freeNow(promotions: readonly EpicPromotion[], now: Date): readon
         offerId: promotion.offerId,
         namespace: promotion.namespace,
         itemIds: promotion.itemIds,
+        imageNamespaces: promotion.imageNamespaces,
         title: promotion.title,
         storeUrl: promotion.storeUrl,
         startsAt: window.startsAt,
@@ -73,6 +77,15 @@ export function freeNow(promotions: readonly EpicPromotion[], now: Date): readon
       },
     ];
   });
+}
+
+/**
+ * Los IDs con que se busca el juego en IGDB, en orden y sin repetir: el catálogo, los ítems, la oferta y, como un
+ * intento más, el catálogo de las imágenes. En los gratis de fiestas los tres primeros son los del envoltorio de
+ * Epic y no los del juego (`09` design.md §9).
+ */
+export function epicIdCandidates(game: Pick<EpicFreeGame, "namespace" | "itemIds" | "offerId" | "imageNamespaces">): readonly string[] {
+  return [...new Set([game.namespace, ...game.itemIds, game.offerId, ...game.imageNamespaces])];
 }
 
 /**

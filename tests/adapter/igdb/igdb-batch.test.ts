@@ -84,6 +84,15 @@ describe("findByExternalIds", () => {
     expect(found.get("999")).toBeUndefined();
   });
 
+  it("busca los de Epic con la fuente 26", async () => {
+    const asked = record(EXTERNAL_GAMES, () => [{ uid: "0c05e0889c3e42a4be1d81077d6e653a", game: 136625 }]);
+
+    const found = await adapterWith().findByExternalIds("epic", ["d5241c76f178492ea1540fce45616757", "0c05e0889c3e42a4be1d81077d6e653a"]);
+
+    expect(asked[0].body).toContain('external_game_source = 26 & uid = ("d5241c76f178492ea1540fce45616757","0c05e0889c3e42a4be1d81077d6e653a")');
+    expect(found).toEqual(new Map([["0c05e0889c3e42a4be1d81077d6e653a", 136625]]));
+  });
+
   it("sin IDs no pide nada", async () => {
     const asked = record(EXTERNAL_GAMES, () => []);
 

@@ -24,11 +24,20 @@ export function storeUrlOf(dto: EpicElementDto): string {
   return slug ? `${STORE_PAGE_BASE}${encodeURIComponent(slug)}` : FREE_GAMES_PAGE;
 }
 
+// cdn1.epicgames.com/offer/<namespace>/…: en los gratis de fiestas, el único rastro del catálogo del juego.
+const OFFER_IMAGE = /^https:\/\/cdn1\.epicgames\.com\/offer\/([0-9a-f]{32})\//i;
+
+function imageNamespacesOf(dto: EpicElementDto): readonly string[] {
+  const namespaces = (dto.keyImages ?? []).flatMap((image) => OFFER_IMAGE.exec(image.url)?.[1]?.toLowerCase() ?? []);
+  return [...new Set(namespaces)];
+}
+
 export function toEpicPromotion(dto: EpicElementDto): EpicPromotion {
   return {
     offerId: dto.id,
     namespace: dto.namespace,
     itemIds: (dto.items ?? []).map((item) => item.id),
+    imageNamespaces: imageNamespacesOf(dto),
     title: dto.title,
     offerType: dto.offerType,
     storeUrl: storeUrlOf(dto),

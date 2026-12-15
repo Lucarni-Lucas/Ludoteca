@@ -19,6 +19,7 @@ export const epicElementSchema = z.object({
   namespace: z.string(),
   offerType: z.string(),
   items: z.array(z.object({ id: z.string() })).nullish(),
+  keyImages: z.array(z.object({ url: z.string() })).nullish(),
   // Viene como texto, `null` o el texto "[]" (el «Mystery Game» todavía sin revelar): el mapper decide.
   productSlug: z.unknown(),
   offerMappings: z.array(pageMappingSchema).nullish(),
