@@ -1179,9 +1179,9 @@
     },
     "games": {
       "more": "and {count} more",
-      "none": "No games linked yet.",
+      "none": "No games.",
+      "noneHowTo": "No games. To link one, open the game and add a “Subscription” copy.",
       "link": "Link games",
-      "nothingToLink": "You have no unlinked Subscription copies",
       "count": "{count, plural, one {# game} other {# games}}:"
     },
     "ended": {
@@ -1245,7 +1245,10 @@
       "deactivated": "This device no longer gets notified",
       "testSent": "We sent you a test one",
       "deniedNow": "You didn't allow notifications",
-      "failed": "We couldn't turn on notifications on this device. Try again."
+      "failed": "We couldn't turn on notifications on this device. Try again.",
+      "notReady": "Your browser couldn’t get notifications ready on this device. Reload the page and try again.",
+      "keyRejected": "Your browser rejected the notifications key. The app’s public VAPID key needs to be checked in its configuration.",
+      "serviceFailed": "Your browser’s notification service failed. Try again later or with another browser."
     },
     "days": {
       "title": "When we let you know",

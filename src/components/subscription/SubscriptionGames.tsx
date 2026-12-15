@@ -12,17 +12,24 @@ import styles from "./SubscriptionLists.module.css";
 
 type SubscriptionGamesProps = Readonly<{
   games: readonly SubscriptionGame[];
-  /** Hay copias Suscripción sin vincular: si no, en lugar del botón va el texto (spec «Nada para vincular»). */
+  /** Hay copias Suscripción sin vincular: solo entonces va «Vincular juegos» (spec «Nada para vincular»). */
   canLink: boolean;
   gameHref: (gameId: string) => string;
   onLink: () => void;
 }>;
 
-/** «2 juegos: Forza Horizon 5, Ori», cada uno link a su ficha, y «Vincular juegos» (`09` design.md §7). */
+/**
+ * «2 juegos: Forza Horizon 5, Ori», cada uno link a su ficha, y «Vincular juegos» si hay copias para vincular. Sin
+ * juegos ni copias, una sola línea que dice cómo vincular uno (`09` design.md §7).
+ */
 export function SubscriptionGames({ games, canLink, gameHref, onLink }: SubscriptionGamesProps) {
   const t = useTranslations("subscriptions.games");
   const text = useSubscriptionText();
   const { named, rest } = text.namedGames(games);
+
+  if (games.length === 0 && !canLink) {
+    return <p className={styles.games}>{t("noneHowTo")}</p>;
+  }
 
   return (
     <>
@@ -40,9 +47,7 @@ export function SubscriptionGames({ games, canLink, gameHref, onLink }: Subscrip
         <button type="button" className={controls.secondary} onClick={onLink}>
           {t("link")}
         </button>
-      ) : (
-        <p className={styles.games}>{t("nothingToLink")}</p>
-      )}
+      ) : null}
     </>
   );
 }

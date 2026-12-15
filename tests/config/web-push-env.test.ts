@@ -52,6 +52,22 @@ describe("parseWebPushEnv", () => {
 
     expect(parse).toThrow(/VAPID_SUBJECT/);
   });
+
+  it("rechaza una clave pública pegada con comillas", () => {
+    const source = { ...validWebPush, NEXT_PUBLIC_VAPID_PUBLIC_KEY: '"clave-publica"' };
+
+    const parse = () => parseWebPushEnv(source);
+
+    expect(parse).toThrow(/NEXT_PUBLIC_VAPID_PUBLIC_KEY/);
+  });
+
+  it("rechaza una clave privada con un espacio al final", () => {
+    const source = { ...validWebPush, VAPID_PRIVATE_KEY: "clave-privada " };
+
+    const parse = () => parseWebPushEnv(source);
+
+    expect(parse).toThrow(/VAPID_PRIVATE_KEY/);
+  });
 });
 
 describe("findWebPushEnv", () => {
@@ -80,6 +96,38 @@ describe("findWebPushEnv", () => {
     const env = findWebPushEnv();
 
     expect(env?.VAPID_PRIVATE_KEY).toBe(validWebPush.VAPID_PRIVATE_KEY);
+  });
+
+  it("con una clave entre comillas no activa los avisos y el log dice cuál y por qué, una vez y sin su valor", async () => {
+    vi.stubEnv("NEXT_PUBLIC_VAPID_PUBLIC_KEY", `"${validWebPush.NEXT_PUBLIC_VAPID_PUBLIC_KEY}"`);
+    vi.stubEnv("VAPID_PRIVATE_KEY", validWebPush.VAPID_PRIVATE_KEY);
+    vi.stubEnv("VAPID_SUBJECT", validWebPush.VAPID_SUBJECT);
+    const { logger } = await import("@/shared/logger");
+    const logError = vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    const { findWebPushEnv } = await import("@/config/env");
+
+    const envs = [findWebPushEnv(), findWebPushEnv()];
+
+    expect(envs).toEqual([null, null]);
+    expect(logError).toHaveBeenCalledTimes(1);
+    expect(logError).toHaveBeenCalledWith("Las variables de Web Push no son válidas: los avisos quedan apagados", {
+      problems: ["NEXT_PUBLIC_VAPID_PUBLIC_KEY: tiene comillas o espacios: cargá solo la clave, tal como la imprime web-push"],
+    });
+    expect(JSON.stringify(logError.mock.calls)).not.toContain(validWebPush.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
+  });
+
+  it("sin ninguna variable VAPID no registra nada: los avisos están apagados a propósito", async () => {
+    vi.stubEnv("NEXT_PUBLIC_VAPID_PUBLIC_KEY", undefined);
+    vi.stubEnv("VAPID_PRIVATE_KEY", undefined);
+    vi.stubEnv("VAPID_SUBJECT", undefined);
+    const { logger } = await import("@/shared/logger");
+    const logError = vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    const { findWebPushEnv } = await import("@/config/env");
+
+    const env = findWebPushEnv();
+
+    expect(env).toBeNull();
+    expect(logError).not.toHaveBeenCalled();
   });
 });
 

@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { type BrowserPushEnvironment, createPushDeviceAccess, PushDeviceUnavailableError } from "@/device/push-device";
+import {
+  type BrowserPushEnvironment,
+  createPushDeviceAccess,
+  PushDeviceUnavailableError,
+  PushKeyRejectedError,
+  PushServiceFailedError,
+} from "@/device/push-device";
 
 const ENDPOINT = "https://fcm.googleapis.com/fcm/send/celu";
 // Una clave pública VAPID de prueba, en base64url como la da web-push.
@@ -69,5 +75,49 @@ describe("createPushDeviceAccess", () => {
     const subscribing = access.subscribe(PUBLIC_KEY);
 
     await expect(subscribing).rejects.toBeInstanceOf(PushDeviceUnavailableError);
+  });
+
+  it("si el navegador rechaza la clave pública, lo dice con su nombre y el motivo del navegador", async () => {
+    const { env, pushManager } = environment();
+    pushManager.subscribe.mockRejectedValueOnce(new DOMException("The provided applicationServerKey is not valid.", "InvalidAccessError"));
+    const access = createPushDeviceAccess(env);
+
+    const subscribing = access.subscribe(PUBLIC_KEY);
+
+    await expect(subscribing).rejects.toBeInstanceOf(PushKeyRejectedError);
+    await expect(subscribing).rejects.toThrow(/InvalidAccessError: The provided applicationServerKey is not valid/);
+  });
+
+  it("una clave con comillas no llega al navegador: la rechaza al pasarla a bytes", async () => {
+    const { env, pushManager } = environment();
+    const access = createPushDeviceAccess(env);
+
+    const subscribing = access.subscribe(`"${PUBLIC_KEY}"`);
+
+    await expect(subscribing).rejects.toBeInstanceOf(PushKeyRejectedError);
+    await expect(subscribing).rejects.toThrow(/InvalidCharacterError/);
+    expect(pushManager.subscribe).not.toHaveBeenCalled();
+  });
+
+  it("si falla el servicio de notificaciones del navegador, lo distingue de la clave", async () => {
+    const { env, pushManager } = environment();
+    pushManager.subscribe.mockRejectedValueOnce(new DOMException("Registration failed - push service error", "AbortError"));
+    const access = createPushDeviceAccess(env);
+
+    const subscribing = access.subscribe(PUBLIC_KEY);
+
+    await expect(subscribing).rejects.toBeInstanceOf(PushServiceFailedError);
+    await expect(subscribing).rejects.toThrow(/AbortError: Registration failed - push service error/);
+  });
+
+  it("cualquier otra falla al suscribirse pasa como vino", async () => {
+    const { env, pushManager } = environment();
+    const refused = new DOMException("Registration failed - permission denied", "NotAllowedError");
+    pushManager.subscribe.mockRejectedValueOnce(refused);
+    const access = createPushDeviceAccess(env);
+
+    const subscribing = access.subscribe(PUBLIC_KEY);
+
+    await expect(subscribing).rejects.toBe(refused);
   });
 });

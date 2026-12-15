@@ -1,9 +1,15 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { PushDeviceAccess } from "@/device/push-device";
+import {
+  type PushDeviceAccess,
+  PushDeviceUnavailableError,
+  PushKeyRejectedError,
+  PushServiceFailedError,
+} from "@/device/push-device";
 import { usePushDevice } from "@/hooks/use-push-device";
 import type { PushPermission } from "@/model/device/push-option";
+import { logger } from "@/shared/logger";
 
 const actions = vi.hoisted(() => ({
   savePushDeviceAction: vi.fn(),
@@ -131,5 +137,54 @@ describe("usePushDevice", () => {
 
     expect(outcome).toEqual({ kind: "error", message: null });
     expect(result.current.busy).toBeNull();
+  });
+});
+
+describe("usePushDevice cuando falla el navegador", () => {
+  beforeEach(() => {
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    vi.spyOn(logger, "warn").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    { what: "el service worker no estuvo listo a tiempo", failure: new PushDeviceUnavailableError(), kind: "notReady" },
+    { what: "el navegador rechazó la clave pública", failure: new PushKeyRejectedError(new DOMException("clave inválida", "InvalidAccessError")), kind: "keyRejected" },
+    { what: "falló el servicio de notificaciones", failure: new PushServiceFailedError(new DOMException("push service error", "AbortError")), kind: "serviceFailed" },
+  ])("si $what, lo dice con su propio resultado y lo registra", async ({ failure, kind }) => {
+    const access = { ...fakeAccess(), subscribe: vi.fn(async () => Promise.reject(failure)) };
+    const { result } = renderHook(() => usePushDevice({ publicKey: "clave-publica", deviceCount: 0, access }));
+    await waitFor(() => expect(result.current.option).toBe("off"));
+
+    const outcome = await act(() => result.current.activate());
+
+    expect(outcome).toEqual({ kind });
+    expect(logger.error).toHaveBeenCalledWith(expect.any(String), { action: "activate", error: failure });
+    expect(result.current.busy).toBeNull();
+  });
+
+  it("registra también una falla que no reconoce, y la deja como error sin texto propio", async () => {
+    const failure = new Error("algo raro");
+    const access = { ...fakeAccess({ current: CELU, permission: "granted" }), unsubscribe: vi.fn(async () => Promise.reject(failure)) };
+    const { result } = renderHook(() => usePushDevice({ publicKey: "clave-publica", deviceCount: 1, access }));
+    await waitFor(() => expect(result.current.option).toBe("on"));
+
+    const outcome = await act(() => result.current.deactivate());
+
+    expect(outcome).toEqual({ kind: "error", message: null });
+    expect(logger.error).toHaveBeenCalledWith(expect.any(String), { action: "deactivate", error: failure });
+  });
+
+  it("si al abrir no puede leer la suscripción, lo registra y ofrece activarlos", async () => {
+    const failure = new PushDeviceUnavailableError();
+    const access = { ...fakeAccess(), current: vi.fn(async () => Promise.reject(failure)) };
+
+    const { result } = renderHook(() => usePushDevice({ publicKey: "clave-publica", deviceCount: 0, access }));
+
+    await waitFor(() => expect(result.current.option).toBe("off"));
+    expect(logger.warn).toHaveBeenCalledWith(expect.any(String), { error: failure });
   });
 });

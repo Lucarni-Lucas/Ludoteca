@@ -59,7 +59,7 @@ Arriba de la pantalla, el sistema SHALL mostrar el total por mes de cada moneda,
 - **THEN** ve el total por moneda, «Próximo cobro: Game Pass · 18 nov» y «Próximo vencimiento: Ubisoft+ · 22 nov»
 
 ### Requirement: Copias de una suscripción
-Una copia de tipo Suscripción SHALL poder vincularse a una suscripción del usuario, desde la copia o desde la suscripción. En la suscripción, «Vincular juegos» lista las copias vigentes de tipo Suscripción que no están vinculadas a ninguna, para tildar varias de una vez, sin ninguna tildada de antemano. Si no hay ninguna para vincular, la suscripción lo dice en lugar de mostrar el botón.
+Una copia de tipo Suscripción SHALL poder vincularse a una suscripción del usuario, desde la copia o desde la suscripción. En la suscripción, «Vincular juegos» lista las copias vigentes de tipo Suscripción que no están vinculadas a ninguna, para tildar varias de una vez, sin ninguna tildada de antemano. El botón aparece solo si hay alguna para vincular; si no hay ninguna, una suscripción sin juegos dice cómo vincular uno.
 
 #### Scenario: Vincular una copia
 - **WHEN** el usuario vincula la copia de Forza Horizon 5 a su suscripción Game Pass
@@ -70,8 +70,12 @@ Una copia de tipo Suscripción SHALL poder vincularse a una suscripción del usu
 - **THEN** los dos figuran entre los juegos de Game Pass y ya no aparecen en la lista para vincular
 
 #### Scenario: Nada para vincular
-- **WHEN** todas las copias de tipo Suscripción del usuario ya están vinculadas
-- **THEN** Game Pass dice «No tenés copias de tipo Suscripción sin vincular» y no muestra «Vincular juegos»
+- **WHEN** todas las copias de tipo Suscripción del usuario ya están vinculadas, Game Pass tiene a Ori y Humble Choice no tiene juegos
+- **THEN** Game Pass muestra solo «1 juego: Ori», Humble Choice dice «Sin juegos. Para vincular uno, agregale una copia de tipo «Suscripción» desde su ficha.» y ninguna muestra «Vincular juegos»
+
+#### Scenario: Sin juegos, con copias para vincular
+- **WHEN** Game Pass no tiene juegos y la copia Suscripción de Forza Horizon 5 no está vinculada a ninguna
+- **THEN** Game Pass dice «Sin juegos.» y muestra «Vincular juegos»
 
 ### Requirement: Terminar una suscripción
 Al terminar una suscripción, o al pasar la fecha de vencimiento de una que no se renueva, el sistema SHALL marcar sus copias vinculadas como «Ya no lo tengo» con el motivo «Terminó la suscripción» y pasarla a «Terminadas».

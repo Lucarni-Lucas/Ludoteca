@@ -1179,9 +1179,9 @@
     },
     "games": {
       "more": "y {count} más",
-      "none": "Todavía no tiene juegos vinculados.",
+      "none": "Sin juegos.",
+      "noneHowTo": "Sin juegos. Para vincular uno, agregale una copia de tipo «Suscripción» desde su ficha.",
       "link": "Vincular juegos",
-      "nothingToLink": "No tenés copias de tipo Suscripción sin vincular",
       "count": "{count, plural, one {# juego} other {# juegos}}:"
     },
     "ended": {
@@ -1245,7 +1245,10 @@
       "deactivated": "Este dispositivo ya no recibe los avisos",
       "testSent": "Te mandamos una de prueba",
       "deniedNow": "No diste permiso para las notificaciones",
-      "failed": "No pudimos activar los avisos en este dispositivo. Probá de nuevo."
+      "failed": "No pudimos activar los avisos en este dispositivo. Probá de nuevo.",
+      "notReady": "El navegador no pudo preparar los avisos en este dispositivo. Recargá la página y probá de nuevo.",
+      "keyRejected": "El navegador rechazó la clave de los avisos. Hay que revisar la clave pública VAPID en la configuración de la app.",
+      "serviceFailed": "Falló el servicio de notificaciones del navegador. Probá de nuevo en un rato o con otro navegador."
     },
     "days": {
       "title": "Cuándo te avisamos",

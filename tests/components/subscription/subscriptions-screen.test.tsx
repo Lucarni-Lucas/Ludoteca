@@ -6,7 +6,7 @@ import { SubscriptionsScreen } from "@/app/(app)/subscriptions/subscriptions-scr
 import type { SubscriptionsScreen as Screen } from "@/model/subscription/screen";
 
 import { renderWithIntl } from "../../i18n/render-with-intl";
-import { GAME_PASS, linkable, screenWith, TODAY, TRACKMANIA, UBISOFT } from "./subscription-fixtures";
+import { GAME_PASS, HUMBLE, linkable, screenWith, TODAY, TRACKMANIA, UBISOFT } from "./subscription-fixtures";
 
 const actions = vi.hoisted(() => ({
   addSubscriptionAction: vi.fn(),
@@ -103,13 +103,36 @@ describe("SubscriptionsScreen", () => {
   });
 
   it("Nada para vincular", () => {
-    renderScreen(screenWith({ renewing: [{ subscription: GAME_PASS, games: [ORI] }] }));
+    renderScreen(screenWith({ renewing: [{ subscription: GAME_PASS, games: [ORI] }, { subscription: HUMBLE, games: [] }] }));
+
+    const gamePass = screen.getByRole("article", { name: "Game Pass" });
+    const humble = screen.getByRole("article", { name: "Humble Choice" });
+
+    expect(gamePass).toHaveTextContent("1 juego: Ori");
+    expect(gamePass).not.toHaveTextContent("Sin juegos");
+    expect(within(gamePass).getByRole("link", { name: "Ori" })).toHaveAttribute("href", "/games/juego-ori");
+    expect(within(humble).getByText("Sin juegos. Para vincular uno, agregale una copia de tipo «Suscripción» desde su ficha.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Vincular juegos" })).not.toBeInTheDocument();
+  });
+
+  it("Sin juegos, con copias para vincular", () => {
+    renderScreen(screenWith({ renewing: [{ subscription: GAME_PASS, games: [] }], linkable: [linkable("Forza Horizon 5")] }));
 
     const card = screen.getByRole("article", { name: "Game Pass" });
 
-    expect(card).toHaveTextContent("No tenés copias de tipo Suscripción sin vincular");
-    expect(within(card).queryByRole("button", { name: "Vincular juegos" })).not.toBeInTheDocument();
-    expect(within(card).getByRole("link", { name: "Ori" })).toHaveAttribute("href", "/games/juego-ori");
+    expect(within(card).getByText("Sin juegos.")).toBeInTheDocument();
+    expect(card).not.toHaveTextContent("Para vincular uno");
+    expect(within(card).getByRole("button", { name: "Vincular juegos" })).toBeInTheDocument();
+  });
+
+  it("con juegos y copias para vincular muestra sus juegos y el botón, sin texto de más", () => {
+    renderScreen(screenWith({ renewing: [{ subscription: GAME_PASS, games: [ORI] }], linkable: [linkable("Forza Horizon 5")] }));
+
+    const card = screen.getByRole("article", { name: "Game Pass" });
+
+    expect(card).toHaveTextContent("1 juego: Ori");
+    expect(card).not.toHaveTextContent("Sin juegos");
+    expect(within(card).getByRole("button", { name: "Vincular juegos" })).toBeInTheDocument();
   });
 
   it("Cancelar Game Pass", async () => {

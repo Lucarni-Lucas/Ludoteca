@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { logger } from "@/shared/logger";
+
 // Supavisor reparte estas conexiones: una pantalla trabada no deja sin lugar al resto (design.md §17).
 const DEFAULT_DATABASE_POOL_MAX = 10;
 
@@ -47,10 +49,17 @@ function hostList(value: string): readonly string[] {
     .filter((host) => host !== "");
 }
 
+// Al pegar una clave en Vercel es fácil arrastrar comillas o un espacio, y el navegador la rechaza sin decir por qué.
+const VAPID_KEY_PATTERN = /^[^\s"'`“”‘’]+$/;
+const VAPID_KEY_PROBLEM = "tiene comillas o espacios: cargá solo la clave, tal como la imprime web-push";
+
+// Vacía, solo dice que falta: no sigue a decir que tiene comillas.
+const vapidKey = z.string().min(1, { abort: true }).regex(VAPID_KEY_PATTERN, VAPID_KEY_PROBLEM);
+
 // Aparte, como Steam: sin las claves VAPID, la app anda y los avisos dicen que no están configurados (`09` §14).
 const webPushEnvSchema = z.object({
-  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().min(1),
-  VAPID_PRIVATE_KEY: z.string().min(1),
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: vapidKey,
+  VAPID_PRIVATE_KEY: vapidKey,
   // El protocolo pide un contacto: un mailto o una dirección https (`09` design.md §10).
   VAPID_SUBJECT: z.string().regex(/^(mailto:|https:\/\/)\S+$/),
   WEB_PUSH_ALLOWED_HOSTS: z.string().default(DEFAULT_WEB_PUSH_ALLOWED_HOSTS).transform(hostList),
@@ -210,9 +219,29 @@ export function findWebPushEnv(): WebPushEnv | null {
 
   if (parsed.success) {
     cachedWebPushEnv = parsed.data;
+    return cachedWebPushEnv;
   }
 
-  return cachedWebPushEnv ?? null;
+  logWebPushEnvProblem(parsed.error);
+  return null;
+}
+
+const VAPID_ENV_KEYS = ["NEXT_PUBLIC_VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"] as const;
+let webPushEnvProblemLogged = false;
+
+/**
+ * Sin ninguna variable VAPID los avisos están apagados a propósito y no hay nada que decir. Con alguna cargada mal,
+ * el log del servidor dice cuál y por qué, sin su valor, una sola vez por instancia.
+ */
+function logWebPushEnvProblem(error: z.ZodError): void {
+  if (webPushEnvProblemLogged || !VAPID_ENV_KEYS.some((key) => process.env[key])) {
+    return;
+  }
+
+  webPushEnvProblemLogged = true;
+  logger.error("Las variables de Web Push no son válidas: los avisos quedan apagados", {
+    problems: error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`),
+  });
 }
 
 /** Sin la variable vale la dirección real: solo la cambian los e2e, que usan un servidor falso. */

@@ -52,7 +52,7 @@ Cómo anotar: una línea por cosa, en la sección de su pantalla, con qué pasa 
 ## Suscripciones (`/subscriptions`)
 
 - «Terminar» una suscripción está adentro de «Editar»: cuesta encontrarlo. → Que esté más a mano, en la tarjeta de cada suscripción.
-- Cuando no quedan copias de tipo Suscripción sin vincular, «No tenés copias de tipo Suscripción sin vincular» se repite en cada tarjeta. → Decirlo una sola vez, arriba de las listas.
+- «Vincular juegos» solo ofrece las copias de tipo Suscripción que ya existen: para vincular un juego hay que ir antes a su ficha y agregarle la copia. → Poder vincular desde la suscripción cualquier juego de la biblioteca, creando ahí mismo su copia Suscripción.
 
 ## Ajustes › Avisos (`/settings/notices`)
 

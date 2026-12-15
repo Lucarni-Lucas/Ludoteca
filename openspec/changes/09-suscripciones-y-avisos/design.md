@@ -130,8 +130,8 @@ En `model/subscription/`, funciones puras sobre `Subscription` (una unión: `ren
 
 - `subscription_id` solo vale en una copia Suscripción: el modelo lo exige (`CopyNotSubscriptionError`), y el servicio comprueba que la copia y la suscripción sean del usuario y que la suscripción esté activa.
 - **Desde la copia**, en la ficha: al agregar una copia Suscripción, «¿De qué suscripción?» lista las activas y «Ninguna», sin ninguna marcada. Cada copia Suscripción de la lista dice «Game Pass» o «Sin vincular», con «Vincular» o «Cambiar», que abre la misma elección. Así se vinculan también las copias que ya existían, cargadas antes de esta etapa o por la importación.
-- **Desde la suscripción**: cada activa muestra sus juegos («2 juegos: Forza Horizon 5 y Ori», tres nombres y «y N más», cada uno link a su ficha) y, debajo, «Vincular juegos». La ventana lista las copias que devuelve `linkableCopies` (`model/subscription/linking.ts`): de tipo Suscripción, vigentes y sin `subscription_id`, ordenadas por título, con la tienda («Forza Horizon 5 · Game Pass»). Cada una es una casilla (`Checkbox` de `02`), ninguna tildada, y «Vincular» queda deshabilitado hasta tildar una. Se guardan todas en una transacción y el aviso dice «Vinculamos 2 juegos a Game Pass» (spec «Vincular varias»).
-- **Sin copias para vincular**, en lugar del botón va «No tenés copias de tipo Suscripción sin vincular» (spec «Nada para vincular»). No hay un botón deshabilitado: el texto dice por qué.
+- **Desde la suscripción**: cada activa muestra sus juegos («2 juegos: Forza Horizon 5 y Ori», tres nombres y «y N más», cada uno link a su ficha) y, debajo, «Vincular juegos» si hay copias para vincular. La ventana lista las copias que devuelve `linkableCopies` (`model/subscription/linking.ts`): de tipo Suscripción, vigentes y sin `subscription_id`, ordenadas por título, con la tienda («Forza Horizon 5 · Game Pass»). Cada una es una casilla (`Checkbox` de `02`), ninguna tildada, y «Vincular» queda deshabilitado hasta tildar una. Se guardan todas en una transacción y el aviso dice «Vinculamos 2 juegos a Game Pass» (spec «Vincular varias»).
+- **Sin copias para vincular** no hay botón, ni deshabilitado. Con juegos, la tarjeta muestra solo sus juegos; sin juegos, una sola línea dice qué hacer: «Sin juegos. Para vincular uno, agregale una copia de tipo «Suscripción» desde su ficha.» (spec «Nada para vincular»). Sin juegos pero con copias para vincular, «Sin juegos.» y el botón (spec «Sin juegos, con copias para vincular»). No se repite en cada tarjeta que no hay copias: el botón que falta ya lo dice.
 - Las terminadas no ofrecen «Vincular juegos».
 - La tienda de la copia no cambia: «Lo jugás con Game Pass» de «¿Lo tengo?» sigue saliendo de la tienda (`06`).
 
@@ -185,6 +185,17 @@ Si Epic falla, no hay avisos de gratis ese día; si falla IGDB, los gratis queda
 | `denied` | Permiso negado | «Bloqueaste las notificaciones de Ludoteca. Para recibir avisos, permitilas para este sitio desde la configuración del navegador.» (spec «Permiso negado») |
 | `off` | Se puede y no está activada | «Recibir avisos en este dispositivo» |
 | `on` | Activada | «Este dispositivo recibe los avisos», «Mandar una de prueba» y «Dejar de recibirlos acá» |
+
+**Cuando falla el navegador.** `device/push-device.ts` convierte lo que tira el navegador al suscribirse en errores con nombre, y el hook los registra con el logger y los muestra con su propio texto, para que una falla se pueda diagnosticar desde la pantalla y la consola:
+
+| Error | Cuándo | Qué se ve |
+|---|---|---|
+| `PushDeviceUnavailableError` | El service worker no estuvo listo en 10 s (por ejemplo, una vista previa con Vercel Authentication, que lo bloquea) | «El navegador no pudo preparar los avisos en este dispositivo. Recargá la página y probá de nuevo.» |
+| `PushKeyRejectedError` | El navegador rechazó la clave pública (`InvalidAccessError`, o `InvalidCharacterError` al pasarla a bytes) | «El navegador rechazó la clave de los avisos. Hay que revisar la clave pública VAPID en la configuración de la app.» |
+| `PushServiceFailedError` | Falló el servicio de notificaciones del navegador (`AbortError`) | «Falló el servicio de notificaciones del navegador. Probá de nuevo en un rato o con otro navegador.» |
+| Cualquier otro | | «No pudimos activar los avisos en este dispositivo. Probá de nuevo.» |
+
+`config/env.ts` rechaza una clave VAPID con comillas o espacios, y si alguna variable VAPID está cargada pero mal, el log del servidor dice cuál y por qué, sin su valor, una vez por instancia; sin ninguna, los avisos están apagados a propósito y no registra nada.
 
 **Ningún dispositivo.** Arriba de Ajustes › Avisos, si el usuario no tiene ninguna fila en `push_subscription`, un `Notice` ámbar dice «Todavía no activaste los avisos en ningún dispositivo: no te va a llegar ninguno» (spec «Ningún dispositivo»). Lo decide el servidor, que sabe de todos los dispositivos; desaparece al activar uno.
 

@@ -59,7 +59,7 @@ test.describe("Suscripciones", () => {
     await linkDialog.getByRole("button", { name: "Vincular" }).click();
     await expect(toast(page, "Vinculamos 1 juego a Game Pass")).toBeVisible();
     await expect(renewingRow(page, "Game Pass")).toContainText("2 juegos: Frostpunk, Hades");
-    await expect(renewingRow(page, "Game Pass")).toContainText("No tenés copias de tipo Suscripción sin vincular");
+    await expect(renewingRow(page, "Game Pass").getByRole("button", { name: "Vincular juegos" })).toBeHidden();
 
     // Hades sale del catálogo: queda marcada y vinculada.
     await page.goto(hades);

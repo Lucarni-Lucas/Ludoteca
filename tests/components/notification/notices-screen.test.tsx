@@ -172,4 +172,18 @@ describe("NoticesScreen", () => {
     expect(priceDrops).toBeDisabled();
     expect(screen.getByText("Próximamente")).toBeInTheDocument();
   });
+
+  it.each([
+    { kind: "notReady", text: "El navegador no pudo preparar los avisos en este dispositivo. Recargá la página y probá de nuevo." },
+    { kind: "keyRejected", text: "El navegador rechazó la clave de los avisos. Hay que revisar la clave pública VAPID en la configuración de la app." },
+    { kind: "serviceFailed", text: "Falló el servicio de notificaciones del navegador. Probá de nuevo en un rato o con otro navegador." },
+  ])("cuando el navegador falla con $kind, dice qué pasó en lugar del error genérico", async ({ kind, text }) => {
+    device.activate.mockResolvedValue({ kind });
+    renderScreen();
+
+    await userEvent.click(within(deviceSection()).getByRole("button", { name: "Recibir avisos en este dispositivo" }));
+
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    expect(screen.queryByText("No pudimos activar los avisos en este dispositivo. Probá de nuevo.")).not.toBeInTheDocument();
+  });
 });

@@ -59,6 +59,53 @@ export class PushDeviceUnavailableError extends Error {
   }
 }
 
+// Por forma y no con `instanceof Error`: así se lee igual un DOMException de cualquier navegador.
+function errorField(error: unknown, field: "name" | "message"): string | null {
+  if (typeof error !== "object" || error === null || !(field in error)) {
+    return null;
+  }
+
+  const value: unknown = (error as Record<typeof field, unknown>)[field];
+  return typeof value === "string" ? value : null;
+}
+
+function describeCause(cause: unknown): string {
+  const name = errorField(cause, "name");
+  return name === null ? String(cause) : `${name}: ${errorField(cause, "message") ?? ""}`;
+}
+
+/** El navegador no aceptó la clave pública VAPID: mal copiada, con comillas o espacios, o de otro par. */
+export class PushKeyRejectedError extends Error {
+  constructor(cause: unknown) {
+    super(`El navegador rechazó la clave pública de los avisos (${describeCause(cause)})`, { cause });
+    this.name = "PushKeyRejectedError";
+  }
+}
+
+/** Falló el servicio de notificaciones del navegador (el de Google, Mozilla, Apple o Microsoft), no la app. */
+export class PushServiceFailedError extends Error {
+  constructor(cause: unknown) {
+    super(`Falló el servicio de notificaciones del navegador (${describeCause(cause)})`, { cause });
+    this.name = "PushServiceFailedError";
+  }
+}
+
+// `atob` tira InvalidCharacterError y `subscribe`, InvalidAccessError: los dos dicen que la clave no sirve.
+const KEY_REJECTED_ERRORS: ReadonlySet<string> = new Set(["InvalidAccessError", "InvalidCharacterError"]);
+// `subscribe` tira AbortError cuando el servicio de notificaciones no pudo registrar el dispositivo.
+const PUSH_SERVICE_ERROR = "AbortError";
+
+/** Traduce lo que tira el navegador al suscribirse a un error con nombre; lo demás pasa como vino. */
+function subscribeFailure(error: unknown): unknown {
+  const name = errorField(error, "name");
+
+  if (name !== null && KEY_REJECTED_ERRORS.has(name)) {
+    return new PushKeyRejectedError(error);
+  }
+
+  return name === PUSH_SERVICE_ERROR ? new PushServiceFailedError(error) : error;
+}
+
 export function createPushDeviceAccess(
   environment: BrowserPushEnvironment = browserPushEnvironment(),
   readyTimeoutMs = READY_TIMEOUT_MS,
@@ -104,11 +151,17 @@ export function createPushDeviceAccess(
     },
 
     async subscribe(publicKey) {
-      const subscription = await (await registration()).pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: keyBytes(publicKey),
-      });
-      return toDevice(subscription);
+      const ready = await registration();
+
+      try {
+        const subscription = await ready.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: keyBytes(publicKey),
+        });
+        return toDevice(subscription);
+      } catch (error) {
+        throw subscribeFailure(error);
+      }
     },
 
     async unsubscribe() {

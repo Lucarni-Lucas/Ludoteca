@@ -118,6 +118,7 @@ En [vercel.com](https://vercel.com), ingresando con GitHub (plan Hobby):
    - Si `.env.example` incluye la URL del session pooler, solo hace falta en tu PC para las migraciones: no la cargues en Vercel salvo que el agente lo pida.
 3. **Deploy.** Anotá la URL (`https://<tu-proyecto>.vercel.app`) y volvé a sumarla en Google (paso 4.6) y en Supabase (paso 6).
 4. **Settings › Functions › Function Regions:** elegí **São Paulo (`gru1`)**, o la misma región que tenga tu proyecto de Supabase. Vercel arranca en Washington por defecto, y cada consulta a la base cruzaría el continente. El plan Hobby permite una sola región, y alcanza.
+5. **Settings › Deployment Protection › Vercel Authentication: apagado.** Viene prendido para las vistas previas, y así cada pedido pasa antes por el login de Vercel, también el del service worker (`/serwist/sw.js`): el navegador no acepta un service worker que llega tras una redirección («The script resource is behind a redirect»), así que en una vista previa no andan la app instalable (`08`) ni los avisos (`09`). Apagarlo no deja la app abierta: tiene su propio login con Google y la lista de mails permitidos (paso 7).
 
 ### 9. SonarQube Cloud
 
@@ -324,6 +325,8 @@ La etapa trae una migración que solo suma tablas, columnas y el motivo «Salió
 - **En iPhone, las notificaciones solo funcionan con la app instalada** (etapa 08) y abierta desde su ícono. En Android y en la PC andan también desde el navegador.
 - Las notificaciones se activan **en cada dispositivo**, desde Ajustes › Avisos. Con «Mandar una de prueba» comprobás que las claves están bien.
 - Si bloqueaste las notificaciones de Ludoteca en el navegador, se vuelven a permitir desde los ajustes del sitio en ese navegador.
+- Para probar los avisos en una vista previa, **Vercel Authentication tiene que estar apagado** (etapa 01, Vercel, paso 5): si no, el service worker no se registra y «Recibir avisos en este dispositivo» termina en «El navegador no pudo preparar los avisos en este dispositivo».
+- Si un aviso falla en el navegador, la consola del navegador dice por qué; si las claves VAPID están mal cargadas (con comillas o espacios, o falta alguna), lo dice el log de la función en Vercel, sin mostrar las claves.
 
 ---
 
