@@ -158,7 +158,10 @@
     "NOTICE_DAYS_OUT_OF_RANGE": "Los días de aviso van de {min} a {max}",
     "PUSH_ENDPOINT_NOT_ALLOWED": "Este navegador usa un servicio de notificaciones que Ludoteca no conoce.",
     "PUSH_DEVICE_NOT_FOUND": "Este dispositivo no tiene los avisos activados.",
-    "PUSH_NOT_CONFIGURED": "Los avisos todavía no están configurados en esta app."
+    "PUSH_NOT_CONFIGURED": "Los avisos todavía no están configurados en esta app.",
+    "PUSH_SUBSCRIPTION_GONE": "Este dispositivo ya no recibe avisos. Volvé a activarlos.",
+    "PUSH_DELIVERY_FAILED": "No pudimos mandar la notificación. Probá de nuevo.",
+    "EPIC_UNAVAILABLE": "No pudimos consultar los juegos gratis de Epic."
   },
   "validation": {
     "titleRequired": "Poné el título del juego",

@@ -24,9 +24,11 @@ La motivación está en `proposal.md` (Why) y los comportamientos en `specs/susc
 
 - La lista está en `data.Catalog.searchStore.elements`. Cada elemento es una oferta: `title`, `id` (la oferta, 32 hexadecimales), `namespace` (el catálogo del producto, 32 hexadecimales), `items[]` (`id` y `namespace` del ítem de catálogo), `offerType` (`BASE_GAME`, `ADD_ON`, `BUNDLE`, `OTHERS`…), `productSlug`, `urlSlug`, `catalogNs.mappings[]` y `offerMappings[]` (`pageSlug` y `pageType`), `keyImages`, `price.totalPrice` y `promotions`.
 - **Hasta cuándo es gratis:** `promotions.promotionalOffers[].promotionalOffers[]` trae las promociones vigentes y `upcomingPromotionalOffers` las próximas, cada una con `startDate`, `endDate` (ISO en UTC, por ejemplo `2023-11-02T15:00:00.000Z`) y `discountSetting.discountPercentage`, que es **el porcentaje que se paga**: `0` es gratis. Un mismo elemento puede tener a la vez una promoción del 50 % y otra del 0 %, así que no alcanza con mirar la primera. `promotions` puede venir `null`, y `price.totalPrice` puede venir vacío, así que el precio no sirve para decidir.
-- **La página del juego:** el `pageSlug` de `offerMappings` (o de `catalogNs.mappings`) con `pageType` `productHome` arma `https://store.epicgames.com/p/<pageSlug>`. `urlSlug` no sirve: a veces es un hexadecimal; `productSlug` a veces viene `null`.
+- **La página del juego:** el `pageSlug` de `offerMappings` (o de `catalogNs.mappings`) con `pageType` `productHome` arma `https://store.epicgames.com/p/<pageSlug>`; si los dos vienen vacíos, el `productSlug`, que puede venir `null` o con el texto `"[]"` (el «Mystery Game» sin revelar). `urlSlug` no sirve: es un hexadecimal o un nombre interno («holidaysale-mysterygame1-2026»).
 - Los gratis semanales cambian los jueves a las 15 UTC (las 12 de Argentina). En diciembre Epic suele regalar uno por día, de 16 UTC a 16 UTC; antes de revelarse, esos aparecen como «Mystery Game» solo en `upcomingPromotionalOffers`.
-- **Cómo se cruza con IGDB:** el endpoint no trae ningún ID de Steam ni de IGDB. IGDB guarda en `external_games` (fuente 26, Epic Games Store) el ID de catálogo de Epic, «32 hexadecimales o un UUID, dos filas por juego» (`04` design.md §7, verificado contra IGDB real). Ese ID es el `namespace` o el `id` de `items[]` de este endpoint; cuál de los dos, se verifica en la primera tarea del adapter contra IGDB real (§9). Si ninguno cruza, se cruza por título con las reglas de `04`.
+- **Cómo se cruza con IGDB:** el endpoint no trae ningún ID de Steam ni de IGDB, y `04` §7 ya vio que no se sabe qué ID de Epic guarda IGDB. Se cruza **por título** (§9).
+
+**Verificado con la respuesta real** (tarea 5.1, 15 dic 2026, que Lucas corrió en su PC; la muestra de los tests sale de ahí): en la oferta de fiestas los gratis vienen envueltos por Epic. Los dos elementos (el gratis, «Skull and Bones Deluxe Edition», y el próximo, «Mystery Game 2 - Holiday Sale 2026») tienen vendedor «Epic Dev Test Account», el **mismo** `namespace` y el mismo ítem, `offerType` `OTHERS`, `offerMappings` y `catalogNs.mappings` vacíos, y el precio en 0. Esos IDs son los del envoltorio y no los del juego: IGDB no conoce ninguno. El título trae la edición, y por eso tampoco cruzó por nombre exacto. La promoción iba del jueves 10 a las 16 UTC al jueves 17 a las 16 UTC.
 
 ## Goals / Non-Goals
 
@@ -153,17 +155,17 @@ En `model/subscription/`, funciones puras sobre `Subscription` (una unión: `ren
 
 ### 9. Juegos gratis de Epic
 
-**Adapter `adapter/epic/`**: `listPromotions()` pide el endpoint (§Context) con `country=AR` y `locale=en-US`, con un tiempo máximo de 8 s como Steam, y devuelve `EpicPromotion` de `model/notification/epic-free.ts`: `offerId`, `namespace`, `itemIds`, `title`, `offerType`, `storeUrl` y las promociones vigentes (`startsAt`, `endsAt`, `paidPercentage`). `storeUrl` lo arma el mapper con el `pageSlug` de `productHome` (§Context); sin ninguno, `https://store.epicgames.com/free-games`, la página de los gratis. Un DTO con Zod valida solo lo que se usa; un elemento con otra forma se descarta sin tirar abajo el resto. Timeout, 4xx, 5xx o una respuesta sin `data.Catalog.searchStore.elements` se convierten en `EpicUnavailableError`. `country=AR` es una constante: la app es de una persona en Argentina y las promociones de Epic casi siempre son mundiales.
+**Adapter `adapter/epic/`**: `listPromotions()` pide el endpoint (§Context) con `country=AR` y `locale=en-US`, con un tiempo máximo de 8 s como Steam, y devuelve `EpicPromotion` de `model/notification/epic-free.ts`: `offerId`, `namespace`, `itemIds`, `title`, `offerType`, `storeUrl` y las promociones vigentes (`startsAt`, `endsAt`, `paidPercentage`). `storeUrl` lo arma el mapper con el `pageSlug` de `productHome` o, si no hay, con el `productSlug` (§Context); sin ninguno, `https://store.epicgames.com/free-games`, la página de los gratis. Un DTO con Zod valida solo lo que se usa; un elemento con otra forma se descarta sin tirar abajo el resto. Timeout, 4xx, 5xx o una respuesta sin `data.Catalog.searchStore.elements` se convierten en `EpicUnavailableError`. `country=AR` es una constante: la app es de una persona en Argentina y las promociones de Epic casi siempre son mundiales.
 
 **Qué está gratis** (`freeNow(promotions, now)`, puro, con el instante de `clock`): ofertas que no son `ADD_ON`, con alguna promoción de `paidPercentage = 0` y `startsAt ≤ now < endsAt`. Las próximas y los «Mystery Game» quedan afuera hasta que estén vigentes.
 
 **Qué juego de IGDB es** (`service/notification/epic-free-service.ts`), una vez por corrida y no por usuario (son 2 a 4 juegos por semana):
 
-1. `findByExternalIds("epic", [namespace, ...itemIds, offerId])` del adapter de IGDB: un solo pedido para todos los gratis.
-2. Los que no cruzan, por título con `searchMany` y `matchByTitle` de `04`: solo vale un resultado `matched`.
+1. Por el título entero, con `searchMany` y `matchByTitle` de `04`: solo vale un resultado `matched` (una única clave idéntica).
+2. Los que no cruzan y nombran una edición («Skull and Bones Deluxe Edition»), por el título sin la edición (`withoutEdition` de `04`), otra vez con `matchByTitle`: un único resultado idéntico a «Skull and Bones» cruza. En la importación, lo encontrado sin la edición nunca cruza solo porque el usuario elige qué ficha guardar (`04` §7); acá se compara por id base, así que la edición y el juego base dan lo mismo.
 3. Se compara por id base de IGDB, como `markSearchResults` de `06`: una edición cuenta como el juego.
 
-La primera tarea del adapter verifica contra IGDB real cuál de esos IDs guarda IGDB, como hizo `04` §7. Lucas corre los comandos que deja la tarea, porque desde la nube no se llega a Epic ni a IGDB. Si ninguno cruza, todo va por título y el diseño no cambia.
+**Sin cruce por ID.** Se descartó buscar el `namespace`, los ítems o la oferta en `external_games`: en la respuesta real esos IDs son los del envoltorio de Epic y no los del juego (§Context), y `04` §7 ya había visto que no se sabe qué ID de Epic guarda IGDB. Dos pedidos de búsqueda por corrida alcanzan (`searchMany` junta todos los títulos).
 
 **A quién se avisa** (`epicFreeNotices`, puro): por cada usuario con `notify_epic_free`, cada juego de la biblioteca en «Quiero jugarlo» o «Backlog» (por `system_key`) sin copia propia vigente (`isOwned` de `06`) cuyo id base de IGDB es el de un gratis. Un juego cargado a mano, sin IGDB, cruza si su título normalizado (`normalizeText`) es igual al de Epic. Copias Familia y Suscripción no cuentan como propias (spec «Lo juega por suscripción»).
 
@@ -259,7 +261,7 @@ Son tres barreras para que un e2e nunca mande una notificación de verdad: la ba
 - `push-server.mts` (`PUSH_PORT`): recibe `POST /push/<id>` y responde `201`, o `410` si el e2e lo pidió para ese id; `GET /__test/pushes` dice cuántos recibió cada id. No descifra el contenido: el texto se prueba en el servicio, antes de cifrar.
 - `epic-server.mts` (`EPIC_PORT`): sirve `/freeGamesPromotions` con la forma real (§Context) y `POST /__test/free-games` cambia qué está gratis.
 - `tests/e2e/support/push.ts`: con `addInitScript`, reemplaza el permiso y el `pushManager` del navegador por uno que devuelve una suscripción con `endpoint` en el servidor falso, o que niega el permiso. Los e2e corren con el service worker bloqueado (`08`), así que sin esto no hay suscripción posible.
-- El servidor falso de IGDB suma Frostpunk y su `external_games` de Epic.
+- El servidor falso de IGDB devuelve Frostpunk al buscarlo por título, como cualquier búsqueda.
 
 ### 15. Dependencias nuevas
 
@@ -280,7 +282,7 @@ No se suma nada para Epic: es un `fetch` con Zod.
 ## Risks / Trade-offs
 
 - **[Epic cambia o corta el endpoint, que no es oficial]** → El adapter lo convierte en `EpicUnavailableError`, el cron sigue con los demás avisos y el log lo dice. La dirección es una variable, así que se cambia sin tocar código.
-- **[IGDB no guarda el ID de Epic de este endpoint]** → Se cruza por título, con las reglas de `04`. Un juego con un nombre distinto en Epic y en IGDB no avisa: se pierde un aviso, pero nunca se avisa de un juego equivocado.
+- **[El título de Epic no es el de IGDB]** → Se prueba entero y sin la edición, y solo cruza un único resultado idéntico. Un juego con otro nombre en Epic («Skull and Bones: Pirate Edition», un subtítulo distinto) no avisa: se pierde un aviso, pero nunca se avisa de un juego equivocado.
 - **[Epic no trae `pageSlug` para un juego]** → El aviso abre la página de los gratis de Epic, donde el juego está.
 - **[Se anota antes de mandar: si el servicio del navegador falla, el aviso se pierde]** → Es la elección de «una sola vez». La falla queda en el log del cron.
 - **[Vercel no reintenta un cron]** → La ventana de §8 manda al día siguiente lo que no salió, y la pantalla pone al día las suscripciones al abrirse. Un gratis de Epic que dura un solo día y cae justo el día que el cron de las 14 falló, se pierde.

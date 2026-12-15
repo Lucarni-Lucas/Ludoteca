@@ -158,7 +158,10 @@
     "NOTICE_DAYS_OUT_OF_RANGE": "Notice days go from {min} to {max}",
     "PUSH_ENDPOINT_NOT_ALLOWED": "This browser uses a notification service Ludoteca doesn't know.",
     "PUSH_DEVICE_NOT_FOUND": "This device doesn't have notifications turned on.",
-    "PUSH_NOT_CONFIGURED": "Notifications aren't set up in this app yet."
+    "PUSH_NOT_CONFIGURED": "Notifications aren't set up in this app yet.",
+    "PUSH_SUBSCRIPTION_GONE": "This device no longer gets notifications. Turn them on again.",
+    "PUSH_DELIVERY_FAILED": "We couldn't send the notification. Try again.",
+    "EPIC_UNAVAILABLE": "We couldn't check Epic's free games."
   },
   "validation": {
     "titleRequired": "Enter the game’s title",
