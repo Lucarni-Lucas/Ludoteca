@@ -7,6 +7,8 @@ export type NewCopy = Readonly<{
   acquiredOn: string | null;
   familyOwner: string | null;
   kindDetail?: string;
+  /** Solo en una copia Suscripción: la suscripción a la que se vincula al agregarla (`09` design.md §7). */
+  subscriptionId?: string;
 }>;
 
 export type NewCopyDetails = Omit<NewCopy, "storeId" | "kindDetail"> & Readonly<{ kindDetail?: string | null }>;

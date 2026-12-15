@@ -7,11 +7,13 @@ import { NO_LOST_MARK } from "@/model/copy/copy";
 import type { NewCopy } from "@/model/copy/new-copy";
 import { GameNotFoundError } from "@/model/game/errors";
 import type { StoreCopyRecord } from "@/model/store/stores-overview";
+import type { SubscriptionCopy } from "@/model/subscription/linking";
 import type { Database } from "@/persistence/db";
-import { toNewCopyRow, toStoreCopyRecord } from "@/persistence/mapper/copy/copy-mapper";
+import { toNewCopyRow, toStoreCopyRecord, toSubscriptionCopy } from "@/persistence/mapper/copy/copy-mapper";
 import { copy } from "@/persistence/sql/copy/copy";
 import { catalogGame } from "@/persistence/sql/game/catalog-game";
 import { libraryGame } from "@/persistence/sql/game/library-game";
+import { store } from "@/persistence/sql/store/store";
 import { rearmDuplicateWarning } from "@/persistence/repository/game/duplicate-warning-writer";
 
 export type CopyRepository = Readonly<{
@@ -26,6 +28,10 @@ export type CopyRepository = Readonly<{
   leaveFamily(userId: string, plan: FamilyExitPlan): Promise<void>;
   /** Devuelve cuántas copias volvieron: solo las que siguen siendo Familia y perdidas por salir de la familia. */
   undoLeaveFamily(userId: string, copyIds: readonly string[]): Promise<number>;
+  /** Las copias Suscripción del usuario con su juego, su tienda y su vínculo (`09` design.md §7). */
+  listSubscriptionCopies(userId: string): Promise<readonly SubscriptionCopy[]>;
+  /** Vincula (o desvincula, con `null`) copias Suscripción del usuario; devuelve cuántas cambió. */
+  linkSubscription(userId: string, copyIds: readonly string[], subscriptionId: string | null): Promise<number>;
 }>;
 
 function ownCopy(userId: string, copyId: string) {
@@ -123,6 +129,40 @@ export function createCopyRepository(db: Database): CopyRepository {
         )
         .returning({ id: copy.id });
       return restored.length;
+    },
+
+    async listSubscriptionCopies(userId) {
+      const rows = await db
+        .select({
+          id: copy.id,
+          libraryGameId: copy.libraryGameId,
+          kind: copy.kind,
+          lostAt: copy.lostAt,
+          lostReason: copy.lostReason,
+          subscriptionId: copy.subscriptionId,
+          title: catalogGame.title,
+          storeName: store.name,
+        })
+        .from(copy)
+        .innerJoin(libraryGame, eq(libraryGame.id, copy.libraryGameId))
+        .innerJoin(catalogGame, eq(catalogGame.id, libraryGame.catalogGameId))
+        .innerJoin(store, eq(store.id, copy.storeId))
+        .where(and(eq(copy.userId, userId), eq(libraryGame.userId, userId), eq(copy.kind, "subscription")))
+        .orderBy(asc(catalogGame.title));
+      return rows.map(toSubscriptionCopy);
+    },
+
+    async linkSubscription(userId, copyIds, subscriptionId) {
+      if (copyIds.length === 0) {
+        return 0;
+      }
+
+      const linked = await db
+        .update(copy)
+        .set({ subscriptionId })
+        .where(and(eq(copy.userId, userId), inArray(copy.id, copyIds), eq(copy.kind, "subscription")))
+        .returning({ id: copy.id });
+      return linked.length;
     },
 
     async listStoreCopies(userId) {

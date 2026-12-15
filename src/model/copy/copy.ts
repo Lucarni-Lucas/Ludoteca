@@ -25,6 +25,8 @@ export type Copy = Readonly<{
   kindDetail?: string;
   lostAt: string | null;
   lostReason: LostReason | null;
+  /** Solo lo tiene una copia Suscripción vinculada a una suscripción del usuario (`09` design.md §7). */
+  subscriptionId?: string;
 }>;
 
 /** Comprado, Gratis, Físico y Otro son copias propias: una Suscripción o una Familia se pueden perder sin comprar nada. */
