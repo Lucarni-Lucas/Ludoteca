@@ -76,7 +76,8 @@
       "removed": "Quitaste «{name}»",
       "unchanged": "Ya estaba así"
     },
-    "scoreLabel": "Mostrar etiqueta del puntaje"
+    "scoreLabel": "Mostrar etiqueta del puntaje",
+    "noticesLink": "Avisos"
   },
   "errors": {
     "INVALID_REQUEST": "El pedido no es válido.",
@@ -1207,6 +1208,54 @@
       "description": "Tus copias de tipo Suscripción que todavía no están vinculadas a ninguna.",
       "confirm": "Vincular",
       "done": "{count, plural, one {Vinculamos # juego a {name}} other {Vinculamos # juegos a {name}}}"
+    }
+  },
+  "noticeSettings": {
+    "title": "Avisos",
+    "intro": "Te avisamos con una notificación en los dispositivos donde los actives.",
+    "noDevice": "Todavía no activaste los avisos en ningún dispositivo: no te va a llegar ninguno",
+    "device": {
+      "title": "Este dispositivo",
+      "notConfigured": "Los avisos todavía no están configurados en esta app.",
+      "iosInstall": "En iPhone, las notificaciones solo funcionan con la app instalada.",
+      "installLink": "Instalar la app",
+      "unsupported": "Este navegador no permite notificaciones. Probá con otro o instalá la app.",
+      "denied": "Bloqueaste las notificaciones de Ludoteca. Para recibir avisos, permitilas para este sitio desde la configuración del navegador.",
+      "activate": "Recibir avisos en este dispositivo",
+      "on": "Este dispositivo recibe los avisos",
+      "test": "Mandar una de prueba",
+      "deactivate": "Dejar de recibirlos acá",
+      "activated": "Listo: este dispositivo va a recibir los avisos",
+      "deactivated": "Este dispositivo ya no recibe los avisos",
+      "testSent": "Te mandamos una de prueba",
+      "deniedNow": "No diste permiso para las notificaciones",
+      "failed": "No pudimos activar los avisos en este dispositivo. Probá de nuevo."
+    },
+    "days": {
+      "title": "Cuándo te avisamos",
+      "chargeNoticeDays": "Días antes de cada cobro",
+      "expiryNoticeDays": "Días antes de que algo venza",
+      "hint": "De 0 (el mismo día) a 60.",
+      "saved": "Avisos guardados",
+      "unchanged": "Ya estaba así"
+    },
+    "toggles": {
+      "title": "Qué te avisamos",
+      "warnBeforeAddingOwned": {
+        "title": "Antes de agregar algo que ya tenés",
+        "help": "Te preguntamos antes de sumar una copia de un juego que ya es tuyo."
+      },
+      "notifyEpicFree": {
+        "title": "Juegos que querés y están gratis",
+        "help": "Por ejemplo, los gratis de la semana de Epic Games."
+      },
+      "priceDrops": {
+        "title": "Bajadas de precio",
+        "help": "Para las tiendas donde se puede seguir el precio solo."
+      },
+      "soon": "Próximamente",
+      "on": "Aviso prendido",
+      "off": "Aviso apagado"
     }
   }
 }

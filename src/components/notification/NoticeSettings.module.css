@@ -1,0 +1,98 @@
+/* Como las secciones de Ajustes › Cuenta, en bloques uno debajo del otro. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-28);
+  max-width: 640px;
+}
+
+.title {
+  margin: 0;
+  font: 700 var(--text-26) / 1.15 var(--font-heading);
+}
+
+.intro {
+  margin: var(--space-8) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-14);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-20);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.sectionTitle {
+  margin: 0;
+  font: 700 var(--text-18) / 1.2 var(--font-heading);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--text-14);
+  color: var(--color-text);
+}
+
+.muted {
+  margin: 0;
+  font-size: var(--text-13);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.days {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  font-size: var(--text-14);
+}
+
+.daysLabel {
+  flex: 1;
+}
+
+.daysInput {
+  width: 72px;
+  height: var(--touch-target);
+  box-sizing: border-box;
+  padding: 0 var(--space-10);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-align: center;
+  font: 500 var(--text-15) / 1 var(--font-mono);
+}
+
+.toggle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.toggleHelp {
+  margin: 0 0 0 calc(var(--touch-target) + var(--space-10));
+  font-size: var(--text-13);
+  color: var(--color-text-muted);
+}
+
+.soon {
+  align-self: flex-start;
+  margin-left: calc(var(--touch-target) + var(--space-10));
+  font: 600 var(--text-12) / 1 var(--font-body);
+  padding: var(--space-5) var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+}

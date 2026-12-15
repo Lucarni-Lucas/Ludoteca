@@ -76,7 +76,8 @@
       "removed": "You removed «{name}»",
       "unchanged": "It was already like that"
     },
-    "scoreLabel": "Show score label"
+    "scoreLabel": "Show score label",
+    "noticesLink": "Notifications"
   },
   "errors": {
     "INVALID_REQUEST": "The request isn’t valid.",
@@ -1207,6 +1208,54 @@
       "description": "Your Subscription copies that aren't linked to any yet.",
       "confirm": "Link",
       "done": "{count, plural, one {We linked # game to {name}} other {We linked # games to {name}}}"
+    }
+  },
+  "noticeSettings": {
+    "title": "Notifications",
+    "intro": "We let you know with a notification on the devices where you turn them on.",
+    "noDevice": "You haven't turned on notifications on any device yet: none will reach you",
+    "device": {
+      "title": "This device",
+      "notConfigured": "Notifications aren't set up in this app yet.",
+      "iosInstall": "On iPhone, notifications only work with the app installed.",
+      "installLink": "Install the app",
+      "unsupported": "This browser doesn't allow notifications. Try another one or install the app.",
+      "denied": "You blocked Ludoteca's notifications. To get notified, allow them for this site in your browser settings.",
+      "activate": "Get notified on this device",
+      "on": "This device gets notified",
+      "test": "Send a test one",
+      "deactivate": "Stop getting them here",
+      "activated": "Done: this device will get notified",
+      "deactivated": "This device no longer gets notified",
+      "testSent": "We sent you a test one",
+      "deniedNow": "You didn't allow notifications",
+      "failed": "We couldn't turn on notifications on this device. Try again."
+    },
+    "days": {
+      "title": "When we let you know",
+      "chargeNoticeDays": "Days before each charge",
+      "expiryNoticeDays": "Days before something ends",
+      "hint": "From 0 (the same day) to 60.",
+      "saved": "Notifications saved",
+      "unchanged": "It was already like that"
+    },
+    "toggles": {
+      "title": "What we let you know about",
+      "warnBeforeAddingOwned": {
+        "title": "Before adding something you already have",
+        "help": "We ask before adding a copy of a game that's already yours."
+      },
+      "notifyEpicFree": {
+        "title": "Games you want that are free",
+        "help": "For example, Epic Games' free games of the week."
+      },
+      "priceDrops": {
+        "title": "Price drops",
+        "help": "For stores where the price can be followed on its own."
+      },
+      "soon": "Coming soon",
+      "on": "Notification on",
+      "off": "Notification off"
     }
   }
 }
