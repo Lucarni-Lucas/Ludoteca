@@ -3,8 +3,10 @@ import { createAllowedEmailRepository } from "@/persistence/repository/account/a
 import { createUserSettingsRepository } from "@/persistence/repository/account/user-settings-repository";
 import { type AccountService, createAccountService } from "@/service/account/account-service";
 import {
+  createNoticeSettingsService,
   createPreferencesService,
   createSettingsService,
+  type NoticeSettingsService,
   type PreferencesService,
   type SettingsService,
 } from "@/service/account/settings-service";
@@ -12,6 +14,7 @@ import {
 let accountService: AccountService | undefined;
 let settingsService: SettingsService | undefined;
 let preferencesService: PreferencesService | undefined;
+let noticeSettingsService: NoticeSettingsService | undefined;
 
 /** Se arma al primer uso para que `next build` no necesite la conexión a la base. */
 export function getAccountService(): AccountService {
@@ -29,4 +32,9 @@ export function getSettingsService(): SettingsService {
 export function getPreferencesService(): PreferencesService {
   preferencesService ??= createPreferencesService({ settingsRepo: createUserSettingsRepository(getDatabase()) });
   return preferencesService;
+}
+
+export function getNoticeSettingsService(): NoticeSettingsService {
+  noticeSettingsService ??= createNoticeSettingsService({ settingsRepo: createUserSettingsRepository(getDatabase()) });
+  return noticeSettingsService;
 }

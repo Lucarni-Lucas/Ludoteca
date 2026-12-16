@@ -1,0 +1,248 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-12);
+}
+
+.title {
+  margin: 0;
+  font: 700 var(--text-22) / 1.2 var(--font-heading);
+}
+
+.aside {
+  font-size: var(--text-13);
+  color: var(--color-text-muted);
+}
+
+.rows {
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-20);
+  padding: var(--space-16) var(--space-20);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.who {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--text-16);
+}
+
+.period {
+  margin: var(--space-2) 0 0;
+  font: 500 var(--text-11) / 1.4 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.priceField {
+  flex: 0 0 180px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.price {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: var(--touch-target);
+  padding: 0 var(--space-12);
+  box-sizing: border-box;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.price:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.currency {
+  font: 500 var(--text-13) / 1 var(--font-mono);
+  color: var(--color-text-muted);
+}
+
+.priceInput {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: 500 var(--text-15) / 1 var(--font-mono);
+}
+
+.priceInput:focus {
+  outline: none;
+}
+
+.hint {
+  font-size: var(--text-12);
+  color: var(--color-text-faint);
+}
+
+/* El diseño reserva 130 px, pero sus fechas no tienen año: con «11 ene 2027» crece en vez de partirse. */
+.next {
+  flex: 0 0 auto;
+  min-width: 130px;
+  white-space: nowrap;
+  font-size: var(--text-14);
+  color: var(--color-text-soft);
+}
+
+.extra {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-16);
+}
+
+.games {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.games a {
+  color: var(--color-text-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-16);
+}
+
+.card,
+.cardSoon {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  padding: var(--space-18);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.cardSoon {
+  border-color: var(--color-family-border);
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-10);
+}
+
+.cardName {
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: 600;
+}
+
+.badge {
+  font: 600 var(--text-12) / 1 var(--font-body);
+  padding: var(--space-5) var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--color-warning-pill-bg);
+  color: var(--color-warning);
+}
+
+.what {
+  font-size: var(--text-13);
+  color: var(--color-text-muted);
+}
+
+.bar {
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.fill,
+.fillSoon {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+
+.fillSoon {
+  background: var(--color-warning);
+}
+
+.left {
+  font-size: var(--text-14);
+  color: var(--color-text-body);
+}
+
+.ended {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  padding: var(--space-20);
+  border-radius: var(--radius-xl);
+  border: 1px dashed var(--color-border-strong);
+}
+
+.endedTitle {
+  margin: 0;
+  font: 700 var(--text-18) / 1.2 var(--font-heading);
+}
+
+.endedRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--bar-button-height);
+}
+
+.endedText {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.endedName {
+  font-weight: 600;
+}

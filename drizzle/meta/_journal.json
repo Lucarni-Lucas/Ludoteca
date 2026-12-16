@@ -141,6 +141,13 @@
       "when": 1796872721694,
       "tag": "0019_add_journal_reasons_review_tags",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797289355671,
+      "tag": "0020_add_subscriptions_and_notices",
+      "breakpoints": true
     }
   ]
 }

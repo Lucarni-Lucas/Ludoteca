@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 
 import { useDateFormat } from "@/i18n/dates";
-import { type PriceSeen, priceAge, priceParts } from "@/model/game/price-seen";
+import { formatMoney, type PriceSeen, priceAge } from "@/model/game/price-seen";
 
 const SEPARATOR = " · ";
 
@@ -12,9 +12,7 @@ export function usePriceSeenText() {
 
   /** Sin `Intl`, por la hidratación: el separador decimal sale del catálogo, sin separador de miles. */
   function price(value: number, currency: string): string {
-    const parts = priceParts(value);
-    const amount = parts.cents ? `${parts.whole}${t("decimalSeparator")}${parts.cents}` : parts.whole;
-    return `${currency} ${amount}`;
+    return formatMoney(value, currency, t("decimalSeparator"));
   }
 
   function priced(seen: PriceSeen): string | null {

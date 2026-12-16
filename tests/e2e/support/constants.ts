@@ -31,6 +31,28 @@ export const STEAM_PUBLIC_VANITY = "lucia-prueba";
 /** Cambia lo que el servidor falso de Steam responde para una cuenta: sus juegos, o que Steam no responde. */
 export const STEAM_ACCOUNT_PATH = "/__test/account";
 
+export const PUSH_PORT = 54393;
+export const PUSH_URL = `http://127.0.0.1:${PUSH_PORT}`;
+export const EPIC_PORT = 54392;
+export const EPIC_URL = `http://127.0.0.1:${EPIC_PORT}`;
+/** Cambia qué está gratis en el servidor falso de Epic. */
+export const EPIC_FREE_GAMES_PATH = "/__test/free-games";
+/** Cuántas notificaciones recibió cada dispositivo falso, y cuáles tienen que responder 410. */
+export const PUSHES_PATH = "/__test/pushes";
+export const GONE_PATH = "/__test/gone";
+
+/** El secreto de los crons en los e2e: así se los llama sin leer el de `.env.local`. */
+export const CRON_SECRET = "secreto-cron-e2e";
+
+/**
+ * Un par VAPID solo para los e2e, generado con `npx web-push generate-vapid-keys`. No es un secreto: no firma nada
+ * real, y un servicio de notificaciones de verdad rechazaría cualquier envío con él, porque ningún dispositivo real
+ * se suscribió con esta clave pública. Va versionado como `clave-steam-e2e` (`09` design.md §14).
+ */
+export const E2E_VAPID_PUBLIC_KEY =
+  "BMnkuAgvrjx84FDFa6W73lh0EJrC983bJwoTBzfB-h_64n_k-9qodgtgwZcJTW2eEvcWI998PVd6WvydcGOy2Gc";
+export const E2E_VAPID_PRIVATE_KEY = "4sgikqNH7Y74CqyPsc6iOJSA9df0XRcCDK8wzEu1GsQ";
+
 /** Una portada que sirve el servidor falso de IGDB, para los e2e de sin conexión (`08`); otra imagen de /covers/ no existe. */
 export const FAKE_COVER_PATH = "/covers/vista.png";
 
@@ -47,4 +69,12 @@ export const APP_ENV = {
   TWITCH_TOKEN_URL: `${IGDB_URL}/token`,
   STEAM_API_KEY,
   STEAM_API_URL: STEAM_URL,
+  CRON_SECRET,
+  // Pisan todas las de Web Push y Epic del `.env.local`: una corrida local nunca manda una notificación de verdad
+  // ni le pide nada a Epic (`09` design.md §14). `tests/config/e2e-env.test.ts` lo verifica.
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: E2E_VAPID_PUBLIC_KEY,
+  VAPID_PRIVATE_KEY: E2E_VAPID_PRIVATE_KEY,
+  VAPID_SUBJECT: "mailto:e2e@ludoteca.test",
+  WEB_PUSH_ALLOWED_HOSTS: "127.0.0.1",
+  EPIC_FREE_GAMES_URL: `${EPIC_URL}/freeGamesPromotions`,
 };

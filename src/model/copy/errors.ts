@@ -33,3 +33,21 @@ export class FamilyUndoNotFoundError extends AppError {
     super("Ninguna de esas copias sigue marcada por la salida de la familia.");
   }
 }
+
+/** Vincular a una suscripción una copia que no es de tipo Suscripción (`09` design.md §7). */
+export class CopyNotSubscriptionError extends AppError {
+  readonly code = "COPY_NOT_SUBSCRIPTION";
+
+  constructor() {
+    super("Solo una copia de tipo Suscripción se vincula a una suscripción.");
+  }
+}
+
+/** «Vincular juegos» con una copia que ya no está vigente o ya está vinculada: no se vincula ninguna. */
+export class CopyNotLinkableError extends AppError {
+  readonly code = "COPY_NOT_LINKABLE";
+
+  constructor() {
+    super("Alguna de esas copias ya está vinculada o ya no la tenés.");
+  }
+}

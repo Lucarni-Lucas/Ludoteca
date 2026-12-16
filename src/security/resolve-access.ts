@@ -6,7 +6,7 @@ const AUTH_CALLBACK_PATH = "/auth/callback";
  * El cron de Vercel llama sin sesión y no sigue redirecciones: pasa sin sesión y la ruta exige `CRON_SECRET`.
  * Va la ruta exacta, no un prefijo, para que ninguna otra quede abierta (`05` design.md §15).
  */
-export const CRON_PATHS: readonly string[] = ["/api/cron/steam-sync"];
+export const CRON_PATHS: readonly string[] = ["/api/cron/steam-sync", "/api/cron/notices", "/api/cron/epic-free"];
 
 /**
  * El navegador pide el manifest y los íconos sin cookies, y el service worker se registra y guarda

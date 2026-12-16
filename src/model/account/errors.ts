@@ -28,3 +28,12 @@ export class SignOutFailedError extends AppError {
     super("No pudimos cerrar la sesión. Probá de nuevo.");
   }
 }
+
+/** Los días de aviso van de 0 («el mismo día») a 60, enteros (`09` design.md §13). */
+export class NoticeDaysOutOfRangeError extends AppError {
+  readonly code = "NOTICE_DAYS_OUT_OF_RANGE";
+
+  constructor(min: number, max: number) {
+    super(`Los días de aviso van de ${min} a ${max}`, { params: { min, max } });
+  }
+}

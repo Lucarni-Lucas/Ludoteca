@@ -21,7 +21,41 @@ type CopyListProps = Readonly<{
   onRemove: (copy: Copy) => void;
   /** Sin conexión: las copias se ven, pero no se cambian. */
   disabled?: boolean;
+  /** El nombre de cada suscripción, para decir de cuál es una copia Suscripción (`09` design.md §7). */
+  subscriptionNames?: ReadonlyMap<string, string>;
+  /** Sin esto, la copia Suscripción no ofrece «Vincular» ni «Cambiar». */
+  onLinkSubscription?: (copy: Copy) => void;
 }>;
+
+function SubscriptionLink({
+  copy,
+  names,
+  disabled,
+  onLink,
+}: Readonly<{ copy: Copy; names: ReadonlyMap<string, string>; disabled: boolean; onLink?: (copy: Copy) => void }>) {
+  const t = useTranslations("copy.subscription");
+  const name = copy.subscriptionId ? names.get(copy.subscriptionId) : undefined;
+
+  return (
+    <p className={styles.detail}>
+      {name ? t("linked", { name }) : t("unlinked")}
+      {onLink ? (
+        <>
+          {" "}
+          <button
+            type="button"
+            disabled={disabled}
+            className={controls.ghost}
+            aria-label={t("linkLabel", { store: copy.storeName })}
+            onClick={() => onLink(copy)}
+          >
+            {name ? t("change") : t("link")}
+          </button>
+        </>
+      ) : null}
+    </p>
+  );
+}
 
 function CopyDetail({ copy }: Readonly<{ copy: Copy }>) {
   const copyText = useCopyText();
@@ -41,7 +75,18 @@ function CopyDetail({ copy }: Readonly<{ copy: Copy }>) {
   );
 }
 
-export function CopyList({ copies, onAdd, onMarkLost, onRecover, onRemove, disabled = false }: CopyListProps) {
+const NO_NAMES: ReadonlyMap<string, string> = new Map();
+
+export function CopyList({
+  copies,
+  onAdd,
+  onMarkLost,
+  onRecover,
+  onRemove,
+  disabled = false,
+  subscriptionNames = NO_NAMES,
+  onLinkSubscription,
+}: CopyListProps) {
   const t = useTranslations("copy");
 
   return (
@@ -56,6 +101,9 @@ export function CopyList({ copies, onAdd, onMarkLost, onRecover, onRemove, disab
             <div className={styles.text}>
               <p className={styles.store}>{copy.storeName}</p>
               <CopyDetail copy={copy} />
+              {copy.kind === "subscription" ? (
+                <SubscriptionLink copy={copy} names={subscriptionNames} disabled={disabled} onLink={onLinkSubscription} />
+              ) : null}
             </div>
           </div>
           <div className={styles.actions}>

@@ -1,0 +1,23 @@
+.options {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-8);
+  font-size: var(--text-14);
+  color: var(--color-text-soft);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  min-height: var(--touch-target);
+  cursor: pointer;
+  font-size: var(--text-14);
+}

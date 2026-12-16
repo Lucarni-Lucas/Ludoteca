@@ -1,12 +1,8 @@
-import { date, index, numeric, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { date, index, pgTable, text, uuid } from "drizzle-orm/pg-core";
 
-import { primaryId, timestamps } from "../columns";
+import { priceColumn, primaryId, timestamps } from "../columns";
 import { store } from "../store/store";
 import { libraryGame } from "./library-game";
-
-// numeric y no real, como las horas: 19.99 tiene que volver 19.99. 14 dígitos alcanzan para precios en pesos con inflación.
-const PRICE_PRECISION = 14;
-const PRICE_SCALE = 2;
 
 /** Dónde vio el usuario un juego que no tiene. «Precio con moneda» lo exige el modelo, no la base. */
 export const priceSeen = pgTable(
@@ -22,7 +18,7 @@ export const priceSeen = pgTable(
       .notNull()
       .references(() => store.id),
     url: text("url"),
-    price: numeric("price", { precision: PRICE_PRECISION, scale: PRICE_SCALE, mode: "number" }),
+    price: priceColumn("price"),
     currency: text("currency"),
     seenOn: date("seen_on", { mode: "string" }).notNull(),
     ...timestamps(),

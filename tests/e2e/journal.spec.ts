@@ -242,6 +242,8 @@ test.describe("diario", () => {
     await signInAsNewAccount(page);
     await openGame(page, "disco", "Disco Elysium");
     await addEntry(page, { hours: "1", text: "Con botones" });
+    // La ventana se cierra al guardar y la lista se actualiza después: se mide recién con la entrada y sus botones.
+    await expect(entries(page).filter({ hasText: "Con botones" })).toBeVisible();
 
     const boxes = await journal(page).getByRole("button").evaluateAll((elements) =>
       elements.map((element) => {

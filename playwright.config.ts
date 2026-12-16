@@ -6,7 +6,9 @@ import {
   APP_URL,
   AUTH_PORT,
   DB_CONTROL_PORT,
+  EPIC_PORT,
   IGDB_PORT,
+  PUSH_PORT,
   STEAM_PORT,
 } from "./tests/e2e/support/constants.ts";
 
@@ -54,6 +56,16 @@ export default defineConfig({
     {
       command: "node tests/e2e/support/steam-server.mts",
       port: STEAM_PORT,
+      reuseExistingServer: false,
+    },
+    {
+      command: "node tests/e2e/support/push-server.mts",
+      port: PUSH_PORT,
+      reuseExistingServer: false,
+    },
+    {
+      command: "node tests/e2e/support/epic-server.mts",
+      port: EPIC_PORT,
       reuseExistingServer: false,
     },
     {

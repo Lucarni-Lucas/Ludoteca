@@ -15,7 +15,7 @@ describe("SettingsNav", () => {
   });
 
   it("ofrece Cuenta, marcada como actual, e Importar", () => {
-    const names = ["Estados y motivos", "Cuenta", "Importar"];
+    const names = ["Estados y motivos", "Avisos", "Cuenta", "Importar"];
 
     renderWithIntl(<SettingsNav />);
 
@@ -32,6 +32,16 @@ describe("SettingsNav", () => {
 
     expect(screen.getByRole("link", { name: "Estados y motivos" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Estados y motivos" })).toHaveAttribute("href", "/settings/statuses");
+    expect(screen.getByRole("link", { name: "Cuenta" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("en Avisos marca esa opción como actual", () => {
+    navigation.pathname = "/settings/notices";
+
+    renderWithIntl(<SettingsNav />);
+
+    expect(screen.getByRole("link", { name: "Avisos" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Avisos" })).toHaveAttribute("href", "/settings/notices");
     expect(screen.getByRole("link", { name: "Cuenta" })).not.toHaveAttribute("aria-current");
   });
 });

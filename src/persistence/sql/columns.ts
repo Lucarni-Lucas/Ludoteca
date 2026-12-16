@@ -24,6 +24,15 @@ export function hoursColumn(name: string) {
   return numeric(name, { precision: HOURS_PRECISION, scale: DECIMAL_SCALE, mode: "number" });
 }
 
+// 14 dígitos alcanzan para precios en pesos con inflación; dos decimales, como cualquier precio.
+const PRICE_PRECISION = 14;
+const PRICE_SCALE = 2;
+
+/** numeric y no real, como las horas: 19.99 tiene que volver 19.99. */
+export function priceColumn(name: string) {
+  return numeric(name, { precision: PRICE_PRECISION, scale: PRICE_SCALE, mode: "number" });
+}
+
 export function scoreColumn(name: string) {
   return numeric(name, { precision: SCORE_PRECISION, scale: DECIMAL_SCALE, mode: "number" });
 }

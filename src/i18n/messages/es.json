@@ -76,7 +76,8 @@
       "removed": "Quitaste «{name}»",
       "unchanged": "Ya estaba así"
     },
-    "scoreLabel": "Mostrar etiqueta del puntaje"
+    "scoreLabel": "Mostrar etiqueta del puntaje",
+    "noticesLink": "Avisos"
   },
   "errors": {
     "INVALID_REQUEST": "El pedido no es válido.",
@@ -141,7 +142,27 @@
     "TAG_TOO_LONG": "Una etiqueta puede tener hasta {max} caracteres",
     "TOO_MANY_TAGS": "Un juego puede tener hasta {max} etiquetas",
     "STATUS_REMOVAL_TARGET": "Elegí otro estado activo para sus juegos",
-    "OWN_STATUS_RESTORE": "Un estado tuyo no tiene nombre de fábrica"
+    "OWN_STATUS_RESTORE": "Un estado tuyo no tiene nombre de fábrica",
+    "SUBSCRIPTION_NAME_REQUIRED": "Escribí el nombre de la suscripción",
+    "SUBSCRIPTION_NAME_TOO_LONG": "El nombre puede tener hasta {max} caracteres",
+    "SUBSCRIPTION_DESCRIPTION_TOO_LONG": "La descripción puede tener hasta {max} caracteres",
+    "INVALID_BILLING_PERIOD": "Elegí cada cuánto se cobra: mensual, trimestral, semestral o anual",
+    "SUBSCRIPTION_PRICE_NEGATIVE": "El precio no puede ser negativo",
+    "EXPIRY_BEFORE_START": "El vencimiento tiene que ser posterior a la fecha desde la que la tenés",
+    "REACTIVATION_DATE_NOT_FUTURE": "La nueva fecha de vencimiento tiene que ser posterior a hoy",
+    "SUBSCRIPTION_NOT_FOUND": "No encontramos esa suscripción.",
+    "SUBSCRIPTION_NOT_ACTIVE": "Esa suscripción ya terminó.",
+    "SUBSCRIPTION_NOT_ENDED": "Esa suscripción sigue activa.",
+    "SUBSCRIPTION_KIND_MISMATCH": "Esa suscripción es de la otra clase: no se puede cambiar si se renueva o no.",
+    "COPY_NOT_SUBSCRIPTION": "Solo una copia de tipo Suscripción se vincula a una suscripción.",
+    "COPY_NOT_LINKABLE": "Alguna de esas copias ya está vinculada o ya no la tenés.",
+    "NOTICE_DAYS_OUT_OF_RANGE": "Los días de aviso van de {min} a {max}",
+    "PUSH_ENDPOINT_NOT_ALLOWED": "Este navegador usa un servicio de notificaciones que Ludoteca no conoce.",
+    "PUSH_DEVICE_NOT_FOUND": "Este dispositivo no tiene los avisos activados.",
+    "PUSH_NOT_CONFIGURED": "Los avisos todavía no están configurados en esta app.",
+    "PUSH_SUBSCRIPTION_GONE": "Este dispositivo ya no recibe avisos. Volvé a activarlos.",
+    "PUSH_DELIVERY_FAILED": "No pudimos mandar la notificación. Probá de nuevo.",
+    "EPIC_UNAVAILABLE": "No pudimos consultar los juegos gratis de Epic."
   },
   "validation": {
     "titleRequired": "Poné el título del juego",
@@ -171,7 +192,8 @@
       "left_family": "Salí de la familia",
       "subscription_ended": "Terminó la suscripción",
       "sold": "Lo vendí",
-      "other": "Otro"
+      "other": "Otro",
+      "left_catalog": "Salió del catálogo"
     },
     "familyOwner": "de {owner}",
     "noLonger": "ya no",
@@ -209,6 +231,22 @@
       "name": "Copia {number}",
       "removeLabel": "Quitar la copia {number}",
       "remove": "Quitar"
+    },
+    "subscription": {
+      "question": "¿De qué suscripción?",
+      "none": "Ninguna",
+      "linked": "Suscripción: {name}",
+      "unlinked": "Sin vincular a una suscripción",
+      "link": "Vincular",
+      "change": "Cambiar",
+      "linkLabel": "Vincular la copia de {store} a una suscripción",
+      "dialogTitle": "¿De qué suscripción es esta copia?",
+      "saved": "Guardamos la suscripción de la copia"
+    },
+    "ownedWarning": {
+      "title": "Ya lo tenés",
+      "description": "Ya tenés {title} en {store} ({detail}). ¿Lo agregás igual?",
+      "confirm": "Sí, agregarla"
     }
   },
   "help": {
@@ -263,7 +301,17 @@
     },
     "dayMonth": "{day} {month}",
     "monthYear": "{month} {year}",
-    "dayMonthYear": "{day} {month} {year}"
+    "dayMonthYear": "{day} {month} {year}",
+    "weekdays": {
+      "0": "dom",
+      "1": "lun",
+      "2": "mar",
+      "3": "mié",
+      "4": "jue",
+      "5": "vie",
+      "6": "sáb"
+    },
+    "weekdayDayMonth": "{weekday} {day} {month}"
   },
   "filters": {
     "duration": "Duración estimada",
@@ -1065,6 +1113,170 @@
       "veryGood": "Muy bueno",
       "excellent": "Excelente",
       "masterpiece": "Obra maestra"
+    }
+  },
+  "notices": {
+    "charge": {
+      "withPrice": "{name} te cobra {price} {days, plural, =0 {hoy} one {en # día} other {en # días}}",
+      "withoutPrice": "{name} te cobra {days, plural, =0 {hoy} one {en # día} other {en # días}}",
+      "body": "El {date}"
+    },
+    "expiry": {
+      "title": "{name} vence {days, plural, =0 {hoy} one {en # día} other {en # días}} y no se renueva",
+      "body": "El {date}"
+    },
+    "epicFree": {
+      "title": "{title} está gratis en Epic Games hasta el {date}",
+      "body": "Tocá para verlo en Epic"
+    },
+    "test": {
+      "title": "Las notificaciones de Ludoteca andan",
+      "body": "Así te van a llegar los avisos de cobros, vencimientos y juegos gratis."
+    }
+  },
+  "subscriptions": {
+    "title": "Suscripciones",
+    "description": "Lo que pagás todos los meses y lo que está por vencer.",
+    "add": "Agregar suscripción",
+    "edit": "Editar",
+    "empty": "Todavía no cargaste ninguna suscripción. Agregá la primera con «Agregar suscripción».",
+    "totals": {
+      "label": "Por mes en {currency}",
+      "noAmount": "{currency} —",
+      "count": "{count, plural, one {# suscripción} other {# suscripciones}}",
+      "missing": "Cargá el precio en la lista",
+      "note": "Los totales van por moneda, sin convertir. Las anuales suman su precio dividido 12."
+    },
+    "nextCharge": {
+      "label": "Próximo cobro",
+      "value": "{name} · {date}",
+      "detail": "{days, plural, =0 {Hoy} one {En # día} other {En # días}} · te avisamos {notice, plural, =0 {el mismo día} one {# día antes} other {# días antes}}"
+    },
+    "nextExpiry": {
+      "label": "Próximo vencimiento",
+      "detail": "{days, plural, =0 {Vence hoy} one {Falta # día} other {Faltan # días}} · no se renueva"
+    },
+    "renewing": {
+      "title": "Se renuevan solas",
+      "period": {
+        "1": "Mensual",
+        "3": "Trimestral",
+        "6": "Semestral",
+        "12": "Anual"
+      },
+      "charges": "Cobra el {date}",
+      "priceLabel": "Precio de {name} en {currency}",
+      "pricePlaceholder": "precio",
+      "priceSaved": "Precio guardado"
+    },
+    "priceHint": "El precio final que te cobran, con impuestos",
+    "prepaid": {
+      "title": "No se renuevan",
+      "notCounted": "No suman al total",
+      "soon": "Vence pronto",
+      "left": "Vence el {date} · {days, plural, =0 {vence hoy} one {falta # día} other {faltan # días}}",
+      "remaining": "Tiempo que le queda a {name}"
+    },
+    "games": {
+      "more": "y {count} más",
+      "none": "Sin juegos.",
+      "noneHowTo": "Sin juegos. Para vincular uno, agregale una copia de tipo «Suscripción» desde su ficha.",
+      "link": "Vincular juegos",
+      "count": "{count, plural, one {# juego} other {# juegos}}:"
+    },
+    "ended": {
+      "title": "Terminadas",
+      "until": "{name} · hasta {date}",
+      "lostGames": "{count, plural, =0 {Ningún juego que ya no tengas} one {# juego que ya no tenés} other {# juegos que ya no tenés}}",
+      "reactivate": "Reactivar"
+    },
+    "dialog": {
+      "addTitle": "Agregar suscripción",
+      "editTitle": "Editar {name}",
+      "renewsQuestion": "¿Se renueva sola?",
+      "renewsYes": "Sí, todos los meses o cada tanto",
+      "renewsNo": "No, la pagué una vez",
+      "name": "Nombre",
+      "price": "Precio (opcional)",
+      "currency": "Moneda",
+      "period": "Cada cuánto se cobra",
+      "nextCharge": "Próximo cobro",
+      "description": "Descripción (opcional)",
+      "startedOn": "Desde",
+      "expiresOn": "Vence el",
+      "end": "Terminar suscripción",
+      "added": "Agregamos {name}",
+      "saved": "Guardamos {name}"
+    },
+    "end": {
+      "title": "¿Terminar {name}?",
+      "description": "{count, plural, =0 {No tiene juegos vinculados: pasa a «Terminadas».} one {Su juego pasa a «Ya no lo tengo».} other {Sus # juegos pasan a «Ya no lo tengo».}}",
+      "confirm": "Sí, terminarla",
+      "done": "Terminaste {name}"
+    },
+    "reactivate": {
+      "title": "¿Hasta cuándo tenés {name}?",
+      "confirm": "Reactivar",
+      "done": "Reactivaste {name}"
+    },
+    "link": {
+      "title": "Vincular juegos a {name}",
+      "description": "Tus copias de tipo Suscripción que todavía no están vinculadas a ninguna.",
+      "confirm": "Vincular",
+      "done": "{count, plural, one {Vinculamos # juego a {name}} other {Vinculamos # juegos a {name}}}"
+    }
+  },
+  "noticeSettings": {
+    "title": "Avisos",
+    "intro": "Te avisamos con una notificación en los dispositivos donde los actives.",
+    "noDevice": "Todavía no activaste los avisos en ningún dispositivo: no te va a llegar ninguno",
+    "device": {
+      "title": "Este dispositivo",
+      "notConfigured": "Los avisos todavía no están configurados en esta app.",
+      "iosInstall": "En iPhone, las notificaciones solo funcionan con la app instalada.",
+      "installLink": "Instalar la app",
+      "unsupported": "Este navegador no permite notificaciones. Probá con otro o instalá la app.",
+      "denied": "Bloqueaste las notificaciones de Ludoteca. Para recibir avisos, permitilas para este sitio desde la configuración del navegador.",
+      "activate": "Recibir avisos en este dispositivo",
+      "on": "Este dispositivo recibe los avisos",
+      "test": "Mandar una de prueba",
+      "deactivate": "Dejar de recibirlos acá",
+      "activated": "Listo: este dispositivo va a recibir los avisos",
+      "deactivated": "Este dispositivo ya no recibe los avisos",
+      "testSent": "Te mandamos una de prueba",
+      "deniedNow": "No diste permiso para las notificaciones",
+      "failed": "No pudimos activar los avisos en este dispositivo. Probá de nuevo.",
+      "notReady": "El navegador no pudo preparar los avisos en este dispositivo. Recargá la página y probá de nuevo.",
+      "keyRejected": "Los avisos no están bien configurados en Ludoteca, así que no se pueden activar. No es un problema de tu dispositivo.",
+      "serviceFailed": "Falló el servicio de notificaciones del navegador. Probá de nuevo en un rato o con otro navegador.",
+      "deactivateFailed": "No pudimos dejar de mandarte avisos a este dispositivo. Probá de nuevo.",
+      "testFailed": "No pudimos mandar la notificación de prueba. Probá de nuevo."
+    },
+    "days": {
+      "title": "Cuándo te avisamos",
+      "chargeNoticeDays": "Días antes de cada cobro",
+      "expiryNoticeDays": "Días antes de que algo venza",
+      "hint": "De 0 (el mismo día) a 60.",
+      "saved": "Avisos guardados",
+      "unchanged": "Ya estaba así"
+    },
+    "toggles": {
+      "title": "Qué te avisamos",
+      "warnBeforeAddingOwned": {
+        "title": "Antes de agregar algo que ya tenés",
+        "help": "Te preguntamos antes de sumar una copia de un juego que ya es tuyo."
+      },
+      "notifyEpicFree": {
+        "title": "Juegos que querés y están gratis",
+        "help": "Por ejemplo, los gratis de la semana de Epic Games."
+      },
+      "priceDrops": {
+        "title": "Bajadas de precio",
+        "help": "Para las tiendas donde se puede seguir el precio solo."
+      },
+      "soon": "Próximamente",
+      "on": "Aviso prendido",
+      "off": "Aviso apagado"
     }
   }
 }

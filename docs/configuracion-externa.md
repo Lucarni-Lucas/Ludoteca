@@ -22,7 +22,7 @@ Revisado el 6 de noviembre de 2026. Los paneles cambian seguido: si algo no coin
 | `05-tiendas-y-steam` | Un secreto para el cron | Cuando lo pida la tarea |
 | `06`, `07` | Nada | — |
 | `08-pwa` | Nada; al final, instalar la app en el celu para probarla | Al terminar |
-| `09-suscripciones-y-avisos` | Cuenta de Resend | Antes del `/opsx:apply` |
+| `09-suscripciones-y-avisos` | Claves VAPID de las notificaciones, en `.env.local` y en Vercel; correr la migración | Cuando lo pida la tarea, y la migración antes de probar la vista previa |
 
 ---
 
@@ -118,6 +118,7 @@ En [vercel.com](https://vercel.com), ingresando con GitHub (plan Hobby):
    - Si `.env.example` incluye la URL del session pooler, solo hace falta en tu PC para las migraciones: no la cargues en Vercel salvo que el agente lo pida.
 3. **Deploy.** Anotá la URL (`https://<tu-proyecto>.vercel.app`) y volvé a sumarla en Google (paso 4.6) y en Supabase (paso 6).
 4. **Settings › Functions › Function Regions:** elegí **São Paulo (`gru1`)**, o la misma región que tenga tu proyecto de Supabase. Vercel arranca en Washington por defecto, y cada consulta a la base cruzaría el continente. El plan Hobby permite una sola región, y alcanza.
+5. **Settings › Deployment Protection › Vercel Authentication: apagado.** Viene prendido para las vistas previas, y así cada pedido pasa antes por el login de Vercel, también el del service worker (`/serwist/sw.js`): el navegador no acepta un service worker que llega tras una redirección («The script resource is behind a redirect»), así que en una vista previa no andan la app instalable (`08`) ni los avisos (`09`). Apagarlo no deja la app abierta: tiene su propio login con Google y la lista de mails permitidos (paso 7).
 
 ### 9. SonarQube Cloud
 
@@ -273,17 +274,59 @@ Nada externo. Al terminar la `08-pwa`, instalá la app en el celu para probarla:
 
 ## Etapa 09-suscripciones-y-avisos
 
-### Resend, para los mails
+Los avisos llegan solo por notificación (Web Push): no hay mails, así que no hace falta ninguna cuenta nueva. Los juegos gratis de Epic salen de una dirección pública, sin cuenta ni clave.
 
-1. Creá la cuenta en [resend.com](https://resend.com) **con el mismo mail con el que entrás a Ludoteca**. Sin un dominio propio, Resend manda desde `onboarding@resend.dev` y **solo al mail de tu cuenta de Resend**. Para una app personal alcanza y sobra.
-2. **API Keys › Create API Key**, con permiso **Sending access**.
-3. Copiala a `.env.local` y a Vercel. Es secreta.
+### 1. Generar las claves VAPID
 
-### Notificaciones
+Las notificaciones se firman con un par de claves VAPID: la pública la usa el navegador para suscribirse y la privada, el servidor para mandar. Se generan una sola vez.
 
-- Las claves de las notificaciones (VAPID) las genera Claude Code con un comando. La **privada** la cargás en Vercel como secreta; la pública puede ir en una variable `NEXT_PUBLIC_`.
-- En iPhone, las notificaciones solo funcionan con la app instalada (etapa 08).
-- Los juegos gratis de Epic salen de una dirección pública: no hace falta cuenta.
+1. En tu PC, en la carpeta del proyecto y con la rama de la etapa (que ya trae `web-push`), corré:
+
+   ```bash
+   npx web-push generate-vapid-keys --json
+   ```
+
+2. Imprime `publicKey` y `privateKey`. Guardá las dos en tu gestor de contraseñas. **La privada es secreta.**
+
+Si alguna vez las cambiás, todas las suscripciones de los dispositivos dejan de servir: hay que volver a activar las notificaciones en cada uno.
+
+### 2. Cargarlas en tu `.env.local`
+
+```bash
+NEXT_PUBLIC_VAPID_PUBLIC_KEY=<la publicKey>
+VAPID_PRIVATE_KEY=<la privateKey>
+VAPID_SUBJECT=mailto:<tu mail>
+```
+
+`VAPID_SUBJECT` es el contacto que el protocolo pide en cada envío: un `mailto:` con un mail real tuyo (Apple rechaza uno de `localhost`). Va en una variable y no en el código porque el repo es público.
+
+Los e2e no usan estas: definen sus propias claves de prueba y un servidor falso de notificaciones y otro de Epic, y pisan todas estas variables aunque estén en tu `.env.local`. Una corrida de los e2e en tu PC nunca manda una notificación de verdad.
+
+### 3. Cargarlas en Vercel
+
+En **Settings → Environment Variables**, las tres, con los mismos valores, en **Production y Preview**:
+
+- `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (no es secreta).
+- `VAPID_PRIVATE_KEY`, marcada como **Sensitive**.
+- `VAPID_SUBJECT`.
+
+Tienen que ser **las mismas en Production y en Preview**: las dos comparten la base, y un dispositivo suscripto desde la vista previa solo acepta notificaciones firmadas con la misma clave. Como la pública se fija al compilar, valen desde el próximo deploy.
+
+No hace falta cargar `WEB_PUSH_ALLOWED_HOSTS` ni `EPIC_FREE_GAMES_URL`: tienen sus valores por defecto y solo los cambian los e2e.
+
+### 4. La migración
+
+La etapa trae una migración que solo suma tablas, columnas y el motivo «Salió del catálogo». Corrala desde tu PC con `npm run db:migrate` antes de probar la vista previa del PR y antes de fusionarlo (el PR lo avisa).
+
+### Para saber
+
+- **Dos crons de avisos**, además del de Steam (que sigue a las 6): el de cobros y vencimientos a las 13 UTC (entre las 10:00 y las 10:59 de Argentina) y el de los gratis de Epic a las 17 UTC (entre las 14:00 y las 14:59), apenas Epic los cambia. Corren en algún minuto de esa hora: es la precisión del plan Hobby. Usan el mismo `CRON_SECRET` de la etapa 05; no hay que cargar nada nuevo.
+- Los crons **solo corren en producción**. Para probarlos: en Vercel, **Settings → Cron Jobs**, botón **Run** de cada uno.
+- **En iPhone, las notificaciones solo funcionan con la app instalada** (etapa 08) y abierta desde su ícono. En Android y en la PC andan también desde el navegador.
+- Las notificaciones se activan **en cada dispositivo**, desde Ajustes › Avisos. Con «Mandar una de prueba» comprobás que las claves están bien.
+- Si bloqueaste las notificaciones de Ludoteca en el navegador, se vuelven a permitir desde los ajustes del sitio en ese navegador.
+- Para probar los avisos en una vista previa, **Vercel Authentication tiene que estar apagado** (etapa 01, Vercel, paso 5): si no, el service worker no se registra y «Recibir avisos en este dispositivo» termina en «El navegador no pudo preparar los avisos en este dispositivo».
+- Si un aviso falla en el navegador, la consola del navegador dice por qué; si las claves VAPID están mal cargadas (con comillas o espacios, o falta alguna), lo dice el log de la función en Vercel, sin mostrar las claves.
 
 ---
 
@@ -299,8 +342,9 @@ Nada externo. Al terminar la `08-pwa`, instalá la app en el celu para probarla:
 | Secret key de Supabase | 02 | Sí | Sí | **No** |
 | Clave de la Steam Web API | 04 | Sí | Sí | **No** |
 | `CRON_SECRET` | 05 | No hace falta | Sí (Production) | **No** |
-| API key de Resend | 09 | Sí | Sí | **No** |
-| Clave privada VAPID | 09 | Sí | Sí | **No** |
+| Clave pública VAPID (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`) | 09 | Sí | Sí (Production y Preview) | Sí, por diseño |
+| Clave privada VAPID (`VAPID_PRIVATE_KEY`) | 09 | Sí | Sí (Production y Preview) | **No** |
+| `VAPID_SUBJECT` (`mailto:` con tu mail) | 09 | Sí | Sí (Production y Preview) | **No**: tiene tu mail |
 
 ## Fuentes
 
@@ -319,4 +363,5 @@ Nada externo. Al terminar la `08-pwa`, instalá la app en el celu para probarla:
 - [Generar claves de IGDB en Twitch (guía de RomM)](https://docs.romm.app/3.9.0/Getting-Started/Generate-API-Keys/)
 - [Clave de la Steam API: requiere cuenta completa](https://easyadmin.readthedocs.io/en/latest/steamapikey/)
 - [PlayniteLibraryExport](https://github.com/Dawnflare/PlayniteLibraryExport)
-- [Resend: límite del dominio resend.dev](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain)
+- [web-push: generar las claves VAPID](https://github.com/web-push-libs/web-push#command-line)
+- [Vercel: uso y límites de los cron jobs](https://vercel.com/docs/cron-jobs/usage-and-pricing)

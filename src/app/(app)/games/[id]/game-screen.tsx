@@ -21,13 +21,14 @@ import type { Reason } from "@/model/status/reason";
 import { isAbandoned, type MarkChoice, type StatusGroupView } from "@/model/status/status";
 import { selectableStatuses } from "@/model/status/status-edit";
 import type { Store } from "@/model/store/store";
+
 import type { ActionResult } from "@/shared/action-result";
 
 import { uploadCoverAction } from "../../add/actions";
 import { changeStatusAction, setPlayedHoursAction, setScoreAction, updateCorrectionsAction } from "./actions";
 import type { AbandonNoteFormInput } from "./game-schemas";
 import { AdminSection } from "./admin-section";
-import { CopiesSection } from "./copies-section";
+import { CopiesSection, type SubscriptionLink } from "./copies-section";
 import styles from "./page.module.css";
 
 type GameScreenProps = Readonly<{
@@ -45,6 +46,8 @@ type GameScreenProps = Readonly<{
   review?: ReactNode;
   /** «Mostrar etiqueta del puntaje», de los ajustes de la cuenta. */
   showScoreLabel?: boolean;
+  /** Las suscripciones activas y la acción para vincular las copias Suscripción (`09` design.md §7). */
+  subscriptionLink?: SubscriptionLink;
   /**
    * Los motivos vigentes y la acción de «¿Por qué lo dejás?» (`07` design.md §7). Sin ellos, pasar a «Abandonado»
    * cierra la ventana como cualquier otro estado.
@@ -71,6 +74,7 @@ export function GameScreen({
   tags,
   review,
   showScoreLabel = false,
+  subscriptionLink,
   abandon,
 }: GameScreenProps) {
   const t = useTranslations("game");
@@ -155,7 +159,14 @@ export function GameScreen({
             <GameCover title={game.title} coverUrl={effectiveCover(game)} year={game.year} variant="detail" />
           </div>
           <div className={styles.copies}>
-            <CopiesSection gameId={game.id} copies={game.copies} stores={stores} openAddDialog={openCopyDialog} />
+            <CopiesSection
+              gameId={game.id}
+              gameTitle={game.title}
+              copies={game.copies}
+              stores={stores}
+              openAddDialog={openCopyDialog}
+              subscriptionLink={subscriptionLink}
+            />
             {duplicateWarning}
             {buy}
           </div>

@@ -76,7 +76,8 @@
       "removed": "You removed «{name}»",
       "unchanged": "It was already like that"
     },
-    "scoreLabel": "Show score label"
+    "scoreLabel": "Show score label",
+    "noticesLink": "Notifications"
   },
   "errors": {
     "INVALID_REQUEST": "The request isn’t valid.",
@@ -141,7 +142,27 @@
     "TAG_TOO_LONG": "A tag can be up to {max} characters",
     "TOO_MANY_TAGS": "A game can have up to {max} tags",
     "STATUS_REMOVAL_TARGET": "Choose another active status for its games",
-    "OWN_STATUS_RESTORE": "A status of yours has no built-in name"
+    "OWN_STATUS_RESTORE": "A status of yours has no built-in name",
+    "SUBSCRIPTION_NAME_REQUIRED": "Enter the subscription's name",
+    "SUBSCRIPTION_NAME_TOO_LONG": "The name can be up to {max} characters long",
+    "SUBSCRIPTION_DESCRIPTION_TOO_LONG": "The description can be up to {max} characters long",
+    "INVALID_BILLING_PERIOD": "Choose how often it's charged: monthly, every 3 months, every 6 months or yearly",
+    "SUBSCRIPTION_PRICE_NEGATIVE": "The price can't be negative",
+    "EXPIRY_BEFORE_START": "The end date has to be after the date you've had it since",
+    "REACTIVATION_DATE_NOT_FUTURE": "The new end date has to be after today",
+    "SUBSCRIPTION_NOT_FOUND": "We couldn't find that subscription.",
+    "SUBSCRIPTION_NOT_ACTIVE": "That subscription already ended.",
+    "SUBSCRIPTION_NOT_ENDED": "That subscription is still active.",
+    "SUBSCRIPTION_KIND_MISMATCH": "That subscription is of the other kind: whether it renews can't be changed.",
+    "COPY_NOT_SUBSCRIPTION": "Only a Subscription copy can be linked to a subscription.",
+    "COPY_NOT_LINKABLE": "One of those copies is already linked or you no longer have it.",
+    "NOTICE_DAYS_OUT_OF_RANGE": "Notice days go from {min} to {max}",
+    "PUSH_ENDPOINT_NOT_ALLOWED": "This browser uses a notification service Ludoteca doesn't know.",
+    "PUSH_DEVICE_NOT_FOUND": "This device doesn't have notifications turned on.",
+    "PUSH_NOT_CONFIGURED": "Notifications aren't set up in this app yet.",
+    "PUSH_SUBSCRIPTION_GONE": "This device no longer gets notifications. Turn them on again.",
+    "PUSH_DELIVERY_FAILED": "We couldn't send the notification. Try again.",
+    "EPIC_UNAVAILABLE": "We couldn't check Epic's free games."
   },
   "validation": {
     "titleRequired": "Enter the game’s title",
@@ -171,7 +192,8 @@
       "left_family": "I left the family",
       "subscription_ended": "The subscription ended",
       "sold": "I sold it",
-      "other": "Other"
+      "other": "Other",
+      "left_catalog": "It left the catalog"
     },
     "familyOwner": "from {owner}",
     "noLonger": "no longer",
@@ -209,6 +231,22 @@
       "name": "Copy {number}",
       "removeLabel": "Remove copy {number}",
       "remove": "Remove"
+    },
+    "subscription": {
+      "question": "Which subscription?",
+      "none": "None",
+      "linked": "Subscription: {name}",
+      "unlinked": "Not linked to a subscription",
+      "link": "Link",
+      "change": "Change",
+      "linkLabel": "Link the {store} copy to a subscription",
+      "dialogTitle": "Which subscription is this copy from?",
+      "saved": "We saved the copy's subscription"
+    },
+    "ownedWarning": {
+      "title": "You already have it",
+      "description": "You already have {title} on {store} ({detail}). Add it anyway?",
+      "confirm": "Yes, add it"
     }
   },
   "help": {
@@ -263,7 +301,17 @@
     },
     "dayMonth": "{month} {day}",
     "monthYear": "{month} {year}",
-    "dayMonthYear": "{month} {day}, {year}"
+    "dayMonthYear": "{month} {day}, {year}",
+    "weekdays": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    },
+    "weekdayDayMonth": "{weekday}, {month} {day}"
   },
   "filters": {
     "duration": "Estimated length",
@@ -1065,6 +1113,170 @@
       "veryGood": "Very good",
       "excellent": "Excellent",
       "masterpiece": "Masterpiece"
+    }
+  },
+  "notices": {
+    "charge": {
+      "withPrice": "{name} charges you {price} {days, plural, =0 {today} one {in # day} other {in # days}}",
+      "withoutPrice": "{name} charges you {days, plural, =0 {today} one {in # day} other {in # days}}",
+      "body": "On {date}"
+    },
+    "expiry": {
+      "title": "{name} ends {days, plural, =0 {today} one {in # day} other {in # days}} and doesn't renew",
+      "body": "On {date}"
+    },
+    "epicFree": {
+      "title": "{title} is free on Epic Games until {date}",
+      "body": "Tap to see it on Epic"
+    },
+    "test": {
+      "title": "Ludoteca notifications work",
+      "body": "This is how charge, expiry and free game notices will reach you."
+    }
+  },
+  "subscriptions": {
+    "title": "Subscriptions",
+    "description": "What you pay every month and what's about to end.",
+    "add": "Add subscription",
+    "edit": "Edit",
+    "empty": "You haven't added any subscriptions yet. Add the first one with “Add subscription”.",
+    "totals": {
+      "label": "Per month in {currency}",
+      "noAmount": "{currency} —",
+      "count": "{count, plural, one {# subscription} other {# subscriptions}}",
+      "missing": "Enter the price in the list",
+      "note": "Totals go by currency, without converting. Yearly ones add their price divided by 12."
+    },
+    "nextCharge": {
+      "label": "Next charge",
+      "value": "{name} · {date}",
+      "detail": "{days, plural, =0 {Today} one {In # day} other {In # days}} · we'll let you know {notice, plural, =0 {the same day} one {# day before} other {# days before}}"
+    },
+    "nextExpiry": {
+      "label": "Next end date",
+      "detail": "{days, plural, =0 {Ends today} one {# day left} other {# days left}} · doesn't renew"
+    },
+    "renewing": {
+      "title": "Renew on their own",
+      "period": {
+        "1": "Monthly",
+        "3": "Every 3 months",
+        "6": "Every 6 months",
+        "12": "Yearly"
+      },
+      "charges": "Charges on {date}",
+      "priceLabel": "Price of {name} in {currency}",
+      "pricePlaceholder": "price",
+      "priceSaved": "Price saved"
+    },
+    "priceHint": "The final price you're charged, with taxes",
+    "prepaid": {
+      "title": "Don't renew",
+      "notCounted": "Not in the total",
+      "soon": "Ends soon",
+      "left": "Ends on {date} · {days, plural, =0 {ends today} one {# day left} other {# days left}}",
+      "remaining": "Time left on {name}"
+    },
+    "games": {
+      "more": "and {count} more",
+      "none": "No games.",
+      "noneHowTo": "No games. To link one, open the game and add a “Subscription” copy.",
+      "link": "Link games",
+      "count": "{count, plural, one {# game} other {# games}}:"
+    },
+    "ended": {
+      "title": "Ended",
+      "until": "{name} · until {date}",
+      "lostGames": "{count, plural, =0 {No games you no longer have} one {# game you no longer have} other {# games you no longer have}}",
+      "reactivate": "Reactivate"
+    },
+    "dialog": {
+      "addTitle": "Add subscription",
+      "editTitle": "Edit {name}",
+      "renewsQuestion": "Does it renew on its own?",
+      "renewsYes": "Yes, every month or every so often",
+      "renewsNo": "No, I paid for it once",
+      "name": "Name",
+      "price": "Price (optional)",
+      "currency": "Currency",
+      "period": "How often it's charged",
+      "nextCharge": "Next charge",
+      "description": "Description (optional)",
+      "startedOn": "Since",
+      "expiresOn": "Ends on",
+      "end": "End subscription",
+      "added": "We added {name}",
+      "saved": "We saved {name}"
+    },
+    "end": {
+      "title": "End {name}?",
+      "description": "{count, plural, =0 {It has no linked games: it moves to “Ended”.} one {Its game moves to “I no longer have it”.} other {Its # games move to “I no longer have it”.}}",
+      "confirm": "Yes, end it",
+      "done": "You ended {name}"
+    },
+    "reactivate": {
+      "title": "Until when do you have {name}?",
+      "confirm": "Reactivate",
+      "done": "You reactivated {name}"
+    },
+    "link": {
+      "title": "Link games to {name}",
+      "description": "Your Subscription copies that aren't linked to any yet.",
+      "confirm": "Link",
+      "done": "{count, plural, one {We linked # game to {name}} other {We linked # games to {name}}}"
+    }
+  },
+  "noticeSettings": {
+    "title": "Notifications",
+    "intro": "We let you know with a notification on the devices where you turn them on.",
+    "noDevice": "You haven't turned on notifications on any device yet: none will reach you",
+    "device": {
+      "title": "This device",
+      "notConfigured": "Notifications aren't set up in this app yet.",
+      "iosInstall": "On iPhone, notifications only work with the app installed.",
+      "installLink": "Install the app",
+      "unsupported": "This browser doesn't allow notifications. Try another one or install the app.",
+      "denied": "You blocked Ludoteca's notifications. To get notified, allow them for this site in your browser settings.",
+      "activate": "Get notified on this device",
+      "on": "This device gets notified",
+      "test": "Send a test one",
+      "deactivate": "Stop getting them here",
+      "activated": "Done: this device will get notified",
+      "deactivated": "This device no longer gets notified",
+      "testSent": "We sent you a test one",
+      "deniedNow": "You didn't allow notifications",
+      "failed": "We couldn't turn on notifications on this device. Try again.",
+      "notReady": "Your browser couldn’t get notifications ready on this device. Reload the page and try again.",
+      "keyRejected": "Notifications aren’t set up correctly in Ludoteca, so they can’t be turned on. It’s not a problem with your device.",
+      "serviceFailed": "Your browser’s notification service failed. Try again later or with another browser.",
+      "deactivateFailed": "We couldn’t stop sending notifications to this device. Try again.",
+      "testFailed": "We couldn’t send the test notification. Try again."
+    },
+    "days": {
+      "title": "When we let you know",
+      "chargeNoticeDays": "Days before each charge",
+      "expiryNoticeDays": "Days before something ends",
+      "hint": "From 0 (the same day) to 60.",
+      "saved": "Notifications saved",
+      "unchanged": "It was already like that"
+    },
+    "toggles": {
+      "title": "What we let you know about",
+      "warnBeforeAddingOwned": {
+        "title": "Before adding something you already have",
+        "help": "We ask before adding a copy of a game that's already yours."
+      },
+      "notifyEpicFree": {
+        "title": "Games you want that are free",
+        "help": "For example, Epic Games' free games of the week."
+      },
+      "priceDrops": {
+        "title": "Price drops",
+        "help": "For stores where the price can be followed on its own."
+      },
+      "soon": "Coming soon",
+      "on": "Notification on",
+      "off": "Notification off"
     }
   }
 }

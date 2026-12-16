@@ -1,5 +1,6 @@
 export const COPY_KINDS = ["purchased", "free", "subscription", "family", "physical", "other"] as const;
-export const LOST_REASONS = ["left_family", "subscription_ended", "sold", "other"] as const;
+/** En el orden en que se ofrecen; «Salió del catálogo» es de una suscripción que sigue (`09`). */
+export const LOST_REASONS = ["left_family", "subscription_ended", "left_catalog", "sold", "other"] as const;
 /** Cómo llegó la copia: cargada a mano, por una importación o por la sincronización de una tienda (`05`). */
 export const COPY_ORIGINS = ["manual", "import", "sync"] as const;
 
@@ -24,6 +25,8 @@ export type Copy = Readonly<{
   kindDetail?: string;
   lostAt: string | null;
   lostReason: LostReason | null;
+  /** Solo lo tiene una copia Suscripción vinculada a una suscripción del usuario (`09` design.md §7). */
+  subscriptionId?: string;
 }>;
 
 /** Comprado, Gratis, Físico y Otro son copias propias: una Suscripción o una Familia se pueden perder sin comprar nada. */

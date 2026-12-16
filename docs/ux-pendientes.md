@@ -49,4 +49,13 @@ Cómo anotar: una línea por cosa, en la sección de su pantalla, con qué pasa 
 
 ## Agregar juego (`/add`)
 
+## Suscripciones (`/subscriptions`)
+
+- «Terminar» una suscripción está adentro de «Editar»: cuesta encontrarlo. → Que esté más a mano, en la tarjeta de cada suscripción.
+- «Vincular juegos» solo ofrece las copias de tipo Suscripción que ya existen: para vincular un juego hay que ir antes a su ficha y agregarle la copia. → Poder vincular desde la suscripción cualquier juego de la biblioteca, creando ahí mismo su copia Suscripción.
+
+## Ajustes › Avisos (`/settings/notices`)
+
+- Mientras el navegador no tiene listo el service worker (hasta 10 s, o si no se registró), «Este dispositivo» muestra solo el título. → Un texto de «Revisando este navegador…» mientras tanto.
+
 ## Otras pantallas

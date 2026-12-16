@@ -3,6 +3,7 @@
 import { CacheableResponsePlugin, CacheFirst, ExpirationPlugin, NetworkOnly, type PrecacheEntry, Serwist, type SerwistGlobalConfig } from "serwist";
 
 import { COVERS_CACHE, OTHER_COVERS_CACHE } from "../device/cache-names";
+import { notificationFromPush, opensInApp, urlToOpen } from "./sw-push";
 import {
   MAX_CACHED_COVERS,
   MAX_CACHED_OTHER_COVERS,
@@ -76,3 +77,28 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+// Los avisos (`09` design.md §10): mostrar lo que llega y, al tocarlo, abrir la app o la página de Epic.
+self.addEventListener("push", (event) => {
+  const shown = notificationFromPush(event.data?.text() ?? null, self.location.origin);
+  event.waitUntil(self.registration.showNotification(shown.title, shown.options));
+});
+
+async function openTarget(url: string): Promise<void> {
+  if (opensInApp(url, self.location.origin)) {
+    const [open] = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+
+    if (open) {
+      await open.focus();
+      await open.navigate(url);
+      return;
+    }
+  }
+
+  await self.clients.openWindow(url);
+}
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(openTarget(urlToOpen(event.notification.data, self.location.origin)));
+});
