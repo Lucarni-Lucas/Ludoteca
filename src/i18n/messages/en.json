@@ -1247,8 +1247,10 @@
       "deniedNow": "You didn't allow notifications",
       "failed": "We couldn't turn on notifications on this device. Try again.",
       "notReady": "Your browser couldn’t get notifications ready on this device. Reload the page and try again.",
-      "keyRejected": "Your browser rejected the notifications key. The app’s public VAPID key needs to be checked in its configuration.",
-      "serviceFailed": "Your browser’s notification service failed. Try again later or with another browser."
+      "keyRejected": "Notifications aren’t set up correctly in Ludoteca, so they can’t be turned on. It’s not a problem with your device.",
+      "serviceFailed": "Your browser’s notification service failed. Try again later or with another browser.",
+      "deactivateFailed": "We couldn’t stop sending notifications to this device. Try again.",
+      "testFailed": "We couldn’t send the test notification. Try again."
     },
     "days": {
       "title": "When we let you know",

@@ -1247,8 +1247,10 @@
       "deniedNow": "No diste permiso para las notificaciones",
       "failed": "No pudimos activar los avisos en este dispositivo. Probá de nuevo.",
       "notReady": "El navegador no pudo preparar los avisos en este dispositivo. Recargá la página y probá de nuevo.",
-      "keyRejected": "El navegador rechazó la clave de los avisos. Hay que revisar la clave pública VAPID en la configuración de la app.",
-      "serviceFailed": "Falló el servicio de notificaciones del navegador. Probá de nuevo en un rato o con otro navegador."
+      "keyRejected": "Los avisos no están bien configurados en Ludoteca, así que no se pueden activar. No es un problema de tu dispositivo.",
+      "serviceFailed": "Falló el servicio de notificaciones del navegador. Probá de nuevo en un rato o con otro navegador.",
+      "deactivateFailed": "No pudimos dejar de mandarte avisos a este dispositivo. Probá de nuevo.",
+      "testFailed": "No pudimos mandar la notificación de prueba. Probá de nuevo."
     },
     "days": {
       "title": "Cuándo te avisamos",

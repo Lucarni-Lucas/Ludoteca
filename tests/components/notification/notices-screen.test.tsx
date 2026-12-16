@@ -175,7 +175,7 @@ describe("NoticesScreen", () => {
 
   it.each([
     { kind: "notReady", text: "El navegador no pudo preparar los avisos en este dispositivo. Recargá la página y probá de nuevo." },
-    { kind: "keyRejected", text: "El navegador rechazó la clave de los avisos. Hay que revisar la clave pública VAPID en la configuración de la app." },
+    { kind: "keyRejected", text: "Los avisos no están bien configurados en Ludoteca, así que no se pueden activar. No es un problema de tu dispositivo." },
     { kind: "serviceFailed", text: "Falló el servicio de notificaciones del navegador. Probá de nuevo en un rato o con otro navegador." },
   ])("cuando el navegador falla con $kind, dice qué pasó en lugar del error genérico", async ({ kind, text }) => {
     device.activate.mockResolvedValue({ kind });
@@ -185,5 +185,57 @@ describe("NoticesScreen", () => {
 
     expect(await screen.findByText(text)).toBeInTheDocument();
     expect(screen.queryByText("No pudimos activar los avisos en este dispositivo. Probá de nuevo.")).not.toBeInTheDocument();
+  });
+
+  it("con la clave rechazada no le habla de claves al usuario: el detalle queda en el log", async () => {
+    device.activate.mockResolvedValue({ kind: "keyRejected" });
+    renderScreen();
+
+    await userEvent.click(within(deviceSection()).getByRole("button", { name: "Recibir avisos en este dispositivo" }));
+
+    const message = await screen.findByText(/no están bien configurados en Ludoteca/);
+    expect(message).not.toHaveTextContent(/VAPID|clave/i);
+  });
+
+  it("si activar falla sin un motivo conocido, dice que no pudo activarlos", async () => {
+    device.activate.mockResolvedValue({ kind: "error", message: null });
+    renderScreen();
+
+    await userEvent.click(within(deviceSection()).getByRole("button", { name: "Recibir avisos en este dispositivo" }));
+
+    expect(await screen.findByText("No pudimos activar los avisos en este dispositivo. Probá de nuevo.")).toBeInTheDocument();
+  });
+
+  it("si dejar de recibirlos falla sin un motivo conocido, lo dice con su propio texto", async () => {
+    device.state = { option: "on", deviceCount: 1, busy: null };
+    device.deactivate.mockResolvedValue({ kind: "error", message: null });
+    renderScreen({ deviceCount: 1 });
+
+    await userEvent.click(within(deviceSection()).getByRole("button", { name: "Dejar de recibirlos acá" }));
+
+    expect(await screen.findByText("No pudimos dejar de mandarte avisos a este dispositivo. Probá de nuevo.")).toBeInTheDocument();
+    expect(screen.queryByText(/No pudimos activar/)).not.toBeInTheDocument();
+  });
+
+  it("si la de prueba falla sin un motivo conocido, lo dice con su propio texto", async () => {
+    device.state = { option: "on", deviceCount: 1, busy: null };
+    device.sendTest.mockResolvedValue({ kind: "error", message: null });
+    renderScreen({ deviceCount: 1 });
+
+    await userEvent.click(within(deviceSection()).getByRole("button", { name: "Mandar una de prueba" }));
+
+    expect(await screen.findByText("No pudimos mandar la notificación de prueba. Probá de nuevo.")).toBeInTheDocument();
+    expect(screen.queryByText(/No pudimos activar/)).not.toBeInTheDocument();
+  });
+
+  it("si el servidor manda su propio texto, lo muestra en lugar del de la acción", async () => {
+    device.state = { option: "on", deviceCount: 1, busy: null };
+    device.sendTest.mockResolvedValue({ kind: "error", message: "No pudimos conectarnos con la base. Probá de nuevo." });
+    renderScreen({ deviceCount: 1 });
+
+    await userEvent.click(within(deviceSection()).getByRole("button", { name: "Mandar una de prueba" }));
+
+    expect(await screen.findByText("No pudimos conectarnos con la base. Probá de nuevo.")).toBeInTheDocument();
+    expect(screen.queryByText("No pudimos mandar la notificación de prueba. Probá de nuevo.")).not.toBeInTheDocument();
   });
 });

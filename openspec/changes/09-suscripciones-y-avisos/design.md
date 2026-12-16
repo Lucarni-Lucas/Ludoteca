@@ -191,9 +191,9 @@ Si Epic falla, no hay avisos de gratis ese día; si falla IGDB, los gratis queda
 | Error | Cuándo | Qué se ve |
 |---|---|---|
 | `PushDeviceUnavailableError` | El service worker no estuvo listo en 10 s (por ejemplo, una vista previa con Vercel Authentication, que lo bloquea) | «El navegador no pudo preparar los avisos en este dispositivo. Recargá la página y probá de nuevo.» |
-| `PushKeyRejectedError` | El navegador rechazó la clave pública (`InvalidAccessError`, o `InvalidCharacterError` al pasarla a bytes) | «El navegador rechazó la clave de los avisos. Hay que revisar la clave pública VAPID en la configuración de la app.» |
+| `PushKeyRejectedError` | El navegador rechazó la clave pública (`InvalidAccessError`, o `InvalidCharacterError` al pasarla a bytes) | «Los avisos no están bien configurados en Ludoteca, así que no se pueden activar. No es un problema de tu dispositivo.» El usuario no puede hacer nada con la clave: el detalle del navegador va solo al log. |
 | `PushServiceFailedError` | Falló el servicio de notificaciones del navegador (`AbortError`) | «Falló el servicio de notificaciones del navegador. Probá de nuevo en un rato o con otro navegador.» |
-| Cualquier otro | | «No pudimos activar los avisos en este dispositivo. Probá de nuevo.» |
+| Cualquier otro | | El texto del servidor, si mandó uno; si no, el de la acción: «No pudimos activar los avisos en este dispositivo. Probá de nuevo.», «No pudimos dejar de mandarte avisos a este dispositivo. Probá de nuevo.» o «No pudimos mandar la notificación de prueba. Probá de nuevo.» |
 
 `config/env.ts` rechaza una clave VAPID con comillas o espacios, y si alguna variable VAPID está cargada pero mal, el log del servidor dice cuál y por qué, sin su valor, una vez por instancia; sin ninguna, los avisos están apagados a propósito y no registra nada.
 

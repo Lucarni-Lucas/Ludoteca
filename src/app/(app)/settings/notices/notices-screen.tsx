@@ -29,9 +29,10 @@ export function NoticesScreen({ settings, publicKey, deviceCount }: NoticesScree
   const device = usePushDevice({ publicKey, deviceCount });
   const toast = useToast();
 
-  function pushMessage(outcome: PushOutcome): string {
+  /** `failed` es el texto de la acción para una falla sin texto propio: el servidor no mandó uno y no es del navegador. */
+  function pushMessage(outcome: PushOutcome, failed: string): string {
     if (outcome.kind === "error") {
-      return outcome.message ?? t("device.failed");
+      return outcome.message ?? failed;
     }
 
     return t(outcome.kind === "denied" ? "device.deniedNow" : `device.${outcome.kind}`);
@@ -58,9 +59,9 @@ export function NoticesScreen({ settings, publicKey, deviceCount }: NoticesScree
         option={device.option}
         busy={device.busy !== null}
         installHref={INSTALL_HREF}
-        onActivate={() => void device.activate().then((outcome) => toast.show(pushMessage(outcome)))}
-        onDeactivate={() => void device.deactivate().then((outcome) => toast.show(pushMessage(outcome)))}
-        onTest={() => void device.sendTest().then((outcome) => toast.show(pushMessage(outcome)))}
+        onActivate={() => void device.activate().then((outcome) => toast.show(pushMessage(outcome, t("device.failed"))))}
+        onDeactivate={() => void device.deactivate().then((outcome) => toast.show(pushMessage(outcome, t("device.deactivateFailed"))))}
+        onTest={() => void device.sendTest().then((outcome) => toast.show(pushMessage(outcome, t("device.testFailed"))))}
       />
 
       <NoticeDaysSection

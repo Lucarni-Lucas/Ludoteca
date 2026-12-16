@@ -166,6 +166,21 @@ describe("usePushDevice cuando falla el navegador", () => {
     expect(result.current.busy).toBeNull();
   });
 
+  it("con la clave rechazada, el detalle del navegador va al log y no al resultado", async () => {
+    const failure = new PushKeyRejectedError(new DOMException("The provided applicationServerKey is not valid.", "InvalidAccessError"));
+    const access = { ...fakeAccess(), subscribe: vi.fn(async () => Promise.reject(failure)) };
+    const { result } = renderHook(() => usePushDevice({ publicKey: "clave-publica", deviceCount: 0, access }));
+    await waitFor(() => expect(result.current.option).toBe("off"));
+
+    const outcome = await act(() => result.current.activate());
+
+    expect(outcome).toEqual({ kind: "keyRejected" });
+    expect(logger.error).toHaveBeenCalledWith(expect.any(String), {
+      action: "activate",
+      error: expect.objectContaining({ message: expect.stringContaining("InvalidAccessError: The provided applicationServerKey is not valid.") }),
+    });
+  });
+
   it("registra también una falla que no reconoce, y la deja como error sin texto propio", async () => {
     const failure = new Error("algo raro");
     const access = { ...fakeAccess({ current: CELU, permission: "granted" }), unsubscribe: vi.fn(async () => Promise.reject(failure)) };
