@@ -111,6 +111,8 @@ test.describe("estados propios", () => {
     await openStatuses(page);
 
     await createStatus(page, "En curso", "Rejugando");
+    // El aviso sale antes de que se actualice la lista: se leen los nombres recién cuando están los tres.
+    await expect(group(page, "En curso").getByRole("textbox")).toHaveCount(3);
 
     const names = await group(page, "En curso").getByRole("textbox").evaluateAll((inputs) =>
       inputs.map((input) => (input as HTMLInputElement).value),
