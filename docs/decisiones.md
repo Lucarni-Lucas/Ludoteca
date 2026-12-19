@@ -220,7 +220,7 @@ import_entry        un juego a revisar por cada juego de IGDB (o por fila que no
 
 | Tema | Decisión |
 |---|---|
-| Estados por defecto (desde `04`) | En curso: Jugando, En pausa. Sin empezar: Quiero jugarlo (lo querés jugar pronto, lo tengas o no) y Backlog (antes «Pendiente»). Terminado: Completado y Jugado. Dejado: Abandonado (coral) y Lo probé (violeta: probar un juego y que no enganche no es negativo). Al elegir uno, cada estado de fábrica dice en una línea qué significa. |
+| Estados por defecto (desde `04`) | En curso: Jugando, En pausa. Sin empezar: Quiero jugarlo (lo querés jugar pronto, lo tengas o no) y Backlog (antes «Pendiente»). Terminado: Completado y Jugado. Dejado: Abandonado (rojo) y Lo probé (lila: probar un juego y que no enganche no es negativo). Los nombres de los colores son los del sistema de diseño de `10a-marco`. Al elegir uno, cada estado de fábrica dice en una línea qué significa. |
 | «Jugado» y la marca «Sin fin» | Al cambiar el estado y al agregar se ofrecen todos los estados. Elegir «Jugado» en un juego con final le pone la marca «Sin fin», y «Completado» en uno sin fin se la saca: las dos cosas se preguntan con un aviso al guardar, y «Aceptar» cambia el estado y la marca juntos. |
 | Marca «100%» | Desde `04`, «100%» no es un estado: es una marca de «Completado», que se ve como «Completado · 100%». Se elige con la casilla «Lo completé al 100%» al pasar a Completado o desde «Editar», y se borra si el juego sale de Completado. Los juegos que estaban en el estado «100%» pasaron a «Completado · 100%», sin registro en el diario (`04` design.md §23). |
 | Juegos sin fin que ya no jugás | Estado por defecto **«Jugado»**, en el grupo Terminado. Ya no hay estado «Sin fin»: los juegos que estaban ahí pasaron a «Jugado» con la marca, sin registro en el diario (`04` design.md §21). |
@@ -239,7 +239,7 @@ import_entry        un juego a revisar por cada juego de IGDB (o por fila que no
 | Filtros en PC | Todos permiten elegir varias opciones, y se suma el rango de puntaje (como en el celu). |
 | Estadísticas | Oculta en el menú hasta que exista. |
 | Celu | Se agrega un acceso a Ajustes. |
-| Revisión de importación | Pantalla nueva, diseñada en `04-importacion`: `design/Escritorio-Importar.dc.html` y `design/Movil-Importar.dc.html`. Se llega desde Ajustes y desde la biblioteca vacía. |
+| Revisión de importación | Pantalla nueva, diseñada en `04-importacion`: `design/Escritorio-Importar.dc.html` y `design/Movil-Importar.dc.html`. Se llega desde la biblioteca vacía y, desde `10a-marco`, desde la sección Importar de la navegación (antes, desde Ajustes). |
 | GOG y Microsoft Store | No se sincronizan solas en la v1 (el diseño las mostraba como sincronizadas). GOG entra por la importación de Playnite; Microsoft Store se carga a mano. |
 | Tiendas (desde `05`) | Cuentan solo los juegos visibles: una tienda está en «Importadas o a mano» si tiene al menos un juego que no está oculto. «Sin conectar» son las tiendas conocidas sin juegos visibles, salvo Game Pass, que se maneja en Suscripciones; se muestran como lista, sin acción. Una tienda propia sin juegos visibles no aparece. La sección «Avisos» del diseño no va en Tiendas: los avisos se configuran en Ajustes › Avisos (`09`). |
 | Filtro de tiendas de la biblioteca (desde `05`) | Ofrece las tiendas de los juegos que se ven según «Ocultos»: con «No mostrar», una tienda con todos sus juegos ocultos no aparece. |

@@ -111,27 +111,6 @@ Si una pantalla no puede traer sus datos o guardar un cambio porque la base de d
 
 ## ADDED Requirements
 
-### Requirement: Colores de los estados
-Cada estado de fábrica SHALL tener su color, y cada estado propio, el de su grupo: lima, gris, celeste o rojo.
-
-| Estado | Color |
-|---|---|
-| Jugando | Verde lima |
-| En pausa | Un verde más hondo |
-| Quiero jugarlo | Naranja |
-| Backlog | Gris |
-| Completado y Jugado | Celeste |
-| Abandonado | Rojo |
-| Lo probé | Lila |
-
-#### Scenario: Los dos estados de Dejado
-- **WHEN** se muestran Cyberpunk 2077 en «Abandonado» y Spiritfarer en «Lo probé»
-- **THEN** la etiqueta de Cyberpunk 2077 se ve roja y la de Spiritfarer, lila
-
-#### Scenario: Estado propio de Sin empezar
-- **WHEN** el usuario creó el estado «Para el verano» en el grupo Sin empezar y le puso ese estado a Outer Wilds
-- **THEN** la etiqueta de Outer Wilds se ve gris
-
 ### Requirement: Siempre oscura hasta el tema claro
 Hasta que exista el tema claro, la app MUST verse oscura, también con el sistema en modo claro.
 

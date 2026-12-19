@@ -49,6 +49,8 @@ Ninguna.
 ### Modified Capabilities
 
 - `navegacion`: las barras de PC y de celu, las ventanas medianas, Mis juegos, Ajustes y Tiendas, el nombre y el ícono, los colores y las letras, las reglas de pantalla, el error de carga y la pantalla que no existe. Se va «Secciones todavía sin construir».
+- `estados` y `estados-propios`: los colores de los estados con los nombres del sistema nuevo (naranja, gris, celeste, rojo y lila, y un verde más hondo para En pausa).
+- `lo-tengo` y `suscripciones`: el ámbar de los avisos pasa a ser el naranja del sistema nuevo.
 - `acceso`: la pantalla de entrada; el nombre en el mensaje de registro cerrado, y Mis juegos como destino al ingresar.
 - `pwa`: el nombre y el ícono de la app instalada.
 - `avisos`: el nombre en la notificación de prueba.
@@ -90,3 +92,4 @@ Ninguna.
   - **Antes del cambio:** conviene desactivar los avisos en cada dispositivo desde la dirección vieja. Si no, ese dispositivo recibe cada aviso dos veces.
   - **Después:** en cada dispositivo hay que instalar la app de nuevo, volver a ingresar y prender otra vez los avisos.
 - **`openspec/config.yaml`:** el contexto pasa a nombrar `design/tukiteca/` y las etapas 10a a 10d.
+- **`docs/decisiones.md` §5:** ya dice que a Importar se llega desde la navegación y nombra los colores de Dejado como rojo y lila.
