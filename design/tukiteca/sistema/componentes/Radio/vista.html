@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+html,body{margin:0;padding:0}
+.tk-demo{display:grid;grid-template-columns:1fr 1fr;width:960px;font-family:var(--font-sans)}
+.tk-theme{background:var(--bg);color:var(--text);padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.tk-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tk-cap{margin:0;font-family:var(--font-mono);font-size:11px;line-height:14px;letter-spacing:.08em;color:var(--text-muted)}
+button{font-family:var(--font-sans);cursor:pointer}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tk-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.tk-n{font-family:var(--font-mono);font-size:12px;font-weight:500;opacity:.72}
+
+.tk-list{display:flex;flex-direction:column;gap:2px;width:300px;padding:6px 8px 8px;border-radius:var(--radius-md);background:var(--surface-raised);border:1px solid var(--border-strong);box-shadow:var(--shadow-float)}
+.tk-list p{margin:0;padding:8px 10px 6px;font-size:13px;line-height:18px;font-weight:600;color:var(--text-soft)}
+.tk-opt{display:flex;align-items:center;gap:12px;height:40px;padding:0 10px;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--text);font-size:14px;font-weight:500;text-align:left}
+.tk-opt[aria-checked="true"]{background:var(--track);font-weight:600}
+.tk-r{width:20px;height:20px;border-radius:50%;border:2px solid var(--field-border);box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.tk-opt[aria-checked="true"] .tk-r{border:0;background:var(--check);box-shadow:var(--shadow-accent-ring)}
+.tk-opt[aria-checked="true"] .tk-r::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--on-check)}
+</style>
+</head>
+<body>
+<div class="tk-demo">
+<div class="tk-theme" data-theme="dark">
+<p class="tk-cap">SELVA DE NOCHE</p>
+<div class="tk-list" role="radiogroup" aria-label="Ordenar por"><p>Ordenar por</p><button type="button" role="radio" class="tk-opt" aria-checked="true"><span class="tk-r"></span>Agregados recientemente</button><button type="button" role="radio" class="tk-opt" aria-checked="false"><span class="tk-r"></span>Mi puntaje</button><button type="button" role="radio" class="tk-opt" aria-checked="false"><span class="tk-r"></span>Horas jugadas</button><button type="button" role="radio" class="tk-opt" aria-checked="false"><span class="tk-r"></span>Duración estimada</button><button type="button" role="radio" class="tk-opt" aria-checked="false"><span class="tk-r"></span>Título (A–Z)</button></div>
+</div>
+<div class="tk-theme" data-theme="light">
+<p class="tk-cap">SELVA DE DÍA</p>
+<div class="tk-list" role="radiogroup" aria-label="Ordenar por"><p>Ordenar por</p><button type="button" role="radio" class="tk-opt" aria-checked="true"><span class="tk-r"></span>Agregados recientemente</button><button type="button" role="radio" class="tk-opt" aria-checked="false"><span class="tk-r"></span>Mi puntaje</button><button type="button" role="radio" class="tk-opt" aria-checked="false"><span class="tk-r"></span>Horas jugadas</button><button type="button" role="radio" class="tk-opt" aria-checked="false"><span class="tk-r"></span>Duración estimada</button><button type="button" role="radio" class="tk-opt" aria-checked="false"><span class="tk-r"></span>Título (A–Z)</button></div>
+</div>
+</div>
+</body>
+</html>

@@ -33,8 +33,13 @@ Lo que se decidió en la etapa técnica (5 y 6 de noviembre de 2026), sobre lo q
 | 7 | `07-diario-y-estados-propios` | Diario con sesiones y notas, horas jugadas, formulario al abandonar, estados y motivos editables, reseña, etiquetas y etiquetas del puntaje. |
 | 8 | `08-pwa` | App instalable y lectura sin conexión. |
 | 9 | `09-suscripciones-y-avisos` | Suscripciones, totales por moneda y avisos por notificación. Sin mails hasta tener dominio propio. |
-| 10 | `10-rediseno` | Rediseño de la interfaz y la navegación con todas las pantallas ya construidas, a partir de `docs/ux-pendientes.md` y de un diseño nuevo. Nombre visible, ícono y dirección nuevos; el proyecto y el repo siguen llamándose Ludoteca. El cambio se escribe cuando esté el diseño. |
+| 10a | `10a-marco` | Primera parte del rediseño, a partir de `docs/ux-pendientes.md` y del diseño de `design/tukiteca/`. Nombre visible Tukiteca, ícono del cofre y dirección `tukiteca.vercel.app`; el proyecto y el repo siguen llamándose Ludoteca. Los colores, las tipografías y las reglas del diseño nuevo en toda la app, en el tema oscuro. Barras de arriba y de abajo con Mis juegos, ¿Lo tengo?, Importar y Suscripciones, y un engranaje para Ajustes; Tiendas pasa al menú de Ajustes hasta `10d`. Entrada, error y pantalla que no existe. |
+| 10b | `10b-mis-juegos` | Mis juegos: grilla y lista, estados, filtros, orden, ocultos, seleccionar varios, repetidos, avisos con «Deshacer», carga, vacío y sin resultados. |
+| 10c | `10c-ficha-lo-tengo-y-agregar` | La ficha de un juego, «¿Lo tengo?», Agregar como ventana y las sugerencias del buscador de arriba. El cambio se escribe cuando esté su diseño. |
+| 10d | `10d-importar-suscripciones-y-ajustes` | Importar, Suscripciones y Ajustes. Tiendas se reparte: la tarjeta de Steam a Importar y la familia a Ajustes › Cuenta. Se prende el tema claro (Selva de día) y se borran los colores viejos. El cambio se escribe cuando esté su diseño. |
 | 11 | `11-mcp` | Un servidor MCP de Ludoteca para usarla desde cualquier IA que acepte MCP remoto (Claude, ChatGPT, Cursor y otras): consultar la biblioteca y hacer cambios hablando. Vive en la misma app de Vercel (`mcp-handler`) y llama a los mismos servicios que las pantallas. El usuario entra con su cuenta de Ludoteca a través del servidor OAuth 2.1 de Supabase, que en diciembre de 2026 está en beta y es gratis: confirmar que siga gratis antes de arrancar. Primero leer y agregar; las acciones que borran quedan afuera. El cambio se escribe después del rediseño. |
+| 12 | `12-amigos` | Amigos: invitar con un link (quien entra por ese link queda como amigo), ver la Lilarka de un amigo y compararla con la tuya. Hace falta abrir el registro: publicar la app de Google, que hoy está en modo prueba, y pasar de la lista de mails permitidos a las invitaciones; y definir qué ve un amigo de tu colección. El cambio se escribe después de `11-mcp`. |
+| 13 | `13-tuki` | Tuki, el tucán de la app, como asistente: primero simple y con reglas, sin IA (por ejemplo, «¿Cuánto tiempo tenés?» y te propone un juego de tu Lilarka que entre justo); más adelante, un asistente con un modelo entrenado. Su voz y sus momentos los define la guía de diseño, `design/tukiteca/guia.md`. El cambio se escribe después de `12-amigos`. |
 
 Este orden cambia el de la charla en cuatro puntos:
 
@@ -88,7 +93,7 @@ Todo con planes gratis.
 | Tareas programadas | Tres crons de Vercel, cada uno una vez por día y en cualquier minuto de su hora (precisión de ±59 min): la sincronización de Steam a las 6 de Argentina (`05`), los avisos de cobros y vencimientos a las 10 y los gratis de Epic a las 14, apenas Epic los cambia (`09`). Van separados para que la falla de uno no corte a los otros. Como usan la base todos los días, también evitan que Supabase pause el proyecto por inactividad. |
 | App instalable y sin conexión (desde `08`) | Manifest e íconos generados por Next. Service worker con Serwist en su integración de Turbopack (`@serwist/turbopack`): guarda al instalar los archivos de `/_next/static` y la página `/offline`, pide siempre las pantallas a la red con un tiempo máximo y guarda las portadas vistas. La copia de la biblioteca vive en IndexedDB y baja de `/api/offline/snapshot`. |
 | Notificaciones | Web Push (VAPID). En iPhone solo funcionan con la app instalada. |
-| Mails | Ninguno por ahora. Resend gratis sin dominio propio solo manda a la casilla de su propia cuenta, y un dominio cuesta plata. Los avisos por mail vuelven con Resend cuando haya dominio propio (ver `10-rediseno`). |
+| Mails | Ninguno por ahora. Resend gratis sin dominio propio solo manda a la casilla de su propia cuenta, y un dominio cuesta plata. Los avisos por mail vuelven con Resend cuando haya dominio propio: `tukiteca.vercel.app` (`10a-marco`) no lo es. |
 | Juegos gratis de Epic | El endpoint público y no oficial `freeGamesPromotions` de la tienda de Epic, sin clave. Cuenta todo lo que no es un complemento (en las ofertas de fiestas llegan como `OTHERS`, envueltos por Epic). Cruza con IGDB por ID (catálogo, ítems, oferta y el catálogo de las direcciones de sus imágenes) y, si no, por título sin la edición (`09` design.md §9). |
 | Catálogo | IGDB, siempre desde el servidor: no acepta llamadas desde el navegador. Token de Twitch guardado y límite de 4 consultas por segundo. |
 | Steam | Steam Web API oficial (`GetOwnedGames`: juegos y horas). |
@@ -325,7 +330,7 @@ Decisiones chicas que tomé para poder escribir las specs. Si alguna no te cierr
 
 ## 8. Fuera de alcance
 
-Igual que en la idea: extensión de navegador, estadísticas y resumen del año, «¿Qué juego juego?», seguimiento automático de precios, perfil público y funciones para varios usuarios (el modelo de datos está preparado, pero no hay registro abierto ni nada para compartir).
+Igual que en la idea: extensión de navegador, estadísticas y resumen del año, seguimiento automático de precios y perfil público. Las funciones para varios usuarios (amigos, invitaciones, comparar colecciones) quedan para `12-amigos`, y «¿Qué juego juego?», para Tuki en `13-tuki`: hasta entonces, el registro sigue cerrado y no hay nada para compartir.
 
 También queda para después sincronizar solas Epic, GOG o Xbox. Cada una sería su propio cambio.
 

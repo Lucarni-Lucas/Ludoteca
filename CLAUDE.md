@@ -11,7 +11,7 @@ Este archivo manda sobre la preferencia del agente, los tutoriales y el código 
 | Decisiones técnicas y de producto, y supuestos | `docs/decisiones.md` (manda sobre la idea) |
 | Idea original del producto | `docs/ludoteca-idea.md` |
 | Cuentas, claves y paneles que configura el usuario en cada etapa | `docs/configuracion-externa.md` |
-| Diseño de referencia (1440 px PC, 390 px celu) | `design/*.dc.html`, cómo leerlos en `design/LEEME.md` |
+| Diseño de referencia (1440 px PC, 390 px celu) | Desde la etapa 10, `design/tukiteca/`: empezá por su `LEEME.md`. Lo que todavía no se rediseñó, `design/*.dc.html` (cómo leerlos, en `design/LEEME.md`) |
 | Lo que no convence de la interfaz, para el rediseño | `docs/ux-pendientes.md` |
 | Comportamiento que falta construir | `openspec/changes/<nn-nombre>/` |
 | Comportamiento ya construido | `openspec/specs/` |
@@ -21,7 +21,7 @@ Este archivo manda sobre la preferencia del agente, los tutoriales y el código 
 - Spec-driven con OpenSpec. Cada etapa ya tiene su cambio con `proposal.md` y specs.
 - Para arrancar una etapa, `/opsx:propose <nn-nombre>`: genera `design.md` y `tasks.md` del cambio existente. Si hay algo para charlar antes, `/opsx:explore`.
 - Después `/opsx:apply` para implementar y `/opsx:archive` al terminar.
-- Las etapas se hacen en orden (01 → 10) y cada una se archiva antes de empezar la siguiente.
+- Las etapas se hacen en orden (01 → 09, 10a → 10d y después 11 → 13) y cada una se archiva antes de empezar la siguiente.
 - **Rama → PR → CI en el PR → fusionar.** Cada etapa o tarea va en su rama y llega a `main` por un PR. El CI corre en el PR; fusiona el usuario, con el CI en verde. El agente nunca fusiona ni sube nada directo a `main`. El detalle, y el trabajo con Claude Code en la nube, está en `docs/decisiones.md` §1.
 
 ## Stack
@@ -157,7 +157,7 @@ SonarQube Cloud con menos de 10 issues. El código se escribe así desde el prin
 - Los componentes de `components/` no conocen la API ni el router: reciben datos y callbacks por props.
 - La lógica con estado y las llamadas a Server Actions viven en `hooks/`. Los componentes nunca llaman a `fetch` directo.
 - Estilos con CSS Modules. Colores, tipografías, espaciados y radios salen de `styles/tokens.css`, nunca de valores sueltos.
-- Los valores exactos (colores, tamaños, textos) se toman de `design/*.dc.html`. Esos archivos son referencia: no se importan desde `src/`.
+- Los valores exactos (colores, tamaños, textos) se toman de `design/tukiteca/` (`sistema/` y `pantallas/`); de lo que todavía no se rediseñó, de `design/*.dc.html`. Esos archivos son referencia: no se importan desde `src/`.
 - Radix sin estilos solo para la ventana emergente, la barra deslizable y los interruptores. Otra primitiva se consulta antes.
 - Cada acción da una respuesta visible: si guarda, actualiza o no cambia nada, la pantalla lo dice («Datos actualizados», «Ya estaba al día»).
 - En una misma pantalla, dos controles no hacen lo mismo.
@@ -172,7 +172,7 @@ Una tarea o un cambio están terminados cuando:
 1. Los tests afectados pasan (ver «Qué tests se corren y cuándo»), con casos felices y de borde, y cada escenario de la spec tiene su test. Al cerrar la etapa, la suite completa pasa en el CI del PR.
 2. `npm run lint`, `npm run typecheck` y `npm run build` terminan sin errores.
 3. Los e2e de las pantallas tocadas pasan, a 390 y a 1440 px. Al cerrar la etapa, los e2e completos pasan en el CI del PR.
-4. Cada pantalla tocada se comparó con su `.dc.html` de `design/`.
+4. Cada pantalla tocada se comparó con su diseño: `design/tukiteca/pantallas/` o, si todavía no se rediseñó, su `.dc.html` de `design/`.
 5. No aparecen issues nuevos en SonarQube.
 6. Las tareas de `tasks.md` están marcadas.
 7. Desde `03-idiomas`: los textos nuevos están en los dos catálogos, y los e2e de las pantallas tocadas pasan también en inglés.

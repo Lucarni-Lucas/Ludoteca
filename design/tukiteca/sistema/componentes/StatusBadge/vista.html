@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+html,body{margin:0;padding:0}
+.tk-demo{display:grid;grid-template-columns:1fr 1fr;width:960px;font-family:var(--font-sans)}
+.tk-theme{background:var(--bg);color:var(--text);padding:24px;display:flex;flex-direction:column;gap:12px}
+.tk-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tk-cap{margin:0;font-family:var(--font-mono);font-size:11px;line-height:14px;letter-spacing:.08em;color:var(--text-muted)}
+.tk-badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:var(--radius-pill);max-width:100%;
+  font-family:var(--font-sans);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;overflow:hidden}
+.tk-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.tk-badge span{overflow:hidden;text-overflow:ellipsis}
+.tk-sm{height:22px;padding:0 9px}
+.tk-playing{color:var(--status-playing);background:var(--status-playing-bg)}
+.tk-paused{color:var(--status-paused);background:var(--status-paused-bg)}
+.tk-wish{color:var(--status-wish);background:var(--status-wish-bg)}
+.tk-backlog{color:var(--status-backlog);background:var(--status-backlog-bg)}
+.tk-finished{color:var(--status-finished);background:var(--status-finished-bg)}
+.tk-dropped{color:var(--status-dropped);background:var(--status-dropped-bg)}
+.tk-tried{color:var(--status-tried);background:var(--status-tried-bg)}
+.tk-narrow{width:150px}
+</style>
+</head>
+<body>
+<div class="tk-demo">
+<div class="tk-theme" data-theme="dark">
+<p class="tk-cap">SELVA DE NOCHE</p>
+<div class="tk-row"><span class="tk-badge tk-playing" title="Jugando"><span>Jugando</span></span><span class="tk-badge tk-paused" title="En pausa"><span>En pausa</span></span><span class="tk-badge tk-wish" title="Quiero jugarlo"><span>Quiero jugarlo</span></span><span class="tk-badge tk-backlog" title="Backlog"><span>Backlog</span></span><span class="tk-badge tk-finished" title="Completado"><span>Completado</span></span><span class="tk-badge tk-finished" title="Jugado"><span>Jugado</span></span><span class="tk-badge tk-dropped" title="Abandonado"><span>Abandonado</span></span><span class="tk-badge tk-tried" title="Lo probé"><span>Lo probé</span></span></div>
+<div class="tk-row"><span class="tk-badge tk-playing tk-sm" title="Jugando"><span>Jugando</span></span><span class="tk-badge tk-paused tk-sm" title="En pausa"><span>En pausa</span></span><span class="tk-badge tk-wish tk-sm" title="Quiero jugarlo"><span>Quiero jugarlo</span></span><span class="tk-badge tk-backlog tk-sm" title="Backlog"><span>Backlog</span></span></div>
+<div class="tk-row"><span class="tk-badge tk-finished" title="Completado · 100%"><span>Completado · 100%</span></span><span class="tk-badge tk-playing" title="Rejugando"><span>Rejugando</span></span><span class="tk-narrow"><span class="tk-badge tk-dropped" title="Se me rompió la partida"><span>Se me rompió la partida</span></span></span></div>
+</div>
+<div class="tk-theme" data-theme="light">
+<p class="tk-cap">SELVA DE DÍA</p>
+<div class="tk-row"><span class="tk-badge tk-playing" title="Jugando"><span>Jugando</span></span><span class="tk-badge tk-paused" title="En pausa"><span>En pausa</span></span><span class="tk-badge tk-wish" title="Quiero jugarlo"><span>Quiero jugarlo</span></span><span class="tk-badge tk-backlog" title="Backlog"><span>Backlog</span></span><span class="tk-badge tk-finished" title="Completado"><span>Completado</span></span><span class="tk-badge tk-finished" title="Jugado"><span>Jugado</span></span><span class="tk-badge tk-dropped" title="Abandonado"><span>Abandonado</span></span><span class="tk-badge tk-tried" title="Lo probé"><span>Lo probé</span></span></div>
+<div class="tk-row"><span class="tk-badge tk-playing tk-sm" title="Jugando"><span>Jugando</span></span><span class="tk-badge tk-paused tk-sm" title="En pausa"><span>En pausa</span></span><span class="tk-badge tk-wish tk-sm" title="Quiero jugarlo"><span>Quiero jugarlo</span></span><span class="tk-badge tk-backlog tk-sm" title="Backlog"><span>Backlog</span></span></div>
+<div class="tk-row"><span class="tk-badge tk-finished" title="Completado · 100%"><span>Completado · 100%</span></span><span class="tk-badge tk-playing" title="Rejugando"><span>Rejugando</span></span><span class="tk-narrow"><span class="tk-badge tk-dropped" title="Se me rompió la partida"><span>Se me rompió la partida</span></span></span></div>
+</div>
+</div>
+</body>
+</html>

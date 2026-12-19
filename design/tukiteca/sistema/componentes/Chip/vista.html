@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+html,body{margin:0;padding:0}
+.tk-demo{display:grid;grid-template-columns:1fr 1fr;width:960px;font-family:var(--font-sans)}
+.tk-theme{background:var(--bg);color:var(--text);padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.tk-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tk-cap{margin:0;font-family:var(--font-mono);font-size:11px;line-height:14px;letter-spacing:.08em;color:var(--text-muted)}
+button{font-family:var(--font-sans);cursor:pointer}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tk-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.tk-n{font-family:var(--font-mono);font-size:12px;font-weight:500;opacity:.72}
+
+.tk-chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--radius-pill);border:1px solid var(--track-border);background:var(--track);color:var(--text);font-size:14px;line-height:20px;font-weight:500;white-space:nowrap}
+.tk-chip.tk-menu{gap:6px;padding-right:10px;color:var(--text-soft)}
+.tk-chip[aria-pressed="true"],.tk-chip.tk-on{background:var(--selected);color:var(--on-selected);box-shadow:var(--shadow-selected);border-color:transparent;font-weight:600}
+.tk-chip.tk-sm{height:32px;padding:0 12px;font-size:13px}
+.tk-chip.tk-sm.tk-menu{padding-right:8px}
+</style>
+</head>
+<body>
+<div class="tk-demo">
+<div class="tk-theme" data-theme="dark">
+<p class="tk-cap">SELVA DE NOCHE</p>
+<div class="tk-row"><button type="button" class="tk-chip tk-menu tk-on" aria-expanded="false">Tienda: Steam<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="tk-chip tk-menu" aria-expanded="false">Cómo lo tenés<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="tk-chip tk-menu" aria-expanded="false">Duración<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="tk-chip tk-menu" aria-expanded="false">Más filtros<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+<div class="tk-row"><button type="button" class="tk-chip tk-sm" aria-pressed="true">Todo «Dejado»<span class="tk-n">3</span></button><button type="button" class="tk-chip tk-sm" aria-pressed="false"><span class="tk-dot" style="background:var(--status-dropped)"></span>Abandonado<span class="tk-n">2</span></button><button type="button" class="tk-chip tk-sm" aria-pressed="false"><span class="tk-dot" style="background:var(--status-tried)"></span>Lo probé<span class="tk-n">1</span></button><button type="button" class="tk-chip tk-menu tk-sm" aria-expanded="false">Más estados<span class="tk-n">14</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+<div class="tk-row"><button type="button" class="tk-chip" aria-pressed="true">Steam<span class="tk-n">7</span></button><button type="button" class="tk-chip" aria-pressed="false">Epic Games<span class="tk-n">3</span></button><button type="button" class="tk-chip" aria-pressed="false">GOG<span class="tk-n">2</span></button><button type="button" class="tk-chip" aria-pressed="false">< 5 h</button><button type="button" class="tk-chip" aria-pressed="false">5–15 h</button></div>
+</div>
+<div class="tk-theme" data-theme="light">
+<p class="tk-cap">SELVA DE DÍA</p>
+<div class="tk-row"><button type="button" class="tk-chip tk-menu tk-on" aria-expanded="false">Tienda: Steam<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="tk-chip tk-menu" aria-expanded="false">Cómo lo tenés<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="tk-chip tk-menu" aria-expanded="false">Duración<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="tk-chip tk-menu" aria-expanded="false">Más filtros<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+<div class="tk-row"><button type="button" class="tk-chip tk-sm" aria-pressed="true">Todo «Dejado»<span class="tk-n">3</span></button><button type="button" class="tk-chip tk-sm" aria-pressed="false"><span class="tk-dot" style="background:var(--status-dropped)"></span>Abandonado<span class="tk-n">2</span></button><button type="button" class="tk-chip tk-sm" aria-pressed="false"><span class="tk-dot" style="background:var(--status-tried)"></span>Lo probé<span class="tk-n">1</span></button><button type="button" class="tk-chip tk-menu tk-sm" aria-expanded="false">Más estados<span class="tk-n">14</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+<div class="tk-row"><button type="button" class="tk-chip" aria-pressed="true">Steam<span class="tk-n">7</span></button><button type="button" class="tk-chip" aria-pressed="false">Epic Games<span class="tk-n">3</span></button><button type="button" class="tk-chip" aria-pressed="false">GOG<span class="tk-n">2</span></button><button type="button" class="tk-chip" aria-pressed="false">< 5 h</button><button type="button" class="tk-chip" aria-pressed="false">5–15 h</button></div>
+</div>
+</div>
+</body>
+</html>

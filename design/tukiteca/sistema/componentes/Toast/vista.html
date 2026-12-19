@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+html,body{margin:0;padding:0}
+.tk-demo{display:grid;grid-template-columns:1fr 1fr;width:960px;font-family:var(--font-sans)}
+.tk-theme{background:var(--bg);color:var(--text);padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0;position:relative}
+.tk-cap{margin:0;font-family:var(--font-mono);font-size:11px;line-height:14px;letter-spacing:.08em;color:var(--text-muted)}
+button{font-family:var(--font-sans);cursor:pointer}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tk-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--radius-sm);border:1px solid transparent;font-size:15px;font-weight:600;white-space:nowrap;background:transparent;color:var(--text)}
+.tk-btn.tk-lg{height:48px}
+.tk-sec{border-color:var(--border-strong)}
+.tk-pri{background:var(--accent);color:var(--on-accent);box-shadow:var(--shadow-accent-ring)}
+.tk-dan{background:var(--danger);color:var(--on-danger)}
+.tk-x{width:44px;height:44px;border-radius:var(--radius-pill);border:0;background:transparent;color:var(--text-soft);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.tk-h2{margin:0;font-family:var(--font-display);font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.tk-p{margin:0;font-size:15px;line-height:22px;color:var(--text-soft);text-wrap:pretty}
+.tk-m{margin:0;font-size:14px;line-height:20px;color:var(--text-muted);text-wrap:pretty}
+.tk-stage{position:relative;border-radius:var(--radius-md);overflow:hidden;background:var(--bg);border:1px solid var(--border)}
+.tk-veil{position:absolute;inset:0;background:var(--overlay)}
+.tk-float{position:relative;background:var(--surface-raised);border:1px solid var(--border-strong);box-shadow:var(--shadow-float)}
+.tk-list{margin:14px 0 0;padding:6px 12px;list-style:none;border-radius:10px;background:var(--surface);border:1px solid var(--border)}
+.tk-list li{padding:6px 0;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-list li.tk-more{color:var(--text-muted);font-weight:400}
+
+.tk-toast{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:var(--radius-md);max-width:100%;box-sizing:border-box}
+.tk-toast .tk-ok{color:var(--accent-text);display:inline-flex;flex:none}
+.tk-toast p{margin:0;flex:1;min-width:0;font-size:14px;line-height:20px;font-weight:500}
+.tk-undo{height:36px;padding:0 12px;border-radius:var(--radius-sm);border:0;background:transparent;color:var(--accent-text);font-size:14px;font-weight:600;white-space:nowrap}
+.tk-toast .tk-x{width:36px;height:36px}
+.tk-phone{width:358px}
+
+.tk-demo{grid-template-columns:1fr 1fr}</style>
+</head>
+<body>
+<div class="tk-demo">
+<div class="tk-theme" data-theme="dark"><p class="tk-cap">SELVA DE NOCHE</p><div class="tk-float tk-toast" role="status" style="width:max-content"><span class="tk-ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><p>2 juegos pasaron a «Completado».</p><button type="button" class="tk-undo">Deshacer</button><button type="button" class="tk-x" aria-label="Cerrar el aviso"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="tk-float tk-toast" role="status" style="width:358px"><span class="tk-ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><p>2 juegos pasaron a «Completado».</p><button type="button" class="tk-undo">Deshacer</button><button type="button" class="tk-x" aria-label="Cerrar el aviso"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+<div class="tk-theme" data-theme="light"><p class="tk-cap">SELVA DE DÍA</p><div class="tk-float tk-toast" role="status" style="width:max-content"><span class="tk-ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><p>2 juegos pasaron a «Completado».</p><button type="button" class="tk-undo">Deshacer</button><button type="button" class="tk-x" aria-label="Cerrar el aviso"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="tk-float tk-toast" role="status" style="width:358px"><span class="tk-ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><p>2 juegos pasaron a «Completado».</p><button type="button" class="tk-undo">Deshacer</button><button type="button" class="tk-x" aria-label="Cerrar el aviso"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+</div>
+</body>
+</html>
