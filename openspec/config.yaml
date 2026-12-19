@@ -5,13 +5,13 @@ context: |
   All artifacts must be written in es.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 
-  Proyecto: Ludoteca, web personal (PWA) para llevar la biblioteca de videojuegos, en qué tienda está cada juego y las suscripciones. Uso personal, con el modelo de datos preparado para varios usuarios y el registro cerrado.
+  Proyecto: Ludoteca (nombre visible: Tukiteca, desde 10a-marco), web personal (PWA) para llevar la biblioteca de videojuegos, en qué tienda está cada juego y las suscripciones. Uso personal, con el modelo de datos preparado para varios usuarios y el registro cerrado.
   Restricción dura: costo cero, solo planes gratis.
   Stack: Next.js (App Router) + TypeScript estricto en Vercel Hobby; Supabase (Postgres, Auth, Storage); Drizzle ORM; Zod; CSS Modules + tokens; Radix sin estilos; Vitest, React Testing Library, MSW, PGlite y Playwright.
   Arquitectura: app/ → service/ → persistence/repository/ → base de datos; las APIs externas solo por adapter/<proveedor>/; las reglas de negocio son funciones puras en model/. Cada repositorio filtra por el usuario de la sesión.
   Interfaz en español rioplatense con voseo y en inglés (desde 03-idiomas, con catálogos de mensajes); código en inglés.
-  Las etapas se implementan en orden (01 a 10) y cada una se archiva antes de la siguiente.
-  Fuentes: docs/decisiones.md (decisiones y supuestos; manda sobre la idea), docs/ludoteca-idea.md (idea original), design/*.dc.html (diseño: 1440 px PC, 390 px celu), CLAUDE.md (convenciones y definición de terminado).
+  Las etapas se implementan en orden (01 a 09, 10a a 10d y después 11 a 13) y cada una se archiva antes de la siguiente.
+  Fuentes: docs/decisiones.md (decisiones y supuestos; manda sobre la idea), docs/ludoteca-idea.md (idea original), design/tukiteca/ (diseño desde la etapa 10, 1440 px PC y 390 px celu; empezar por su LEEME.md y su guia.md), design/*.dc.html (diseño de lo que todavía no se rediseñó), CLAUDE.md (convenciones y definición de terminado).
 
 rules:
   proposal:
