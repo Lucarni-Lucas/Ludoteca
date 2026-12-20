@@ -7,7 +7,7 @@ Permitir que el usuario adapte los estados y los motivos a su forma de jugar, si
 ## Requirements
 
 ### Requirement: Editar estados
-El sistema SHALL permitir renombrar un estado y reordenarlo dentro de su grupo. Un estado por defecto renombrado MUST conservar su función, y todo texto de la app que nombra un estado MUST mostrar su nombre actual. El color de un estado es siempre el de su grupo (con las excepciones de `estados`: «Quiero jugarlo» en ámbar, «Backlog» en gris y «Lo probé» en violeta) y no se puede cambiar.
+El sistema SHALL permitir renombrar un estado y reordenarlo dentro de su grupo. Un estado por defecto renombrado MUST conservar su función, y todo texto de la app que nombra un estado MUST mostrar su nombre actual. El color de un estado es siempre el de su grupo (con las excepciones de `estados`: «Quiero jugarlo» en naranja, «En pausa» en un verde más hondo y «Lo probé» en lila) y no se puede cambiar.
 
 #### Scenario: Renombrar «Quiero jugarlo»
 - **WHEN** el usuario renombra «Quiero jugarlo» a «Lo próximo»

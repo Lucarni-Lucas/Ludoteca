@@ -28,10 +28,14 @@ El sistema SHALL permitir conectar una cuenta de Steam con su SteamID o el link 
 - **THEN** el usuario ve que tiene que poner «Detalles del juego» como público en la privacidad de Steam
 
 ### Requirement: Acceso a la importación
-El sistema SHALL ofrecer la importación desde Ajustes y, con la biblioteca vacía, desde el aviso de la biblioteca, junto a agregar un juego.
+El sistema SHALL ofrecer la importación como la sección Importar de la navegación y, con la biblioteca vacía, desde el aviso de Mis juegos, junto a agregar un juego.
+
+#### Scenario: Desde la navegación
+- **WHEN** el usuario toca «Importar» en la barra de arriba de la PC
+- **THEN** ve la importación y la sección Importar queda marcada
 
 #### Scenario: Biblioteca vacía
-- **WHEN** el usuario todavía no cargó ningún juego y abre la biblioteca
+- **WHEN** el usuario todavía no cargó ningún juego y abre Mis juegos
 - **THEN** ve «Agregá tu primer juego» y «Importar tu biblioteca»
 
 ### Requirement: Revisión antes de confirmar
