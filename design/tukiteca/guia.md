@@ -49,7 +49,7 @@ El verde lima es el color de Tukiteca: identifica a la app y marca lo actual. Lo
 
 | Tema | Cuándo | Fondo | Botón principal | Texto verde |
 | --- | --- | --- | --- | --- |
-| Selva de noche | Por defecto, o con el sistema en modo oscuro | `#0f1512`, verde casi negro | Lima `#c8f25a` con texto oscuro | Lima `#c8f25a` |
+| Selva de noche | Por defecto, o con el sistema en modo oscuro | `#0f1213`, gris casi negro con un toque de verde | Lima `#c8f25a` con texto oscuro | Lima `#c8f25a` |
 | Selva de día | Con el sistema en modo claro | `#f2f5f1`, gris verdoso como niebla, con tarjetas blancas | Lima `#c8f25a` con texto oscuro | Oliva `#3f6e0c` |
 
 Los colores de los estados salen de Tuki: el verde de la selva, el naranja del pico, el celeste del ojo y el rojo y el lila de la panza.

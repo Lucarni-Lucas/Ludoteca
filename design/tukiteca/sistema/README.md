@@ -36,7 +36,7 @@ Tres nombres propios, que no se traducen:
 
 | Tema | Cuándo | Fondo |
 |---|---|---|
-| Selva de noche (`dark`) | Por defecto | Verde casi negro, para que las portadas resalten |
+| Selva de noche (`dark`) | Por defecto | Gris casi negro con un toque de verde, para que las portadas resalten |
 | Selva de día (`light`) | Si el sistema del usuario está en modo claro | Gris verdoso, como niebla, con tarjetas blancas |
 
 La app sigue el modo del sistema operativo; si el sistema no dice nada, usa la selva de noche. Cada color cumple **el mismo papel en los dos temas**: solo cambia su valor, para que se lea bien sobre cada fondo.
