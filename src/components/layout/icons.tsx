@@ -89,3 +89,12 @@ export function WarningIcon({ size = 16 }: IconProps) {
     </svg>
   );
 }
+
+export function RetryIcon({ size = 18 }: IconProps) {
+  return (
+    <svg {...OUTLINE} width={size} height={size} strokeWidth={2}>
+      <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+      <path d="M20 4v4h-4" />
+    </svg>
+  );
+}

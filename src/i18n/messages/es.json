@@ -613,6 +613,7 @@
     "searchPlaceholder": "Buscá un juego…",
     "addGame": "Agregar juego",
     "settings": "Ajustes",
+    "loadErrorTitle": "Game over… por ahora",
     "loadError": "No pudimos cargar tus datos. Probá de nuevo.",
     "retry": "Reintentar",
     "notFound": {

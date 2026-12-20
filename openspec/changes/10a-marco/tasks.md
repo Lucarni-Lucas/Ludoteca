@@ -175,7 +175,7 @@ Comparar cada paso con `PC-MisJuegos.html` y `Celu-MisJuegos.html` (la barra), c
     - un `@i18n` con la entrada en inglés y `expectNoSpanish`.
   - Comparar con `PC-Entrada.html` y `Celu-Entrada.html`.
   - Verificar: `npx vitest related src/components/account/LoginCard.tsx --run` y `npx playwright test tests/e2e/access.spec.ts`, también con `--project=mobile-en --project=desktop-en`.
-- [ ] 5.2 El error de carga (§11): `LoadError` con «Game over… por ahora» (`nav.loadErrorTitle`), el texto y «Reintentar» secundario con su ícono, centrado entre las barras.
+- [x] 5.2 El error de carga (§11): `LoadError` con «Game over… por ahora» (`nav.loadErrorTitle`), el texto y «Reintentar» secundario con su ícono, centrado entre las barras.
   - Tests:
     - los de `LoadError.test.tsx` pasan sin cambios, y se suma «muestra «Game over… por ahora» como título»;
     - en `database.spec.ts`, «Base que no responde al abrir la Biblioteca» suma el título y las barras a la vista (§15).

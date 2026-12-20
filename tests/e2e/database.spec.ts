@@ -1,8 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 import { resumeDatabase, stallDatabase, waitForStuckRequest } from "./support/database.ts";
+import { translator } from "./support/i18n.ts";
 import { addFromIgdb, gameCard } from "./support/library.ts";
 import { signInAsNewAccount } from "./support/session.ts";
+
+const es = translator("es");
 
 // La spec pide avisar en menos de 15 s; la app corta a los 8 s por consulta y a los 5 s por conexión.
 const SPEC_LIMIT_MS = 15_000;
@@ -26,9 +29,12 @@ test.describe("base que no responde", () => {
 
     await page.goto("/library");
 
-    await expect(page.getByText(LOAD_ERROR)).toBeVisible({ timeout: SPEC_LIMIT_MS });
-    await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
+    await expect(page.getByText(es("nav.loadError"))).toBeVisible({ timeout: SPEC_LIMIT_MS });
+    await expect(page.getByRole("button", { name: es("nav.retry") })).toBeVisible();
     expect(Date.now() - started).toBeLessThan(SPEC_LIMIT_MS);
+    await expect(page.getByRole("heading", { level: 1, name: es("nav.loadErrorTitle") })).toBeVisible();
+    await expect(page.getByRole("banner")).toBeVisible();
+    await expect(page.getByRole("link", { name: es("nav.settings") })).toBeVisible();
   });
 
   test("Reintentar", async ({ page }) => {
