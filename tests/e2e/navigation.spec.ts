@@ -12,6 +12,7 @@ const MOBILE_FIELD_FONT_SIZE = "16px";
 // 72 px de barra más su borde de abajo.
 const WIDE_BAR_MAX_HEIGHT_PX = 73;
 const MIN_PC_SECTION_HEIGHT_PX = 36;
+const MEDIUM_WINDOW = { width: 1100, height: 800 };
 
 const WIDE_SECTIONS = [
   { label: es("nav.sections.library"), heading: es("library.title") },
@@ -214,5 +215,50 @@ test.describe("marco de Tukiteca", () => {
 
     expect(heights).toHaveLength(4);
     heights.forEach((height) => expect(height).toBeGreaterThanOrEqual(MIN_PC_SECTION_HEIGHT_PX));
+  });
+
+  test("Buscar desde el celu", { tag: "@mobile" }, async ({ page }) => {
+    await signIn(page);
+    await page.goto("/subscriptions");
+
+    await page.getByRole("banner").getByRole("link", { name: es("nav.search") }).click();
+
+    await page.waitForURL("**/check?focus=search");
+    await expect(page.getByRole("searchbox", { name: es("check.searchLabel") })).toBeFocused();
+  });
+
+  test("Ventana de 1100 px", { tag: "@desktop" }, async ({ page }) => {
+    await page.setViewportSize(MEDIUM_WINDOW);
+    await signIn(page);
+
+    const header = page.getByRole("banner");
+
+    const box = await header.boundingBox();
+    expect(box?.height ?? 0).toBeLessThanOrEqual(WIDE_BAR_MAX_HEIGHT_PX);
+    await expect(header.getByRole("link", { name: es("nav.search") })).toBeVisible();
+    await expect(header.getByRole("searchbox")).toBeHidden();
+    await expect(header.getByRole("link", { name: es("nav.addGame") })).toBeVisible();
+    await expect(header.getByText(es("nav.addGame"), { exact: true })).not.toBeInViewport();
+  });
+
+  test("La lupa en una ventana mediana", { tag: "@desktop" }, async ({ page }) => {
+    await page.setViewportSize(MEDIUM_WINDOW);
+    await signIn(page);
+
+    await page.getByRole("banner").getByRole("link", { name: es("nav.search") }).click();
+
+    await page.waitForURL("**/check?focus=search");
+    await expect(page.getByRole("searchbox", { name: es("check.searchLabel") })).toBeFocused();
+  });
+
+  test("Buscar desde la barra", { tag: "@desktop" }, async ({ page }) => {
+    await signIn(page);
+
+    await page.getByRole("banner").getByRole("searchbox", { name: es("nav.search") }).fill("hollow");
+    await page.keyboard.press("Enter");
+
+    await page.waitForURL("**/check?q=hollow");
+    await expect(page.getByRole("heading", { level: 1, name: es("nav.sections.check") })).toBeVisible();
+    await expect(page.getByRole("searchbox", { name: es("check.searchLabel") })).toHaveValue("hollow");
   });
 });

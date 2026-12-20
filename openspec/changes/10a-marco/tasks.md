@@ -144,7 +144,7 @@ Comparar cada paso con `PC-MisJuegos.html` y `Celu-MisJuegos.html` (la barra), c
 - [x] 4.2 Sacar la inicial de los datos (§9): se borran `model/account/avatar.ts` y `avatarInitial` de `OfflineSnapshot` y de `/api/offline/snapshot`, y `SNAPSHOT_VERSION` sigue en 1.
   - Tests (§15): se borra `avatar.test.ts` (lo reemplazan los del engranaje de 4.1), y se quita el campo en `snapshot.test.ts`, `snapshot/route.test.ts` y `device-fixtures.ts`.
   - Verificar: `npm run typecheck`, `npx vitest related src/model/device/snapshot.ts src/app/api/offline/snapshot/route.ts --run` y `npx playwright test tests/e2e/pwa.spec.ts`.
-- [ ] 4.3 La lupa pone el cursor en el buscador (§5): la página de «¿Lo tengo?» valida `focus=search` con Zod y `CheckScreen` enfoca su buscador al montar.
+- [x] 4.3 La lupa pone el cursor en el buscador (§5): la página de «¿Lo tengo?» valida `focus=search` con Zod y `CheckScreen` enfoca su buscador al montar.
   - Tests:
     - en `check-screen.test.tsx`, nuevo: con la prop, el buscador tiene el foco, y sin ella no;
     - e2e en `navigation.spec.ts`:

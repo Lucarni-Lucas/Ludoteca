@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type KeyboardEvent, useRef } from "react";
+import { type KeyboardEvent, useEffect, useRef } from "react";
 
 import { CheckBuy } from "@/components/check/CheckBuy";
 import { CheckNoMatch } from "@/components/check/CheckNoMatch";
@@ -25,6 +25,8 @@ type CheckScreenProps = Readonly<{
   games: readonly LibraryGame[];
   initialQuery: string;
   today: string;
+  /** Llegó por la lupa de la barra: el cursor va al buscador al abrir. */
+  focusSearch?: boolean;
 }>;
 
 /** Lo anotado más recientemente, solo en los juegos que no son tuyos (`06` design.md §11). */
@@ -33,13 +35,19 @@ function buyOf(game: LibraryGame, today: string) {
   return latest ? <CheckBuy gameId={game.id} seen={latest} today={today} /> : undefined;
 }
 
-export function CheckScreen({ games, initialQuery, today }: CheckScreenProps) {
+export function CheckScreen({ games, initialQuery, today, focusSearch = false }: CheckScreenProps) {
   const t = useTranslations();
   const inputRef = useRef<HTMLInputElement>(null);
   const { query, setQuery, search } = useCheckSearch(games, initialQuery);
   const recent = useRecentSearches(query);
   const { mode } = useConnectivity();
   const empty = query.trim() === "";
+
+  useEffect(() => {
+    if (focusSearch) {
+      inputRef.current?.focus();
+    }
+  }, [focusSearch]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
     if (event.key === "Enter") {
