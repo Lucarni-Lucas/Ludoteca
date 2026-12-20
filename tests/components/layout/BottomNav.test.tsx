@@ -12,10 +12,10 @@ describe("BottomNav", () => {
     renderWithIntl(<BottomNav activeSection={activeSection} />);
 
     expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "Biblioteca",
+      "Mis juegos",
       "¿Lo tengo?",
+      "Importar",
       "Suscripciones",
-      "Tiendas",
     ]);
   });
 
@@ -25,7 +25,7 @@ describe("BottomNav", () => {
     renderWithIntl(<BottomNav activeSection={activeSection} />);
 
     expect(screen.getByRole("link", { name: "Suscripciones" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Tiendas" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Importar" })).not.toHaveAttribute("aria-current");
   });
 
   it("no muestra la opción Estadísticas", () => {

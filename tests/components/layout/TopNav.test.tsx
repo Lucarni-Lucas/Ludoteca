@@ -6,17 +6,17 @@ import { TopNav } from "@/components/layout/TopNav";
 import { renderWithIntl } from "../../i18n/render-with-intl";
 
 describe("TopNav", () => {
-  function renderNav(activeSection: Parameters<typeof TopNav>[0]["activeSection"] = "stores") {
+  function renderNav(activeSection: Parameters<typeof TopNav>[0]["activeSection"] = "import") {
     renderWithIntl(<TopNav activeSection={activeSection} avatarInitial="L" settingsActive={false} />);
   }
 
   it("marca solo la sección actual", () => {
-    const activeSection = "stores";
+    const activeSection = "import";
 
     renderNav(activeSection);
 
-    expect(screen.getByRole("link", { name: "Tiendas" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Biblioteca" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Importar" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Mis juegos" })).not.toHaveAttribute("aria-current");
   });
 
   it("no marca ninguna sección cuando la pantalla no es una de ellas", () => {

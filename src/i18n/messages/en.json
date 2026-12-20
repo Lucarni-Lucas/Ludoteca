@@ -421,8 +421,7 @@
       "open": "Open {title}",
       "abandonInfo": "Why you dropped {title}"
     },
-    "title": "Library",
-    "wideTitle": "Your library",
+    "title": "My games",
     "summary": "{games, plural, one {# game} other {# games}} in {stores, plural, one {# store} other {# stores}} · {wishlist} in “{wishlistStatus}” · {lost} you no longer have",
     "sort": {
       "label": "Sort by",
@@ -464,8 +463,8 @@
     }
   },
   "game": {
-    "back": "Library",
-    "backLabel": "Back to the library",
+    "back": "My games",
+    "backLabel": "Back to My games",
     "manual": "BY HAND",
     "notFound": "We couldn’t find this game",
     "facts": {
@@ -604,10 +603,10 @@
     "main": "Main",
     "bar": "Sections",
     "sections": {
-      "library": "Library",
+      "library": "My games",
       "check": "Do I have it?",
-      "subscriptions": "Subscriptions",
-      "stores": "Stores"
+      "import": "Import",
+      "subscriptions": "Subscriptions"
     },
     "search": "Search your library",
     "searchPlaceholder": "Do I have it? Search for a game…",
@@ -619,7 +618,7 @@
     "notFound": {
       "title": "We couldn’t find that screen",
       "text": "The link may be wrong, or the screen may no longer exist.",
-      "back": "Back to your library"
+      "back": "Back to My games"
     }
   },
   "add": {

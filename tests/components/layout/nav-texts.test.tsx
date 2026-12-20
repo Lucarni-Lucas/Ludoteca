@@ -21,7 +21,7 @@ describe("textos de la navegación", () => {
 
     renderWithIntl(<TopNav activeSection="library" avatarInitial="L" settingsActive={false} />, { locale });
 
-    const names = ["Library", "Do I have it?", "Subscriptions", "Stores"];
+    const names = ["My games", "Do I have it?", "Import", "Subscriptions"];
     expect(names.map((name) => screen.getByRole("link", { name }))).toHaveLength(names.length);
   });
 

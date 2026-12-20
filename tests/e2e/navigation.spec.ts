@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { translator } from "./support/i18n.ts";
-import { seedLibrary } from "./support/library.ts";
+import { addFromIgdb, seedLibrary } from "./support/library.ts";
 import { signIn, signInAsNewAccount, signInButton } from "./support/session.ts";
 
 const es = translator("es");
@@ -10,38 +10,38 @@ const MOUSE_WHEEL_PX = 600;
 const MOBILE_FIELD_FONT_SIZE = "16px";
 
 const WIDE_SECTIONS = [
-  { label: "Biblioteca", heading: "Tu biblioteca" },
-  { label: "¿Lo tengo?", heading: "¿Lo tengo?" },
-  { label: "Suscripciones", heading: "Suscripciones" },
-  { label: "Tiendas", heading: "Tiendas" },
+  { label: es("nav.sections.library"), heading: es("library.title") },
+  { label: es("nav.sections.check"), heading: es("nav.sections.check") },
+  { label: es("nav.sections.import"), heading: es("import.title") },
+  { label: es("nav.sections.subscriptions"), heading: es("subscriptions.title") },
 ];
 
 test.describe("navegación", () => {
   test("Encabezado en la PC", { tag: "@desktop" }, async ({ page }) => {
     await signIn(page);
-    const menu = page.getByRole("navigation", { name: "Principal" });
+    const menu = page.getByRole("navigation", { name: es("nav.main") });
 
     for (const { label, heading } of WIDE_SECTIONS) {
       await menu.getByRole("link", { name: label }).click();
 
       await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
       await expect(menu.getByRole("link", { name: label })).toHaveAttribute("aria-current", "page");
-      await expect(page.getByRole("link", { name: "Agregar juego" })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Ajustes" })).toBeVisible();
+      await expect(page.getByRole("link", { name: es("nav.addGame") })).toBeVisible();
+      await expect(page.getByRole("link", { name: es("nav.settings") })).toBeVisible();
       await expect(page.getByRole("searchbox")).toBeVisible();
     }
   });
 
   test("Navegación en el celu", { tag: "@mobile" }, async ({ page }) => {
     await signIn(page);
-    const bar = page.getByRole("navigation", { name: "Secciones" });
+    const bar = page.getByRole("navigation", { name: es("nav.bar") });
 
-    await bar.getByRole("link", { name: "Suscripciones" }).click();
+    await bar.getByRole("link", { name: es("nav.sections.import") }).click();
 
-    await expect(page.getByRole("heading", { level: 1, name: "Suscripciones" })).toBeVisible();
-    await expect(bar.getByRole("link", { name: "Suscripciones" })).toHaveAttribute("aria-current", "page");
-    await expect(bar.getByRole("link", { name: "Biblioteca" })).not.toHaveAttribute("aria-current");
-    await expect(page.getByRole("navigation", { name: "Principal" })).toBeHidden();
+    await expect(page.getByRole("heading", { level: 1, name: es("import.title") })).toBeVisible();
+    await expect(bar.getByRole("link", { name: es("nav.sections.import") })).toHaveAttribute("aria-current", "page");
+    await expect(bar.getByRole("link", { name: es("nav.sections.library") })).not.toHaveAttribute("aria-current");
+    await expect(page.getByRole("navigation", { name: es("nav.main") })).toBeHidden();
   });
 
   test("Abrir Ajustes desde el celu", { tag: "@mobile" }, async ({ page }) => {
@@ -144,5 +144,23 @@ test.describe("marco de Tukiteca", () => {
     const fontSize = await page.getByRole("searchbox", { name: es("check.searchLabel") }).evaluate((field) => getComputedStyle(field).fontSize);
 
     expect(fontSize).toBe(MOBILE_FIELD_FONT_SIZE);
+  });
+
+  test("Título de la sección", { tag: "@mobile" }, async ({ page }) => {
+    await signIn(page);
+    await page.goto("/check");
+
+    await page.getByRole("navigation", { name: es("nav.bar") }).getByRole("link", { name: es("nav.sections.library") }).click();
+
+    await expect(page.getByRole("heading", { level: 1, name: es("library.title") })).toBeVisible();
+  });
+
+  test("Volver desde una ficha", async ({ page }) => {
+    await signInAsNewAccount(page);
+    const gamePath = await addFromIgdb(page, "hades", "Hades");
+
+    await page.goto(gamePath);
+
+    await expect(page.getByRole("link", { name: es("game.backLabel") })).toHaveAttribute("href", "/library");
   });
 });

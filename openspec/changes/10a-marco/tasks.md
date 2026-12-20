@@ -93,7 +93,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
 
 ## 3. Secciones, Mis juegos, Ajustes y Tiendas
 
-- [ ] 3.1 Cambiar las secciones (§7, §8):
+- [x] 3.1 Cambiar las secciones (§7, §8):
   - `SECTIONS` pasa a Mis juegos, ¿Lo tengo?, Importar y Suscripciones;
   - `sectionForPath` marca `import` en `/import` y en sus guías, e `isSettingsPath` pasa a `/settings` y `/stores`;
   - el ícono de Importar se suma a `BottomNav`;

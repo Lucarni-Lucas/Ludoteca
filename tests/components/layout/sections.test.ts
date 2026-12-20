@@ -6,8 +6,8 @@ describe("sectionForPath", () => {
   it.each([
     ["/library", "library"],
     ["/check", "check"],
+    ["/import", "import"],
     ["/subscriptions", "subscriptions"],
-    ["/stores", "stores"],
     ["/library/filtros", "library"],
   ])("reconoce %s como la sección %s", (pathname, expected) => {
     const path = pathname;
@@ -17,7 +17,7 @@ describe("sectionForPath", () => {
     expect(section).toBe(expected);
   });
 
-  it.each(["/add", "/settings/account", "/libraryx"])("no marca ninguna sección en %s", (pathname) => {
+  it.each(["/add", "/settings/account", "/stores", "/libraryx"])("no marca ninguna sección en %s", (pathname) => {
     const path = pathname;
 
     const section = sectionForPath(path);
@@ -27,7 +27,7 @@ describe("sectionForPath", () => {
 });
 
 describe("sectionForPath en la ficha", () => {
-  it("marca Biblioteca en la ficha de un juego", () => {
+  it("marca Mis juegos en la ficha de un juego", () => {
     const path = "/games/00000000-0000-4000-8000-000000000001";
 
     const section = sectionForPath(path);
@@ -49,6 +49,8 @@ describe("isSettingsPath", () => {
     ["/settings", true],
     ["/settings/account", true],
     ["/settingsx", false],
+    ["/stores", true],
+    ["/import", false],
     ["/library", false],
   ])("en %s devuelve %s", (pathname, expected) => {
     const path = pathname;

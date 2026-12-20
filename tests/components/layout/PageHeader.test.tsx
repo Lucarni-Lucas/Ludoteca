@@ -25,14 +25,6 @@ describe("PageHeader", () => {
     expect(screen.getByRole("link", { name: "Ajustes" })).toHaveAttribute("aria-current", "page");
   });
 
-  it("incluye los dos títulos cuando el diseño usa uno distinto en pantallas anchas", () => {
-    const wideTitle = "Tu biblioteca";
-
-    renderWithIntl(<PageHeader title="Biblioteca" wideTitle={wideTitle} avatarInitial="L" />);
-
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("BibliotecaTu biblioteca");
-  });
-
   it("muestra las acciones que recibe", () => {
     const action = <button type="button">Filtros</button>;
 

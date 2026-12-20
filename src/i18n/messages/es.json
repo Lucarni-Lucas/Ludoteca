@@ -421,8 +421,7 @@
       "open": "Ver la ficha de {title}",
       "abandonInfo": "Por qué dejaste {title}"
     },
-    "title": "Biblioteca",
-    "wideTitle": "Tu biblioteca",
+    "title": "Mis juegos",
     "summary": "{games, plural, one {# juego} other {# juegos}} en {stores, plural, one {# tienda} other {# tiendas}} · {wishlist} en «{wishlistStatus}» · {lost} que ya no tenés",
     "sort": {
       "label": "Ordenar por",
@@ -464,8 +463,8 @@
     }
   },
   "game": {
-    "back": "Biblioteca",
-    "backLabel": "Volver a la biblioteca",
+    "back": "Mis juegos",
+    "backLabel": "Volver a Mis juegos",
     "manual": "A MANO",
     "notFound": "No encontramos este juego",
     "facts": {
@@ -604,10 +603,10 @@
     "main": "Principal",
     "bar": "Secciones",
     "sections": {
-      "library": "Biblioteca",
+      "library": "Mis juegos",
       "check": "¿Lo tengo?",
-      "subscriptions": "Suscripciones",
-      "stores": "Tiendas"
+      "import": "Importar",
+      "subscriptions": "Suscripciones"
     },
     "search": "Buscar en tu biblioteca",
     "searchPlaceholder": "¿Lo tengo? Buscá un juego…",
@@ -619,7 +618,7 @@
     "notFound": {
       "title": "No encontramos esa pantalla",
       "text": "Puede que el link esté mal o que la pantalla ya no exista.",
-      "back": "Volver a tu biblioteca"
+      "back": "Volver a Mis juegos"
     }
   },
   "add": {

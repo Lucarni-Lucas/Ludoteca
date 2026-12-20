@@ -2,15 +2,15 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ComponentType } from "react";
 
-import { CheckNavIcon, LibraryNavIcon, StoresNavIcon, SubscriptionsNavIcon } from "./icons";
+import { CheckNavIcon, ImportNavIcon, LibraryNavIcon, SubscriptionsNavIcon } from "./icons";
 import { SECTIONS, type SectionId } from "./sections";
 import styles from "./BottomNav.module.css";
 
 const SECTION_ICONS: Readonly<Record<SectionId, ComponentType>> = {
   library: LibraryNavIcon,
   check: CheckNavIcon,
+  import: ImportNavIcon,
   subscriptions: SubscriptionsNavIcon,
-  stores: StoresNavIcon,
 };
 
 type BottomNavProps = Readonly<{

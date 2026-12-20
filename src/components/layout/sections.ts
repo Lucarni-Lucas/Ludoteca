@@ -2,15 +2,15 @@
 export const SECTIONS = [
   { id: "library", href: "/library" },
   { id: "check", href: "/check" },
+  { id: "import", href: "/import" },
   { id: "subscriptions", href: "/subscriptions" },
-  { id: "stores", href: "/stores" },
 ] as const;
 
 export type SectionId = (typeof SECTIONS)[number]["id"];
 
 const SETTINGS_PATH = "/settings";
-// Importar es una opción de Ajustes aunque viva en su propia ruta: el avatar se marca igual.
-const IMPORT_PATH = "/import";
+// Tiendas es una opción de Ajustes aunque viva en su propia ruta: el engranaje se marca igual (hasta `10d`).
+const STORES_PATH = "/stores";
 const GAME_DETAIL_PATH = "/games";
 
 function isWithin(pathname: string, base: string): boolean {
@@ -18,7 +18,7 @@ function isWithin(pathname: string, base: string): boolean {
 }
 
 export function sectionForPath(pathname: string): SectionId | null {
-  // La ficha de un juego es parte de la biblioteca, aunque viva en otra ruta.
+  // La ficha de un juego es parte de Mis juegos, aunque viva en otra ruta.
   if (isWithin(pathname, GAME_DETAIL_PATH)) {
     return "library";
   }
@@ -27,5 +27,5 @@ export function sectionForPath(pathname: string): SectionId | null {
 }
 
 export function isSettingsPath(pathname: string): boolean {
-  return isWithin(pathname, SETTINGS_PATH) || isWithin(pathname, IMPORT_PATH);
+  return isWithin(pathname, SETTINGS_PATH) || isWithin(pathname, STORES_PATH);
 }

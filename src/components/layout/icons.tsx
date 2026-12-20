@@ -53,11 +53,11 @@ export function SubscriptionsNavIcon() {
   );
 }
 
-export function StoresNavIcon() {
+export function ImportNavIcon() {
   return (
     <svg {...OUTLINE} width={NAV_ICON_SIZE} height={NAV_ICON_SIZE} strokeWidth={NAV_STROKE}>
-      <path d="M5 8h14l-1 12H6L5 8z" />
-      <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+      <path d="M12 3v12M7 10l5 5 5-5" />
+      <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
     </svg>
   );
 }

@@ -20,10 +20,6 @@
   gap: var(--space-6);
 }
 
-.wideOnly {
-  display: none;
-}
-
 @media (min-width: 1024px) {
   .title {
     font-size: var(--text-40);
@@ -32,9 +28,5 @@
 
   .narrowOnly {
     display: none;
-  }
-
-  .wideOnly {
-    display: inline;
   }
 }

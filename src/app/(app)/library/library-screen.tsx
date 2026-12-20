@@ -53,7 +53,6 @@ function Header({
   return (
     <PageHeader
       title={t("library.title")}
-      wideTitle={t("library.wideTitle")}
       avatarInitial={avatarInitial}
       actions={
         <>
