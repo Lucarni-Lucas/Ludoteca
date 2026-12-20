@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { APP_NAME } from "../../src/shared/app-name.ts";
 import { translator } from "./support/i18n.ts";
 import { addFromIgdb, seedLibrary } from "./support/library.ts";
 import { signIn, signInAsNewAccount, signInButton } from "./support/session.ts";
@@ -8,6 +9,9 @@ const es = translator("es");
 const MANY_GAMES = 214;
 const MOUSE_WHEEL_PX = 600;
 const MOBILE_FIELD_FONT_SIZE = "16px";
+// 72 px de barra más su borde de abajo.
+const WIDE_BAR_MAX_HEIGHT_PX = 73;
+const MIN_PC_SECTION_HEIGHT_PX = 36;
 
 const WIDE_SECTIONS = [
   { label: es("nav.sections.library"), heading: es("library.title") },
@@ -30,6 +34,10 @@ test.describe("navegación", () => {
       await expect(page.getByRole("link", { name: es("nav.settings") })).toBeVisible();
       await expect(page.getByRole("searchbox")).toBeVisible();
     }
+    // Todo en un renglón: la barra no crece más que su alto mínimo.
+    const header = await page.getByRole("banner").boundingBox();
+    expect(header?.height ?? 0).toBeLessThanOrEqual(WIDE_BAR_MAX_HEIGHT_PX);
+    await expect(page.getByRole("link", { name: es("nav.logo") })).toBeVisible();
   });
 
   test("Navegación en el celu", { tag: "@mobile" }, async ({ page }) => {
@@ -70,12 +78,13 @@ test.describe("navegación", () => {
     await expect(page.locator("body")).not.toContainText(/\b(Agrega|Añade)\b/);
   });
 
-  test("el avatar muestra la inicial del usuario", async ({ page }) => {
+  test("Sin Tiendas ni círculo con la inicial", { tag: "@desktop" }, async ({ page }) => {
     await signIn(page);
 
-    const avatar = page.getByRole("link", { name: "Ajustes" });
+    const header = page.getByRole("banner");
 
-    await expect(avatar).toHaveText("L");
+    await expect(header.getByRole("link", { name: es("settings.stores") })).toHaveCount(0);
+    await expect(header.getByRole("link", { name: es("nav.settings") })).toHaveText("");
   });
 
   test("buscar en el encabezado lleva a ¿Lo tengo? con el texto", { tag: "@desktop" }, async ({ page }) => {
@@ -162,5 +171,48 @@ test.describe("marco de Tukiteca", () => {
     await page.goto(gamePath);
 
     await expect(page.getByRole("link", { name: es("game.backLabel") })).toHaveAttribute("href", "/library");
+  });
+
+  test("Sin lupa en ¿Lo tengo?", { tag: "@mobile" }, async ({ page }) => {
+    await signIn(page);
+
+    await page.goto("/check");
+
+    const header = page.getByRole("banner");
+    await expect(header.getByRole("link", { name: es("nav.logo") })).toBeVisible();
+    await expect(header.getByRole("link", { name: es("nav.addGame") })).toBeVisible();
+    await expect(header.getByRole("link", { name: es("nav.settings") })).toBeVisible();
+    await expect(header.getByRole("link", { name: es("nav.search") })).toHaveCount(0);
+  });
+
+  test("En Tiendas", async ({ page }) => {
+    await signIn(page);
+
+    await page.goto("/stores");
+
+    await expect(page.getByRole("link", { name: es("nav.settings") })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator('nav a[aria-current="page"]')).toHaveCount(0);
+  });
+
+  test("Logo", async ({ page }) => {
+    await signIn(page);
+
+    const logo = page.getByRole("link", { name: es("nav.logo") });
+
+    await expect(logo).toBeVisible();
+    await expect(logo).toHaveText(APP_NAME);
+    await expect(logo.locator("svg")).toBeVisible();
+  });
+
+  test("Secciones de la PC", { tag: "@desktop" }, async ({ page }) => {
+    await signIn(page);
+
+    const heights = await page
+      .getByRole("navigation", { name: es("nav.main") })
+      .getByRole("link")
+      .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
+
+    expect(heights).toHaveLength(4);
+    heights.forEach((height) => expect(height).toBeGreaterThanOrEqual(MIN_PC_SECTION_HEIGHT_PX));
   });
 });

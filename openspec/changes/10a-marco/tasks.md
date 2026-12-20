@@ -119,7 +119,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
 
 Comparar cada paso con `PC-MisJuegos.html` y `Celu-MisJuegos.html` (la barra), con `Celu-SinConexion.html` (la franja) y con §1 para lo que no está dibujado.
 
-- [ ] 4.1 La barra de arriba única para los tres anchos, con el engranaje y sin el círculo (§5, §9):
+- [x] 4.1 La barra de arriba única para los tres anchos, con el engranaje y sin el círculo (§5, §9):
   - `TopNav` lleva el logo con link (`nav.logo`), las secciones desde 1024, el buscador desde 1280 y la lupa debajo (ninguno de los dos en «¿Lo tengo?»), «Agregar juego» (solo el «+» debajo de 1280) y el engranaje (`GearIcon`) marcado en Ajustes y en Tiendas;
   - en el catálogo: `nav.logo`, `nav.search` y `nav.searchPlaceholder`;
   - se borran `SettingsAvatar`, `AddGameShortcut`, `ComingSoon` (con `nav.comingSoon`) y `avatarInitial` de `TopNav`, `PageHeader`, `AppShell`, `ShellFrame`, las pantallas, el layout de Ajustes y la app sin conexión. `PageHeader` queda con el título y las acciones.

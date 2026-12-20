@@ -602,17 +602,17 @@
   "nav": {
     "main": "Main",
     "bar": "Sections",
+    "logo": "Tukiteca, go to My games",
     "sections": {
       "library": "My games",
       "check": "Do I have it?",
       "import": "Import",
       "subscriptions": "Subscriptions"
     },
-    "search": "Search your library",
-    "searchPlaceholder": "Do I have it? Search for a game…",
+    "search": "Search for a game",
+    "searchPlaceholder": "Search for a game…",
     "addGame": "Add game",
     "settings": "Settings",
-    "comingSoon": "Coming soon",
     "loadError": "We couldn’t load your data. Try again.",
     "retry": "Retry",
     "notFound": {

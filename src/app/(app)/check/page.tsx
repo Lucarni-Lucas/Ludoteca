@@ -1,6 +1,5 @@
 import { after } from "next/server";
 
-import { avatarInitial } from "@/model/account/avatar";
 import { requireSessionUser } from "@/security/session";
 import { getAlternativeNamesService, getLibraryService } from "@/service/game/instance";
 import { clock } from "@/shared/clock";
@@ -28,7 +27,6 @@ export default async function CheckPage({ searchParams }: CheckPageProps) {
       key={query}
       games={games}
       initialQuery={query}
-      avatarInitial={avatarInitial(user)}
       today={clock.today()}
     />
   );

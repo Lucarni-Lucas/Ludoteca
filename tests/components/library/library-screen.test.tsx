@@ -18,7 +18,7 @@ vi.mock("@/app/(app)/library/actions", () => ({ setHiddenAction }));
 
 function renderScreen(games: readonly LibraryGame[]) {
   renderWithIntl(
-    <LibraryScreen games={games} statusGroups={groupStatuses(STATUSES)} avatarInitial="L" initialSearch="" />,
+    <LibraryScreen games={games} statusGroups={groupStatuses(STATUSES)} initialSearch="" />,
   );
 }
 

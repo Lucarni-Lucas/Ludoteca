@@ -89,7 +89,6 @@ function OfflineScreen({ snapshot, store }: ScreenProps) {
         <LibraryScreen
           games={snapshot.games}
           statusGroups={snapshot.statusGroups}
-          avatarInitial={snapshot.avatarInitial}
           initialSearch={search ? `?${search}` : ""}
           showScoreLabel={snapshot.showScoreLabel}
           notice={<DuplicateNoticeSection duplicates={listDuplicates(snapshot.games)} />}
@@ -102,7 +101,6 @@ function OfflineScreen({ snapshot, store }: ScreenProps) {
           key={query}
           games={snapshot.games}
           initialQuery={query}
-          avatarInitial={snapshot.avatarInitial}
           today={clock.today()}
         />
       );
@@ -154,7 +152,7 @@ export function OfflineApp({ store, reconnect }: OfflineAppProps) {
     <NextIntlClientProvider locale={snapshot.locale} messages={MESSAGES[snapshot.locale]} timeZone={APP_TIME_ZONE}>
       <ConnectivityProvider savedAt={snapshot.savedAt} mode={mode}>
         <StatusNamesProvider statuses={snapshot.statusGroups.flatMap(({ statuses }) => statuses)}>
-          <ShellFrame avatarInitial={snapshot.avatarInitial}>
+          <ShellFrame>
             <OfflineScreen snapshot={snapshot} store={store} />
           </ShellFrame>
         </StatusNamesProvider>

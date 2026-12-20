@@ -26,7 +26,7 @@ const OFFLINE_NO_MATCH = "No está en tu biblioteca. Sin conexión no pudimos bu
 function renderScreen(mode: ConnectivityMode) {
   return renderWithIntl(
     <ConnectivityProvider savedAt={null} mode={mode}>
-      <CheckScreen games={[CIVILIZATION, GTA]} initialQuery="" avatarInitial="L" today="2026-12-09" />
+      <CheckScreen games={[CIVILIZATION, GTA]} initialQuery="" today="2026-12-09" />
     </ConnectivityProvider>,
   );
 }

@@ -1,4 +1,3 @@
-import { avatarInitial } from "@/model/account/avatar";
 import { requireSessionUser } from "@/security/session";
 import { getStoreService } from "@/service/store/instance";
 
@@ -11,5 +10,5 @@ export default async function StoresPage() {
   const user = await requireSessionUser();
   const view = await getStoreService().getStoresView(user.id);
 
-  return <StoresScreen initial={view} avatarInitial={avatarInitial(user)} />;
+  return <StoresScreen initial={view} />;
 }

@@ -32,7 +32,6 @@ function libraryScreen(mode: ConnectivityMode) {
       <LibraryScreen
         games={[HADES, CIVILIZATION]}
         statusGroups={groupStatuses(STATUSES)}
-        avatarInitial="L"
         initialSearch=""
         notice={<DuplicateNoticeSection duplicates={[DUPLICATE]} />}
       />

@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
 
-import { AddGameShortcut } from "@/components/layout/AddGameShortcut";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { FilterPanel } from "@/components/library/FilterPanel";
 import { GroupTabs } from "@/components/library/GroupTabs";
@@ -38,31 +37,23 @@ type LibraryScreenProps = Readonly<{
   statusGroups: readonly StatusGroupView[];
   /** «Mostrar etiqueta del puntaje», de los ajustes de la cuenta (`07` design.md §11). */
   showScoreLabel?: boolean;
-  avatarInitial: string;
   initialSearch: string;
   /** El aviso de juegos repetidos (`06` design.md §10), arriba de la grilla. */
   notice?: ReactNode;
 }>;
 
-function Header({
-  avatarInitial,
-  onOpenFilters,
-}: Readonly<{ avatarInitial: string; onOpenFilters?: () => void }>) {
+function Header({ onOpenFilters }: Readonly<{ onOpenFilters?: () => void }>) {
   const t = useTranslations();
 
   return (
     <PageHeader
       title={t("library.title")}
-      avatarInitial={avatarInitial}
       actions={
-        <>
-          {onOpenFilters ? (
-            <button type="button" className={styles.filtersButton} aria-label={t("filters.title")} onClick={onOpenFilters}>
-              <FilterIcon size={FILTER_ICON_SIZE} />
-            </button>
-          ) : null}
-          <AddGameShortcut />
-        </>
+        onOpenFilters ? (
+          <button type="button" className={styles.filtersButton} aria-label={t("filters.title")} onClick={onOpenFilters}>
+            <FilterIcon size={FILTER_ICON_SIZE} />
+          </button>
+        ) : undefined
       }
     />
   );
@@ -71,7 +62,6 @@ function Header({
 export function LibraryScreen({
   games,
   statusGroups,
-  avatarInitial,
   initialSearch,
   notice,
   showScoreLabel = false,
@@ -100,7 +90,7 @@ export function LibraryScreen({
   if (games.length === 0) {
     return (
       <div className={styles.page}>
-        <Header avatarInitial={avatarInitial} />
+        <Header />
         <LibraryEmpty />
       </div>
     );
@@ -123,7 +113,7 @@ export function LibraryScreen({
     <div className={styles.page}>
       <div className={styles.top}>
         <div className={styles.heading}>
-          <Header avatarInitial={avatarInitial} onOpenFilters={() => setFiltersOpen(true)} />
+          <Header onOpenFilters={() => setFiltersOpen(true)} />
           <p className={styles.summary}>{t("summary", { ...summary, wishlistStatus: names.wishlist })}</p>
         </div>
         <div className={styles.sort}>

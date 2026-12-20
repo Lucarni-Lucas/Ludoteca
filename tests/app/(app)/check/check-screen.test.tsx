@@ -18,7 +18,7 @@ const HADES = buildGame({ id: "hades", title: "Hades", copies: [buildCopy()] });
 
 function renderScreen(games: readonly LibraryGame[] = [CIVILIZATION, GTA, HADES], initialQuery = "") {
   return renderWithIntl(
-    <CheckScreen games={games} initialQuery={initialQuery} avatarInitial="L" today="2026-12-09" />,
+    <CheckScreen games={games} initialQuery={initialQuery} today="2026-12-09" />,
   );
 }
 

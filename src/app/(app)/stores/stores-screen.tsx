@@ -25,9 +25,9 @@ const HREFS: StoreHrefs = {
 };
 const STEAM_IMPORT_HREF = "/import?source=steam";
 
-type StoresScreenProps = Readonly<{ initial: StoresView; avatarInitial: string }>;
+type StoresScreenProps = Readonly<{ initial: StoresView }>;
 
-export function StoresScreen({ initial, avatarInitial }: StoresScreenProps) {
+export function StoresScreen({ initial }: StoresScreenProps) {
   const t = useTranslations("stores");
   const stores = useStores(initial);
   const toast = useToast();
@@ -99,7 +99,7 @@ export function StoresScreen({ initial, avatarInitial }: StoresScreenProps) {
   return (
     <div className={styles.page}>
       <div>
-        <PageHeader title={t("title")} avatarInitial={avatarInitial} />
+        <PageHeader title={t("title")} />
         <p className={styles.description}>{t("description")}</p>
       </div>
 

@@ -1,4 +1,3 @@
-import { avatarInitial } from "@/model/account/avatar";
 import { requireSessionUser } from "@/security/session";
 import { getSubscriptionService } from "@/service/subscription/instance";
 import { clock } from "@/shared/clock";
@@ -12,5 +11,5 @@ export default async function SubscriptionsPage() {
   const user = await requireSessionUser();
   const screen = await getSubscriptionService().getScreen(user.id);
 
-  return <SubscriptionsScreen initial={screen} today={clock.today()} avatarInitial={avatarInitial(user)} />;
+  return <SubscriptionsScreen initial={screen} today={clock.today()} />;
 }

@@ -1,84 +1,60 @@
+/* Celu y tablet (Celu-MisJuegos.html): el logo, la lupa, el «+» y el engranaje; las secciones van en la barra de abajo. */
 .header {
-  display: none;
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-
-@media (min-width: 1024px) {
-  .header {
-    display: block;
-  }
+  background: var(--bg);
 }
 
 .inner {
-  /* En el diseño el padding se suma al ancho máximo: el encabezado es más ancho que el contenido. */
-  box-sizing: content-box;
   max-width: var(--content-max-width);
+  height: var(--top-bar-height);
   margin: 0 auto;
-  padding: var(--space-14) var(--page-gutter);
+  padding: 0 var(--space-8) 0 var(--space-16);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-12) var(--space-28);
+  gap: var(--space-4);
 }
 
 .brand {
   display: flex;
   align-items: center;
   min-height: var(--touch-target);
+  margin-right: auto;
+  color: var(--text);
   text-decoration: none;
 }
 
 .nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
+  display: none;
 }
 
 .link {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  min-height: var(--touch-target);
+  height: var(--field-height-bar);
   padding: 0 var(--space-14);
   border-radius: var(--radius-sm);
-  color: var(--color-text-soft);
+  color: var(--text-soft);
   text-decoration: none;
-  font-weight: 500;
-  font-size: var(--text-14);
+  white-space: nowrap;
+  font: 600 var(--text-15) / 1 var(--font-sans);
 }
 
-.linkActive {
-  background: var(--color-surface-raised);
-  color: var(--color-text);
+.link[aria-current="page"] {
+  background: var(--nav-current);
+  color: var(--text);
 }
 
 .tools {
-  flex: 1 1 300px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-10);
+  gap: var(--space-4);
 }
 
 .searchForm {
-  flex: 1 1 240px;
-  max-width: var(--header-search-max-width);
+  display: none;
 }
 
-.search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-10);
-  height: var(--touch-target);
-  padding: 0 var(--space-14);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-}
-
-.visuallyHidden {
+.visuallyHidden,
+.addText {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -87,30 +63,123 @@
   white-space: nowrap;
 }
 
-/* 44 px para que el propio campo cumpla la zona táctil: el diseño lo dejaba en 40. */
-.searchInput {
-  flex: 1;
-  min-width: 0;
+.searchShortcut,
+.add,
+.settings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
   height: var(--touch-target);
-  background: transparent;
-  border: 0;
-  color: var(--color-text);
-  font: 400 var(--text-15) / 1 var(--font-body);
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+}
+
+.searchShortcut,
+.settings {
+  color: var(--text-soft);
 }
 
 .add {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  height: var(--touch-target);
-  padding: 0 var(--space-16);
-  border-radius: var(--radius-sm);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  text-decoration: none;
-  font: 600 var(--text-14) / 1 var(--font-body);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .add:hover {
-  color: var(--color-on-accent);
+  color: var(--on-accent);
+}
+
+/* El engranaje marcado, como la sección actual de la barra de abajo (10a design.md §1). */
+.settings[aria-current="page"] {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+}
+
+/* PC (PC-MisJuegos.html): una barra en un renglón, con las secciones. De 1024 a 1279 px, la lupa y el «+» solo. */
+@media (min-width: 1024px) {
+  .header {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .inner {
+    height: auto;
+    min-height: var(--top-bar-height-wide);
+    padding: 0 var(--page-gutter);
+    gap: var(--space-12) var(--space-28);
+  }
+
+  .brand {
+    margin-right: 0;
+  }
+
+  .nav {
+    display: flex;
+    gap: var(--space-4);
+  }
+
+  .tools {
+    margin-left: auto;
+    gap: var(--space-12);
+  }
+
+  .add {
+    border-radius: var(--radius-sm);
+  }
+
+  .settings {
+    border: 1px solid var(--border);
+  }
+
+  .settings[aria-current="page"] {
+    background: var(--nav-current);
+    color: var(--text);
+  }
+}
+
+@media (min-width: 1280px) {
+  .searchForm {
+    display: block;
+  }
+
+  .searchShortcut {
+    display: none;
+  }
+
+  .search {
+    display: flex;
+    align-items: center;
+    gap: var(--space-10);
+    width: var(--header-search-width);
+    height: var(--touch-target);
+    padding: 0 var(--space-14);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+  }
+
+  .searchInput {
+    flex: 1;
+    min-width: 0;
+    height: var(--field-height-bar);
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: 400 var(--text-14) / 1 var(--font-sans);
+  }
+
+  .add {
+    gap: var(--space-8);
+    width: auto;
+    padding: 0 var(--space-18);
+    font: 600 var(--text-15) / 1 var(--font-sans);
+  }
+
+  .addText {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
 }

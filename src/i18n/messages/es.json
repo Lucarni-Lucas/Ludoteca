@@ -602,17 +602,17 @@
   "nav": {
     "main": "Principal",
     "bar": "Secciones",
+    "logo": "Tukiteca, ir a Mis juegos",
     "sections": {
       "library": "Mis juegos",
       "check": "¿Lo tengo?",
       "import": "Importar",
       "subscriptions": "Suscripciones"
     },
-    "search": "Buscar en tu biblioteca",
-    "searchPlaceholder": "¿Lo tengo? Buscá un juego…",
+    "search": "Buscar un juego",
+    "searchPlaceholder": "Buscá un juego…",
     "addGame": "Agregar juego",
     "settings": "Ajustes",
-    "comingSoon": "Próximamente",
     "loadError": "No pudimos cargar tus datos. Probá de nuevo.",
     "retry": "Reintentar",
     "notFound": {
