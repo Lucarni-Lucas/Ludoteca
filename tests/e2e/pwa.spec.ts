@@ -21,7 +21,7 @@ test.use({ serviceWorkers: "allow" });
 const es = translator("es");
 const en = translator("en");
 
-const THEME_BACKGROUND = "#0f1512";
+const THEME_BACKGROUND = "#0f1213";
 /** `--warning`, el naranja de los avisos. */
 const WARNING_ORANGE = "rgb(255, 181, 77)";
 const HOURS_AGO = 2;

@@ -31,7 +31,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
     - en `StatusBadge.test.tsx`, los tres colores de §15: «Color de «Quiero jugarlo»» queda en `#ffb54d`, y el de «Backlog» y el del grupo, en `#b4beb6`;
     - nuevo, en el mismo archivo, «Estado propio de Sin empezar»: el color de un estado propio de Sin empezar (`statusColorFor("not_started", null)`) se ve `#b4beb6`;
     - «Color de un estado terminado» y «Color de «Lo probé»» pasan sin cambios;
-    - e2e nuevo en `navigation.spec.ts`, «Sistema en modo claro»: con `emulateMedia({ colorScheme: "light" })`, el fondo de Mis juegos es `rgb(15, 21, 18)`.
+    - e2e nuevo en `navigation.spec.ts`, «Sistema en modo claro»: con `emulateMedia({ colorScheme: "light" })`, el fondo de Mis juegos es `rgb(15, 18, 19)`.
   - Verificar: toda la suite de Vitest y `npx playwright test tests/e2e/navigation.spec.ts`.
 - [x] 1.2 Pasar los radios al sistema (§2), con un reemplazo mecánico en este orden:
   1. en los módulos, `var(--radius-md)` pasa a `var(--radius-sm)`;
@@ -66,7 +66,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
   - `Logo` pasa a `TukitecaIcon` con `APP_NAME`, y se borra `LogoIcon`.
   - Verificar: `npm run typecheck` y `npx vitest related src/components/layout/Logo.tsx --run` (los tests de quien usa el logo, sin cambios).
 - [x] 2.2 `app-icon.tsx` dibuja `TukitecaIcon` (§10): los «any» tal cual, y el «maskable» y el de iPhone sobre lima entero, con el dibujo en el círculo seguro. Además:
-  - `THEME_BACKGROUND` pasa a `#0f1512`;
+  - `THEME_BACKGROUND` pasa a `#0f1213`;
   - el manifest, la metadata y el título de iPhone usan `APP_NAME` de `shared/`;
   - `sw-push.ts` usa `APP_NAME` como título de respaldo.
 

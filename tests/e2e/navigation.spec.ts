@@ -121,7 +121,7 @@ test.describe("marco de Tukiteca", () => {
 
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
-    expect(background).toBe("rgb(15, 21, 18)");
+    expect(background).toBe("rgb(15, 18, 19)");
   });
 
   test("Título de una pantalla", async ({ page }) => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import manifest from "@/app/manifest";
 
-const THEME_BACKGROUND = "#0f1512";
+const THEME_BACKGROUND = "#0f1213";
 
 describe("manifest", () => {
   it("instala la app como Tukiteca, en su propia ventana y abriendo Mis juegos", () => {

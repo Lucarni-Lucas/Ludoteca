@@ -66,7 +66,7 @@ Las demás pantallas se siguen comparando con su `design/*.dc.html`, salvo en co
 
 | Nombres viejos | Pasan a | Qué cambia a la vista |
 |---|---|---|
-| `bg`, `surface`, `surface-raised`, `border`, `border-strong` | `var(--bg)`, `var(--surface)`, `var(--surface-raised)`, `var(--border)`, `var(--border-strong)` | De gris azulado a verde casi negro |
+| `bg`, `surface`, `surface-raised`, `border`, `border-strong` | `var(--bg)`, `var(--surface)`, `var(--surface-raised)`, `var(--border)`, `var(--border-strong)` | De gris azulado al gris casi negro de Selva de noche (opción B, 20 de diciembre) |
 | `border-subtle`, `border-row`, `notice-border` | `var(--border)` | El sistema tiene un solo borde suave |
 | `border-chip`, `border-chip-lost` | `var(--border-strong)` | — |
 | `text`, `text-strong`, `text-body` | `var(--text)` | — |
@@ -190,7 +190,7 @@ Cada link ocupa un cuarto del ancho y 64 px de alto. El contenido (`main`) deja 
 - **Íconos de la app instalada:** `app-icon.tsx` dibuja `TukitecaIcon`.
   - Los «any» (192 y 512) son el cuadrado lima redondeado del diseño, con las esquinas transparentes.
   - El «maskable» (512) y el de iPhone (180) llevan fondo lima entero (`#c8f25a`, el `--accent`), con el dibujo dentro del círculo seguro del 80 %. Android recorta su propia forma, e iPhone pinta de negro lo transparente.
-  - `THEME_BACKGROUND` pasa a `#0f1512` (`--bg`). La pestaña del navegador usa `/icon/192`, que Next enlaza solo.
+  - `THEME_BACKGROUND` pasa a `#0f1213` (`--bg`, opción B de Selva de noche). La pestaña del navegador usa `/icon/192`, que Next enlaza solo.
 - **Textos:** los del catálogo que nombran a la app pasan a «Tukiteca» (§16). `sw-push.ts` usa `APP_NAME` como título de respaldo. La etiqueta interna `ludoteca` de las notificaciones queda.
 - **Lo interno sigue diciendo Ludoteca, porque el código se llama así:**
   - el `Symbol` de `AppError`;
@@ -279,7 +279,7 @@ Sigue en `role="status"` y con los mismos textos, ahora dentro del bloque fijo d
 - `score-labels.spec.ts`, «Prender las etiquetas y Puntaje con etiqueta»: el link «Biblioteca» pasa a «Mis juegos».
 - `access.spec.ts`, «Mail no permitido» y «muestra el mismo mensaje cuando el rechazo viene del hook de Supabase»: lo que se ve sale del catálogo, y lo que manda el hook falso, de `EMAIL_NOT_ALLOWED_MESSAGE`.
 - `notices.spec.ts`, «Permiso negado».
-- `pwa.spec.ts`, «Instalar en Android» (el nombre, y el fondo `#0f1512` con el sí del 19) e «Instalar en iPhone».
+- `pwa.spec.ts`, «Instalar en Android» (el nombre, y el fondo `#0f1213` con el sí del 19) e «Instalar en iPhone».
 - `import.spec.ts`, «Biblioteca vacía»: en `/import` queda marcada la sección Importar, no el engranaje.
 - `score-slider.spec.ts` y `support/library.ts`: `isNarrow` pasa de `< 768` a `< 1024`.
 

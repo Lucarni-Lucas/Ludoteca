@@ -4,7 +4,7 @@ import { TukitecaIcon } from "@/components/art/TukitecaIcon";
 
 // El manifest y los íconos no leen variables de CSS: estos valores salen de src/styles/tokens.css.
 /** `--bg` */
-export const THEME_BACKGROUND = "#0f1512";
+export const THEME_BACKGROUND = "#0f1213";
 /** `--accent`: el fondo del cofre, que llena el ícono «maskable» y el de iPhone. */
 const ICON_BACKGROUND = "#c8f25a";
 
