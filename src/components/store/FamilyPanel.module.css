@@ -92,7 +92,7 @@
   font-size: var(--text-14);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .title {
     color: var(--color-text);
     font: 700 var(--text-18) / 1.2 var(--font-heading);

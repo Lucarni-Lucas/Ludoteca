@@ -30,7 +30,7 @@
 }
 
 /* Sin barra de secciones abajo. */
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .toast {
     bottom: var(--space-24);
   }

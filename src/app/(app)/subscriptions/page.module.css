@@ -56,7 +56,7 @@
   color: var(--color-text-muted);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .add {
     padding: 0 var(--space-16);
   }

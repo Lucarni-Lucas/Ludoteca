@@ -46,7 +46,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
 - [x] 1.3 Cambiar Space Grotesk por `Bricolage_Grotesque` (variable, con `axes: ["opsz"]`, subconjunto `latin`) en `app/layout.tsx`, con las variables `--font-display-face`, `--font-sans-face` y `--font-mono-face`. En `tokens.css`, sumar `--font-display`, `--font-sans` y `--font-mono`, y dejar `--font-heading` y `--font-body` como puente (§3). `PageHeader` pasa al estilo `page-title`: 40/44 desde 1024 px y 32/36 debajo.
   - Test e2e nuevo en `navigation.spec.ts`, «Título de una pantalla»: el título «Suscripciones» tiene una `font-family` que empieza por «Bricolage Grotesque».
   - Verificar: `npm run build` y `npx playwright test tests/e2e/navigation.spec.ts`.
-- [ ] 1.4 Pasar todos los cortes de 768 a 1024 px (§4): `min-width: 768px` pasa a `1024px`, y `max-width: 767px` a `1023px`, en los 49 archivos y en `globals.css`. El `Toast` queda arriba de la barra de abajo hasta 1024.
+- [x] 1.4 Pasar todos los cortes de 768 a 1024 px (§4): `min-width: 768px` pasa a `1024px`, y `max-width: 767px` a `1023px`, en los 49 archivos y en `globals.css`. El `Toast` queda arriba de la barra de abajo hasta 1024.
   - En `tests/e2e/score-slider.spec.ts` y `tests/e2e/support/library.ts`, `isNarrow` pasa a `< 1024` (§15).
   - Sumar a `docs/decisiones.md` §5 la fila «Corte entre celu y PC: 1024 px desde `10a` (antes 768)».
   - Verificar:

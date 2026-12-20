@@ -46,7 +46,7 @@
   font-size: var(--text-14);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .card {
     flex-direction: row;
     flex-wrap: wrap;

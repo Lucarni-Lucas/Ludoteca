@@ -69,7 +69,7 @@
   color: var(--color-text);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .fields {
     gap: var(--space-8);
   }

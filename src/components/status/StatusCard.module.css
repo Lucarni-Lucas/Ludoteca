@@ -55,7 +55,7 @@
   color: var(--color-text-soft);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .section {
     gap: var(--space-14);
     padding: var(--space-20);

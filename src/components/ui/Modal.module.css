@@ -87,7 +87,7 @@
   background: var(--color-sheet-bar);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .content,
   .fullScreen {
     top: 50%;

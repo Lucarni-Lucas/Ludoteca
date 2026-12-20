@@ -96,7 +96,7 @@
   letter-spacing: 0.06em;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .item {
     contain-intrinsic-size: auto 340px;
   }

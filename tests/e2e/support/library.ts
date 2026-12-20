@@ -50,9 +50,9 @@ export async function addCopy(page: Page, gamePath: string, store: string, kind:
   await expect(dialog).toBeHidden();
 }
 
-/** En el celu el formulario vive en su propia ruta; desde 768 px está al lado de la búsqueda. */
+/** En el celu el formulario vive en su propia ruta; desde 1024 px está al lado de la búsqueda. */
 export async function openManualForm(page: Page): Promise<void> {
-  const isNarrow = (page.viewportSize()?.width ?? 0) < 768;
+  const isNarrow = (page.viewportSize()?.width ?? 0) < 1024;
   await page.goto(isNarrow ? "/add/manual" : "/add");
 }
 

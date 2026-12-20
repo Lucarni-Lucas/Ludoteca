@@ -239,6 +239,7 @@ import_entry        un juego a revisar por cada juego de IGDB (o por fila que no
 | Filtros en PC | Todos permiten elegir varias opciones, y se suma el rango de puntaje (como en el celu). |
 | Estadísticas | Oculta en el menú hasta que exista. |
 | Celu | Se agrega un acceso a Ajustes. |
+| Corte entre celu y PC (desde `10a`) | 1024 px en toda la app (antes 768): debajo, las barras del celu y el armado del celu, también en una tablet; desde ahí, la PC. Un solo corte, para que las barras y las pantallas cambien juntas y las zonas táctiles de 44 px valgan donde está la barra de abajo. |
 | Revisión de importación | Pantalla nueva, diseñada en `04-importacion`: `design/Escritorio-Importar.dc.html` y `design/Movil-Importar.dc.html`. Se llega desde la biblioteca vacía y, desde `10a-marco`, desde la sección Importar de la navegación (antes, desde Ajustes). |
 | GOG y Microsoft Store | No se sincronizan solas en la v1 (el diseño las mostraba como sincronizadas). GOG entra por la importación de Playnite; Microsoft Store se carga a mano. |
 | Tiendas (desde `05`) | Cuentan solo los juegos visibles: una tienda está en «Importadas o a mano» si tiene al menos un juego que no está oculto. «Sin conectar» son las tiendas conocidas sin juegos visibles, salvo Game Pass, que se maneja en Suscripciones; se muestran como lista, sin acción. Una tienda propia sin juegos visibles no aparece. La sección «Avisos» del diseño no va en Tiendas: los avisos se configuran en Ajustes › Avisos (`09`). |

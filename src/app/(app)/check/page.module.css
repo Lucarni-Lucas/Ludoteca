@@ -118,7 +118,7 @@
 }
 
 /* Escritorio-LoTengo.dc.html */
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .page {
     width: 100%;
     max-width: var(--check-max-width);

@@ -48,7 +48,7 @@
 }
 
 /* Escritorio-LoTengo.dc.html: los botones en fila, del ancho de su texto. */
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .panel {
     align-items: flex-start;
     gap: var(--space-14);

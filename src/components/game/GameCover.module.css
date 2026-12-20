@@ -91,7 +91,7 @@
   font-size: var(--text-22);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .check {
     width: var(--cover-check-width);
     height: var(--cover-check-height);

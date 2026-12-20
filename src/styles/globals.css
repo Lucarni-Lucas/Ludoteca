@@ -19,7 +19,7 @@ body {
 }
 
 /* El interlineado de los diseños de celu es más cerrado que el de los de PC. */
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   body {
     line-height: 1.5;
   }

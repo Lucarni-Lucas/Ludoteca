@@ -3,7 +3,7 @@
   flex-direction: column;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-card-min), 100%), 1fr));

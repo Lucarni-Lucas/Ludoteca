@@ -124,7 +124,7 @@
   font: 700 var(--text-24) / 1.1 var(--font-heading);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .page {
     /* El lienzo de esta pantalla arranca 12 px más arriba que el margen general. */
     margin-top: calc(var(--space-24) - var(--space-36));

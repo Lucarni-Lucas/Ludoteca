@@ -10,7 +10,7 @@
   border-top: 1px solid var(--color-border-subtle);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .bar {
     display: none;
   }
