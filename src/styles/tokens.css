@@ -175,10 +175,13 @@
   --color-cover-5-bg: var(--cover-5-bg);
   --color-cover-5-fg: var(--cover-5-fg);
 
-  /* Tipografías: las variables --font-*-face las define next/font en el layout */
-  --font-heading: var(--font-heading-face), "Helvetica Neue", Arial, sans-serif;
-  --font-body: var(--font-body-face), system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Tipografías del sistema: las variables --font-*-face las define next/font en el layout */
+  --font-display: var(--font-display-face), "Inter", system-ui, sans-serif;
+  --font-sans: var(--font-sans-face), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, monospace;
+  /* Puente hasta 10d */
+  --font-heading: var(--font-display);
+  --font-body: var(--font-sans);
 
   --text-10: 10px;
   --text-10-5: 10.5px;
@@ -267,7 +270,9 @@
   --settings-nav-max-width: 260px;
   --header-search-max-width: 420px;
   --logo-mark-size: 32px;
-  --field-height: 46px;
+  /* Del sistema: los campos, y los de adentro de una barra de PC */
+  --field-height: 44px;
+  --field-height-bar: 40px;
   --field-height-mobile: 48px;
   --bar-button-height: 52px;
   --score-button-size: 48px;

@@ -43,7 +43,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
   - `npm run lint` y `npm run build`;
   - `npx playwright test tests/e2e/accessibility.spec.ts`;
   - mirar Mis juegos, la ficha y una ventana en 390 y en 1440 px.
-- [ ] 1.3 Cambiar Space Grotesk por `Bricolage_Grotesque` (variable, con `axes: ["opsz"]`, subconjunto `latin`) en `app/layout.tsx`, con las variables `--font-display-face`, `--font-sans-face` y `--font-mono-face`. En `tokens.css`, sumar `--font-display`, `--font-sans` y `--font-mono`, y dejar `--font-heading` y `--font-body` como puente (§3). `PageHeader` pasa al estilo `page-title`: 40/44 desde 1024 px y 32/36 debajo.
+- [x] 1.3 Cambiar Space Grotesk por `Bricolage_Grotesque` (variable, con `axes: ["opsz"]`, subconjunto `latin`) en `app/layout.tsx`, con las variables `--font-display-face`, `--font-sans-face` y `--font-mono-face`. En `tokens.css`, sumar `--font-display`, `--font-sans` y `--font-mono`, y dejar `--font-heading` y `--font-body` como puente (§3). `PageHeader` pasa al estilo `page-title`: 40/44 desde 1024 px y 32/36 debajo.
   - Test e2e nuevo en `navigation.spec.ts`, «Título de una pantalla»: el título «Suscripciones» tiene una `font-family` que empieza por «Bricolage Grotesque».
   - Verificar: `npm run build` y `npx playwright test tests/e2e/navigation.spec.ts`.
 - [ ] 1.4 Pasar todos los cortes de 768 a 1024 px (§4): `min-width: 768px` pasa a `1024px`, y `max-width: 767px` a `1023px`, en los 49 archivos y en `globals.css`. El `Toast` queda arriba de la barra de abajo hasta 1024.

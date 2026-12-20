@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+import { translator } from "./support/i18n.ts";
 import { signIn, signInButton } from "./support/session.ts";
+
+const es = translator("es");
 
 const WIDE_SECTIONS = [
   { label: "Biblioteca", heading: "Tu biblioteca" },
@@ -103,5 +106,14 @@ test.describe("marco de Tukiteca", () => {
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
     expect(background).toBe("rgb(15, 21, 18)");
+  });
+
+  test("Título de una pantalla", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/subscriptions");
+
+    const fontFamily = await page.getByRole("heading", { level: 1, name: es("subscriptions.title") }).evaluate((title) => getComputedStyle(title).fontFamily);
+
+    expect(fontFamily).toMatch(/^"?Bricolage Grotesque/);
   });
 });
