@@ -109,7 +109,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
     - en `import.spec.ts`, «Desde la navegación» (`@desktop`): Importar en la barra de arriba abre Importar marcada.
 
   Verificar: `npx vitest related src/components/layout/sections.ts src/components/layout/BottomNav.tsx src/components/layout/PageHeader.tsx --run` y `npx playwright test tests/e2e/navigation.spec.ts tests/e2e/import.spec.ts tests/e2e/score-labels.spec.ts`.
-- [ ] 3.2 `SettingsNav` ofrece «Tiendas» (`/stores`) en el lugar de «Importar», con `settings.stores` en el lugar de `settings.import`. Importar deja de pasar `settingsActive`.
+- [x] 3.2 `SettingsNav` ofrece «Tiendas» (`/stores`) en el lugar de «Importar», con `settings.stores` en el lugar de `settings.import`. Importar deja de pasar `settingsActive`.
   - Tests:
     - en `SettingsNav.test.tsx`, el test de la lista pasa a llamarse «Menú de Ajustes»: «Estados y motivos», «Avisos», «Cuenta» y «Tiendas», sin «Importar»;
     - e2e nuevo en `settings.spec.ts`, «Llegar a Tiendas»: Ajustes, después «Tiendas», muestra Tiendas.

@@ -104,7 +104,7 @@ export function ImportScreen({ initial, expired, statuses, avatarInitial, focusS
   return (
     <div className={styles.page}>
       <div>
-        <PageHeader title={t("import.title")} avatarInitial={avatarInitial} settingsActive />
+        <PageHeader title={t("import.title")} avatarInitial={avatarInitial} />
         <p className={styles.description}>
           <span className={styles.narrowOnly}>{t("import.descriptionShort")}</span>
           <span className={styles.wideOnly}>{t("import.description")}</span>

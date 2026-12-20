@@ -62,3 +62,15 @@ test.describe("idioma en Ajustes", { tag: "@i18n" }, () => {
     await phone.close();
   });
 });
+
+test.describe("Tiendas en Ajustes", () => {
+  test("Llegar a Tiendas", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/settings/account");
+
+    await page.getByRole("navigation", { name: es("settings.nav") }).getByRole("link", { name: es("settings.stores") }).click();
+
+    await page.waitForURL("**/stores");
+    await expect(page.getByRole("heading", { level: 1, name: es("stores.title") })).toBeVisible();
+  });
+});

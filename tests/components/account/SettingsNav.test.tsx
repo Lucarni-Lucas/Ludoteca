@@ -14,15 +14,15 @@ describe("SettingsNav", () => {
     navigation.pathname = "/settings/account";
   });
 
-  it("ofrece Cuenta, marcada como actual, e Importar", () => {
-    const names = ["Estados y motivos", "Avisos", "Cuenta", "Importar"];
+  it("Menú de Ajustes", () => {
+    const names = ["Estados y motivos", "Avisos", "Cuenta", "Tiendas"];
 
     renderWithIntl(<SettingsNav />);
 
     expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(names);
     expect(screen.getByRole("link", { name: "Cuenta" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Importar" })).toHaveAttribute("href", "/import");
-    expect(screen.getByRole("link", { name: "Importar" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Tiendas" })).toHaveAttribute("href", "/stores");
+    expect(screen.getByRole("link", { name: "Tiendas" })).not.toHaveAttribute("aria-current");
   });
 
   it("en Estados y motivos marca esa opción como actual", () => {
