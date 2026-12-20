@@ -17,7 +17,7 @@
       "title": "Instalar la app",
       "button": "Instalar la app",
       "iosSteps": "En Safari, tocá Compartir y después «Agregar a inicio».",
-      "unsupported": "Ludoteca se instala desde Chrome o Edge, en Android y en la PC, y desde Safari en iPhone. Si ya la instalaste, abrila desde su ícono."
+      "unsupported": "Tukiteca se instala desde Chrome o Edge, en Android y en la PC, y desde Safari en iPhone. Si ya la instalaste, abrila desde su ícono."
     },
     "language": {
       "title": "Idioma",
@@ -88,7 +88,7 @@
     "IGDB_RATE_LIMIT": "IGDB está recibiendo muchas consultas. Probá en unos segundos.",
     "IGDB_TIMEOUT": "IGDB tardó demasiado en responder. Probá de nuevo.",
     "COVER_UPLOAD_FAILED": "No pudimos subir la imagen. Probá de nuevo.",
-    "EMAIL_NOT_ALLOWED": "Esta cuenta no tiene acceso a Ludoteca",
+    "EMAIL_NOT_ALLOWED": "Esta cuenta no tiene acceso a Tukiteca.",
     "SIGN_IN_FAILED": "No pudimos iniciar sesión. Probá de nuevo.",
     "SIGN_OUT_FAILED": "No pudimos cerrar la sesión. Probá de nuevo.",
     "COPY_NOT_FOUND": "No encontramos esa copia.",
@@ -157,7 +157,7 @@
     "COPY_NOT_SUBSCRIPTION": "Solo una copia de tipo Suscripción se vincula a una suscripción.",
     "COPY_NOT_LINKABLE": "Alguna de esas copias ya está vinculada o ya no la tenés.",
     "NOTICE_DAYS_OUT_OF_RANGE": "Los días de aviso van de {min} a {max}",
-    "PUSH_ENDPOINT_NOT_ALLOWED": "Este navegador usa un servicio de notificaciones que Ludoteca no conoce.",
+    "PUSH_ENDPOINT_NOT_ALLOWED": "Este navegador usa un servicio de notificaciones que Tukiteca no conoce.",
     "PUSH_DEVICE_NOT_FOUND": "Este dispositivo no tiene los avisos activados.",
     "PUSH_NOT_CONFIGURED": "Los avisos todavía no están configurados en esta app.",
     "PUSH_SUBSCRIPTION_GONE": "Este dispositivo ya no recibe avisos. Volvé a activarlos.",
@@ -594,7 +594,7 @@
     }
   },
   "login": {
-    "pageTitle": "Ingresar · Ludoteca",
+    "pageTitle": "Ingresar · Tukiteca",
     "title": "Ingresá a tu biblioteca",
     "text": "Tus juegos, tus tiendas y tus suscripciones, en un solo lugar.",
     "signIn": "Ingresar con Google",
@@ -1098,7 +1098,7 @@
       "offline": "Esta pantalla necesita conexión. Cuando vuelva, se actualiza sola.",
       "slow": "No pudimos cargar esta pantalla. Volvemos a intentar en unos segundos."
     },
-    "noData": "No hay datos de tu biblioteca en este dispositivo. Para usar Ludoteca sin conexión, abrila una vez con conexión.",
+    "noData": "No hay datos de tu biblioteca en este dispositivo. Para usar Tukiteca sin conexión, abrila una vez con conexión.",
     "detailMissing": "El diario y la reseña de este juego no están guardados en este dispositivo. Para verlos sin conexión, abrí la ficha una vez con conexión."
   },
   "score": {
@@ -1130,7 +1130,7 @@
       "body": "Tocá para verlo en Epic"
     },
     "test": {
-      "title": "Las notificaciones de Ludoteca andan",
+      "title": "Las notificaciones de Tukiteca andan",
       "body": "Así te van a llegar los avisos de cobros, vencimientos y juegos gratis."
     }
   },
@@ -1236,7 +1236,7 @@
       "iosInstall": "En iPhone, las notificaciones solo funcionan con la app instalada.",
       "installLink": "Instalar la app",
       "unsupported": "Este navegador no permite notificaciones. Probá con otro o instalá la app.",
-      "denied": "Bloqueaste las notificaciones de Ludoteca. Para recibir avisos, permitilas para este sitio desde la configuración del navegador.",
+      "denied": "Bloqueaste las notificaciones de Tukiteca. Para recibir avisos, permitilas para este sitio desde la configuración del navegador.",
       "activate": "Recibir avisos en este dispositivo",
       "on": "Este dispositivo recibe los avisos",
       "test": "Mandar una de prueba",
@@ -1247,7 +1247,7 @@
       "deniedNow": "No diste permiso para las notificaciones",
       "failed": "No pudimos activar los avisos en este dispositivo. Probá de nuevo.",
       "notReady": "El navegador no pudo preparar los avisos en este dispositivo. Recargá la página y probá de nuevo.",
-      "keyRejected": "Los avisos no están bien configurados en Ludoteca, así que no se pueden activar. No es un problema de tu dispositivo.",
+      "keyRejected": "Los avisos no están bien configurados en Tukiteca, así que no se pueden activar. No es un problema de tu dispositivo.",
       "serviceFailed": "Falló el servicio de notificaciones del navegador. Probá de nuevo en un rato o con otro navegador.",
       "deactivateFailed": "No pudimos dejar de mandarte avisos a este dispositivo. Probá de nuevo.",
       "testFailed": "No pudimos mandar la notificación de prueba. Probá de nuevo."

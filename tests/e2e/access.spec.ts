@@ -1,9 +1,14 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { EMAIL_NOT_ALLOWED_MESSAGE } from "../../src/model/account/errors.ts";
+
 import { ALLOWED_ACCOUNT, OTHER_ACCOUNT } from "./support/constants.ts";
+import { translator } from "./support/i18n.ts";
 import { chooseGoogleAccount, signIn, signInButton } from "./support/session.ts";
 
-const NOT_ALLOWED_MESSAGE = "Esta cuenta no tiene acceso a Ludoteca";
+const es = translator("es");
+// Lo que ve el usuario sale del catálogo; el hook de Supabase devuelve su propia marca, que no se muestra.
+const NOT_ALLOWED_MESSAGE = es("errors.EMAIL_NOT_ALLOWED");
 const PROTECTED_PATHS = ["/", "/library", "/check", "/subscriptions", "/stores", "/add", "/settings/account", "/games/1"];
 
 // Next agrega su propio role="alert" para anunciar los cambios de ruta: hay que filtrar por el texto.
@@ -61,7 +66,7 @@ test.describe("acceso", () => {
   });
 
   test("muestra el mismo mensaje cuando el rechazo viene del hook de Supabase", async ({ page }) => {
-    await chooseGoogleAccount({ ...OTHER_ACCOUNT, rejectWith: NOT_ALLOWED_MESSAGE });
+    await chooseGoogleAccount({ ...OTHER_ACCOUNT, rejectWith: EMAIL_NOT_ALLOWED_MESSAGE });
     await page.goto("/login");
 
     await signInButton(page).click();

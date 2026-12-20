@@ -80,7 +80,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
   - `npm run build` y abrir `/icon/192`, `/icon/maskable` y `/apple-icon`;
   - `npx vitest related src/app/app-icon.tsx src/app/sw-push.ts src/app/manifest.ts --run`;
   - `npx playwright test tests/e2e/pwa.spec.ts`.
-- [ ] 2.3 Pasar a «Tukiteca» los textos del catálogo que nombran a la app (§16): `errors.EMAIL_NOT_ALLOWED` con punto final, `errors.PUSH_ENDPOINT_NOT_ALLOWED`, `settings.install.unsupported`, `offline.noData`, `notices.test.title`, `noticeSettings.device.denied` y `keyRejected`. `EMAIL_NOT_ALLOWED_MESSAGE` queda como está (§10).
+- [x] 2.3 Pasar a «Tukiteca» los textos del catálogo que nombran a la app (§16): `errors.EMAIL_NOT_ALLOWED` con punto final, `errors.PUSH_ENDPOINT_NOT_ALLOWED`, `settings.install.unsupported`, `offline.noData`, `notices.test.title`, `noticeSettings.device.denied` y `keyRejected`. `EMAIL_NOT_ALLOWED_MESSAGE` queda como está (§10).
   - Tests:
     - en `InstallSection.test.tsx`, el test pasa a llamarse «Texto que nombra a la app»;
     - `notices-screen.test.tsx`, `offline-app.test.tsx` y `notice-texts.test.ts`;

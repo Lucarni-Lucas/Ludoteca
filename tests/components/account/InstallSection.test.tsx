@@ -8,7 +8,7 @@ import { renderWithIntl } from "../../i18n/render-with-intl";
 
 const IOS_STEPS = "En Safari, tocá Compartir y después «Agregar a inicio».";
 const UNSUPPORTED =
-  "Ludoteca se instala desde Chrome o Edge, en Android y en la PC, y desde Safari en iPhone. Si ya la instalaste, abrila desde su ícono.";
+  "Tukiteca se instala desde Chrome o Edge, en Android y en la PC, y desde Safari en iPhone. Si ya la instalaste, abrila desde su ícono.";
 
 describe("InstallSection", () => {
   it("Instalar desde Ajustes: el botón abre la instalación del navegador", async () => {
@@ -33,7 +33,7 @@ describe("InstallSection", () => {
     expect(screen.queryByRole("heading", { name: "Instalar la app" })).not.toBeInTheDocument();
   });
 
-  it("sin evento ni iPhone dice en qué navegadores se instala", () => {
+  it("Texto que nombra a la app", () => {
     renderWithIntl(<InstallSection option="unsupported" onInstall={vi.fn()} />);
 
     expect(screen.getByText(UNSUPPORTED)).toBeInTheDocument();
