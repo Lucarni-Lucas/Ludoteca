@@ -52,7 +52,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
   - Verificar:
     - `grep -rnE "768px|767px" src` no da nada;
     - `npx playwright test tests/e2e/add.spec.ts tests/e2e/score-slider.spec.ts tests/e2e/library.spec.ts tests/e2e/accessibility.spec.ts`.
-- [ ] 1.5 Sumar las reglas de pantalla a `globals.css` (§12): barras de desplazamiento ocultas, `text-wrap: balance` en los títulos, `text-wrap: pretty` en los párrafos, y campos de 16 px debajo de 1024 con el `!important` comentado.
+- [x] 1.5 Sumar las reglas de pantalla a `globals.css` (§12): barras de desplazamiento ocultas, `text-wrap: balance` en los títulos, `text-wrap: pretty` en los párrafos, y campos de 16 px debajo de 1024 con el `!important` comentado.
   - Sumar a `tests/e2e/support/db-server.mts` la ruta que carga N juegos a mano para una cuenta, y a `tests/e2e/support/` el helper `seedLibrary(page, count)` (§15).
   - Tests e2e nuevos en `navigation.spec.ts`:
     - «Mis juegos con muchos juegos» (`@desktop`): con 214 juegos, `scrollbar-width` es `none`, `clientWidth` es igual a `innerWidth`, y la rueda del mouse baja la página;

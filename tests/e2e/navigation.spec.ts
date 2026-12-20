@@ -1,9 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 import { translator } from "./support/i18n.ts";
-import { signIn, signInButton } from "./support/session.ts";
+import { seedLibrary } from "./support/library.ts";
+import { signIn, signInAsNewAccount, signInButton } from "./support/session.ts";
 
 const es = translator("es");
+const MANY_GAMES = 214;
+const MOUSE_WHEEL_PX = 600;
+const MOBILE_FIELD_FONT_SIZE = "16px";
 
 const WIDE_SECTIONS = [
   { label: "Biblioteca", heading: "Tu biblioteca" },
@@ -115,5 +119,30 @@ test.describe("marco de Tukiteca", () => {
     const fontFamily = await page.getByRole("heading", { level: 1, name: es("subscriptions.title") }).evaluate((title) => getComputedStyle(title).fontFamily);
 
     expect(fontFamily).toMatch(/^"?Bricolage Grotesque/);
+  });
+
+  test("Mis juegos con muchos juegos", { tag: "@desktop" }, async ({ page }) => {
+    const account = await signInAsNewAccount(page);
+    await seedLibrary(page, account, MANY_GAMES);
+    const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+    await page.mouse.move(viewport.width / 2, viewport.height / 2);
+
+    await page.mouse.wheel(0, MOUSE_WHEEL_PX);
+
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    const scrollbar = await page.evaluate(() => ({
+      scrollbarWidth: getComputedStyle(document.documentElement).scrollbarWidth,
+      gutter: window.innerWidth - document.documentElement.clientWidth,
+    }));
+    expect(scrollbar).toEqual({ scrollbarWidth: "none", gutter: 0 });
+  });
+
+  test("Buscador del celu", { tag: "@mobile" }, async ({ page }) => {
+    await signIn(page);
+    await page.goto("/check");
+
+    const fontSize = await page.getByRole("searchbox", { name: es("check.searchLabel") }).evaluate((field) => getComputedStyle(field).fontSize);
+
+    expect(fontSize).toBe(MOBILE_FIELD_FONT_SIZE);
   });
 });

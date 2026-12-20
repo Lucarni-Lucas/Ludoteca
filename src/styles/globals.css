@@ -48,3 +48,37 @@ input::placeholder {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+
+/* Ninguna barra de desplazamiento a la vista: lo que se desliza se sigue deslizando con la rueda, el dedo y el teclado. */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sin palabra suelta en el último renglón. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/*
+ * Con menos de 16 px, el iPhone agranda la pantalla al tocar un campo. Las clases de los módulos ponen 13 a 15 px y le
+ * ganan a un selector de elemento: el !important es la única forma de que valga en todas las pantallas sin tocar cada
+ * una, y es el único de la app (10a design.md §12).
+ */
+@media (max-width: 1023px) {
+  input,
+  select,
+  textarea {
+    font-size: var(--text-16) !important;
+  }
+}

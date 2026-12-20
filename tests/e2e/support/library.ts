@@ -1,4 +1,6 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page, request as playwrightRequest } from "@playwright/test";
+
+import { DB_CONTROL_URL, SEED_LIBRARY_PATH } from "./constants.ts";
 
 export function searchBox(page: Page): Locator {
   return page.getByRole("searchbox", { name: "Buscar juego" });
@@ -69,4 +71,14 @@ export async function addManualGame(page: Page, title: string): Promise<string> 
   await page.getByRole("link", { name: `Ver la ficha de ${title}` }).click();
   await page.waitForURL("**/games/**");
   return new URL(page.url()).pathname;
+}
+
+/** Carga `count` juegos a mano en Backlog para la cuenta, que ya tiene que haber entrado, y recarga Mis juegos. */
+export async function seedLibrary(page: Page, account: Readonly<{ email: string }>, count: number): Promise<void> {
+  const context = await playwrightRequest.newContext();
+  const query = `email=${encodeURIComponent(account.email)}&count=${count}`;
+  const response = await context.post(`${DB_CONTROL_URL}${SEED_LIBRARY_PATH}?${query}`);
+  expect(response.ok()).toBe(true);
+  await context.dispose();
+  await page.goto("/library");
 }
