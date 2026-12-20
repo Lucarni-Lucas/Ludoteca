@@ -168,7 +168,7 @@ Comparar cada paso con `PC-MisJuegos.html` y `Celu-MisJuegos.html` (la barra), c
 
 ## 5. Las pantallas del marco
 
-- [ ] 5.1 La entrada (§11): el logo arriba sin link, y `LoginCard` rearmado con la llave, el título «Ingresá a Tukiteca» (`login.title` y `login.pageTitle`), el texto, el aviso con el triángulo arriba del botón, y el botón.
+- [x] 5.1 La entrada (§11): el logo arriba sin link, y `LoginCard` rearmado con la llave, el título «Ingresá a Tukiteca» (`login.title` y `login.pageTitle`), el texto, el aviso con el triángulo arriba del botón, y el botón.
   - Tests:
     - los de `LoginCard.test.tsx` pasan sin cambios;
     - e2e en `access.spec.ts`: «Entrada en el celu» (`@mobile`: la llave, los textos y el botón, sin barras) y «Cuenta sin acceso» (el aviso queda arriba del botón);

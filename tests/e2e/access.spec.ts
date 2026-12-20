@@ -3,10 +3,11 @@ import { expect, type Page, test } from "@playwright/test";
 import { EMAIL_NOT_ALLOWED_MESSAGE } from "../../src/model/account/errors.ts";
 
 import { ALLOWED_ACCOUNT, OTHER_ACCOUNT } from "./support/constants.ts";
-import { translator } from "./support/i18n.ts";
+import { expectNoSpanish, translator } from "./support/i18n.ts";
 import { chooseGoogleAccount, signIn, signInButton } from "./support/session.ts";
 
 const es = translator("es");
+const en = translator("en");
 // Lo que ve el usuario sale del catálogo; el hook de Supabase devuelve su propia marca, que no se muestra.
 const NOT_ALLOWED_MESSAGE = es("errors.EMAIL_NOT_ALLOWED");
 const PROTECTED_PATHS = ["/", "/library", "/check", "/subscriptions", "/stores", "/add", "/settings/account", "/games/1"];
@@ -88,5 +89,39 @@ test.describe("acceso", () => {
     await page.goto("/no-existe");
 
     await expect(page.getByRole("heading", { name: "No encontramos esa pantalla" })).toBeVisible();
+  });
+});
+
+test.describe("pantalla de entrada", () => {
+  test("Entrada en el celu", { tag: "@mobile" }, async ({ page }) => {
+    await page.goto("/login");
+
+    await expect(page.getByRole("heading", { level: 1, name: es("login.title") })).toBeVisible();
+    await expect(page.getByText(es("login.text"))).toBeVisible();
+    await expect(page.locator("main svg").first()).toBeVisible();
+    await expect(signInButton(page)).toBeVisible();
+    await expect(page.getByRole("navigation")).toHaveCount(0);
+  });
+
+  test("Cuenta sin acceso", async ({ page }) => {
+    await chooseGoogleAccount(OTHER_ACCOUNT);
+    await page.goto("/login");
+
+    await signInButton(page).click();
+
+    await expect(rejectionAlert(page)).toBeVisible();
+    const alertBox = await rejectionAlert(page).boundingBox();
+    const buttonBox = await signInButton(page).boundingBox();
+    expect(alertBox?.y ?? Infinity).toBeLessThan(buttonBox?.y ?? 0);
+  });
+});
+
+test.describe("pantalla de entrada en inglés", { tag: "@i18n" }, () => {
+  test("la entrada en inglés", async ({ page }) => {
+    await page.goto("/login");
+
+    await expect(page.getByRole("heading", { level: 1, name: en("login.title") })).toBeVisible();
+    await expect(page.getByRole("button", { name: en("login.signIn") })).toBeVisible();
+    await expectNoSpanish(page, "la entrada");
   });
 });

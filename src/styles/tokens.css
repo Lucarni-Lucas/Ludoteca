@@ -272,6 +272,11 @@
   --content-max-width: 1360px;
   --page-gutter: clamp(16px, 4vw, 40px);
   --login-card-width: 400px;
+  /* La pantalla de entrada (PC-Entrada.html y Celu-Entrada.html) */
+  --login-content-width: 480px;
+  --login-art-size: 104px;
+  --login-art-size-wide: 120px;
+  --login-button-height: 48px;
   --settings-nav-max-width: 260px;
   --header-search-width: 300px;
   /* Las barras del marco (Celu-MisJuegos.html y PC-MisJuegos.html) */

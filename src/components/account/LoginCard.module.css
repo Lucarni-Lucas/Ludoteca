@@ -1,46 +1,86 @@
 .card {
   width: 100%;
-  max-width: var(--login-card-width);
+  max-width: var(--login-content-width);
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
-  padding: var(--space-28);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  align-items: center;
+  text-align: center;
+}
+
+.art {
+  display: flex;
+  margin-bottom: var(--space-16);
+}
+
+.art svg {
+  width: var(--login-art-size);
+  height: var(--login-art-size);
 }
 
 .title {
-  margin: var(--space-8) 0 0;
-  font: 700 var(--text-26) / 1.15 var(--font-heading);
+  margin: 0;
+  font: 700 var(--text-32) / 1.125 var(--font-display);
+  letter-spacing: var(--tracking-brand);
 }
 
 .text {
-  margin: 0;
-  color: var(--color-text-muted);
+  margin: var(--space-12) 0 0;
+  color: var(--text-soft);
+  font: 400 var(--text-15) / 1.47 var(--font-sans);
 }
 
 .error {
-  margin: 0;
+  width: 100%;
+  margin: var(--space-24) 0 0;
   padding: var(--space-12) var(--space-14);
+  display: flex;
+  gap: var(--space-10);
+  align-items: flex-start;
   border-radius: var(--radius-sm);
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
-  font-size: var(--text-14);
+  background: var(--danger-bg);
+  color: var(--text);
+  text-align: left;
+  font: 400 var(--text-14) / 1.43 var(--font-sans);
+}
+
+.errorIcon {
+  display: inline-flex;
+  flex: none;
+  margin-top: 2px;
+  color: var(--danger);
 }
 
 .button {
-  min-height: var(--touch-target);
-  padding: 0 var(--space-16);
+  width: 100%;
+  max-width: var(--login-card-width);
+  height: var(--login-button-height);
+  margin-top: var(--space-32);
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font: 600 var(--text-14) / 1 var(--font-body);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 var(--text-15) / 1 var(--font-sans);
   cursor: pointer;
+}
+
+/* Con el aviso, el botón queda más cerca: el aviso ya separa del texto (Celu-Entrada.html). */
+.error + .button {
+  margin-top: var(--space-16);
 }
 
 .button:disabled {
   opacity: 0.7;
   cursor: progress;
+}
+
+@media (min-width: 1024px) {
+  .art svg {
+    width: var(--login-art-size-wide);
+    height: var(--login-art-size-wide);
+  }
+
+  .title {
+    font-size: var(--text-40);
+    line-height: 1.1;
+  }
 }
