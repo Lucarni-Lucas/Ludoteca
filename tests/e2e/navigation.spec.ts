@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 import { APP_NAME } from "../../src/shared/app-name.ts";
-import { translator } from "./support/i18n.ts";
+import { expectNoHorizontalScroll, expectNoSpanish, switchToEnglish, translator } from "./support/i18n.ts";
 import { addFromIgdb, seedLibrary } from "./support/library.ts";
 import { signIn, signInAsNewAccount, signInButton } from "./support/session.ts";
 
 const es = translator("es");
+const en = translator("en");
 const MANY_GAMES = 214;
 const MOUSE_WHEEL_PX = 600;
 const MOBILE_FIELD_FONT_SIZE = "16px";
@@ -295,5 +296,26 @@ test.describe("marco de Tukiteca", () => {
     expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);
     await expect(page.getByRole("navigation", { name: es("nav.bar") })).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("heading", { level: 1, name: es("library.title") })).not.toBeInViewport();
+  });
+});
+
+test.describe("el marco en inglés", { tag: "@i18n" }, () => {
+  // Ingresa con el navegador en español: así lo que se ve en inglés sale de la elección en Ajustes.
+  test.use({ locale: "es-AR" });
+
+  test("las barras en inglés", async ({ page }) => {
+    await signInAsNewAccount(page);
+    await switchToEnglish(page);
+
+    await page.goto("/library");
+
+    const sections = page.getByRole("navigation", { name: new RegExp(`^(${en("nav.main")}|${en("nav.bar")})$`) }).filter({ visible: true });
+    for (const name of [en("nav.sections.library"), en("nav.sections.check"), en("nav.sections.import"), en("nav.sections.subscriptions")]) {
+      await expect(sections.getByRole("link", { name })).toBeVisible();
+    }
+    await expect(page.getByRole("link", { name: en("nav.logo") })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: en("library.title") })).toBeVisible();
+    await expectNoSpanish(page, "las barras");
+    await expectNoHorizontalScroll(page, "las barras");
   });
 });

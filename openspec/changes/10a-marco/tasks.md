@@ -159,7 +159,7 @@ Comparar cada paso con `PC-MisJuegos.html` y `Celu-MisJuegos.html` (la barra), c
     - en `pwa.spec.ts`, «Aviso sin conexión»: el ícono de la franja es `rgb(255, 181, 77)` y la franja queda arriba de la barra;
     - «Botón chico» y «Pantalla angosta» pasan sin cambios.
   - Verificar: `npx playwright test tests/e2e/navigation.spec.ts tests/e2e/pwa.spec.ts tests/e2e/accessibility.spec.ts`, y comparar con el diseño en 390, 900 y 1440 px.
-- [ ] 4.5 Las barras en inglés: e2e nuevo con `@i18n` en `navigation.spec.ts` que recorre Mis juegos con la cuenta en inglés y verifica:
+- [x] 4.5 Las barras en inglés: e2e nuevo con `@i18n` en `navigation.spec.ts` que recorre Mis juegos con la cuenta en inglés y verifica:
   - «My games», «Do I have it?», «Import» y «Subscriptions»;
   - el logo «Tukiteca, go to My games»;
   - `expectNoSpanish` y `expectNoHorizontalScroll`.
