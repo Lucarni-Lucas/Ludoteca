@@ -270,6 +270,7 @@
   --settings-nav-max-width: 260px;
   --header-search-max-width: 420px;
   --logo-mark-size: 32px;
+  --logo-mark-size-wide: 36px;
   /* Del sistema: los campos, y los de adentro de una barra de PC */
   --field-height: 44px;
   --field-height-bar: 40px;
