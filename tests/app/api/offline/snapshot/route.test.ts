@@ -43,7 +43,6 @@ describe("GET /api/offline/snapshot", () => {
       userId: "usuario-a",
       savedAt: SAVED_AT,
       locale: "es",
-      avatarInitial: "L",
       showScoreLabel: false,
       statusGroups: STATUS_GROUPS,
       games: [CIVILIZATION, GTA],

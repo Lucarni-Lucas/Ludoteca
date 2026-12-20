@@ -13,7 +13,6 @@ export type OfflineSnapshot = Readonly<{
   /** ISO 8601, del reloj del servidor. */
   savedAt: string;
   locale: Locale;
-  avatarInitial: string;
   showScoreLabel: boolean;
   statusGroups: readonly StatusGroupView[];
   games: readonly LibraryGame[];
