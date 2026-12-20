@@ -2,7 +2,9 @@ import type { MetadataRoute } from "next";
 
 import { DEFAULT_SIGNED_IN_PATH } from "@/model/account/next-path";
 
-import { APP_ICONS, APP_NAME, ICON_CONTENT_TYPE, THEME_BACKGROUND } from "./app-icon";
+import { APP_NAME } from "@/shared/app-name";
+
+import { APP_ICONS, ICON_CONTENT_TYPE, THEME_BACKGROUND } from "./app-icon";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

@@ -36,12 +36,12 @@ describe("notificationFromPush", () => {
     expect(urls).toEqual([`${ORIGIN}/`, `${ORIGIN}/`, `${ORIGIN}/`]);
   });
 
-  it("un contenido roto o vacío muestra un aviso genérico de Ludoteca sin romper", () => {
+  it("un contenido roto o vacío muestra un aviso genérico de Tukiteca sin romper", () => {
     const texts = ["no es json", JSON.stringify({ title: 3 }), null];
 
     const shown = texts.map((text) => notificationFromPush(text, ORIGIN));
 
-    shown.forEach((value) => expect(value).toMatchObject({ title: "Ludoteca", options: { body: "", tag: "ludoteca", data: { url: `${ORIGIN}/` } } }));
+    shown.forEach((value) => expect(value).toMatchObject({ title: "Tukiteca", options: { body: "", tag: "ludoteca", data: { url: `${ORIGIN}/` } } }));
   });
 });
 

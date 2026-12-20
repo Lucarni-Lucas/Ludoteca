@@ -7,10 +7,11 @@ import type { ReactNode } from "react";
 
 import { InstallPromptProvider } from "@/hooks/use-install-app";
 import { htmlLang } from "@/model/account/locale";
+import { APP_NAME } from "@/shared/app-name";
 
 import "@/styles/globals.css";
 
-import { APP_NAME, THEME_BACKGROUND } from "./app-icon";
+import { THEME_BACKGROUND } from "./app-icon";
 
 const sansFont = Inter({
   subsets: ["latin"],

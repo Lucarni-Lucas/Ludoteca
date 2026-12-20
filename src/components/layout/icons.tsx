@@ -12,16 +12,6 @@ const NAV_STROKE = 1.8;
 
 type IconProps = Readonly<{ size?: number }>;
 
-export function LogoIcon({ size = 18 }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <rect x="3" y="4" width="4.5" height="16" rx="1" />
-      <rect x="9.5" y="4" width="4.5" height="16" rx="1" />
-      <path d="M15.6 5.4l3.9-1 3.6 14.5-3.9 1z" />
-    </svg>
-  );
-}
-
 export function SearchIcon({ size = 18, strokeWidth = 2 }: IconProps & { strokeWidth?: number }) {
   return (
     <svg {...OUTLINE} width={size} height={size} strokeWidth={strokeWidth}>

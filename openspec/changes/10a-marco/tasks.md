@@ -65,7 +65,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
   - Cada dibujo es el SVG de `design/tukiteca/assets/` copiado tal cual en JSX, con `size` y `aria-hidden`.
   - `Logo` pasa a `TukitecaIcon` con `APP_NAME`, y se borra `LogoIcon`.
   - Verificar: `npm run typecheck` y `npx vitest related src/components/layout/Logo.tsx --run` (los tests de quien usa el logo, sin cambios).
-- [ ] 2.2 `app-icon.tsx` dibuja `TukitecaIcon` (§10): los «any» tal cual, y el «maskable» y el de iPhone sobre lima entero, con el dibujo en el círculo seguro. Además:
+- [x] 2.2 `app-icon.tsx` dibuja `TukitecaIcon` (§10): los «any» tal cual, y el «maskable» y el de iPhone sobre lima entero, con el dibujo en el círculo seguro. Además:
   - `THEME_BACKGROUND` pasa a `#0f1512`;
   - el manifest, la metadata y el título de iPhone usan `APP_NAME` de `shared/`;
   - `sw-push.ts` usa `APP_NAME` como título de respaldo.
