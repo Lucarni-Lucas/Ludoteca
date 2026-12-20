@@ -263,7 +263,12 @@
   --help-popover-max-width: 320px;
   --status-badge-height: 24px;
   --bottom-nav-item-height: 52px;
-  --bottom-nav-clearance: 96px;
+  /* La barra de abajo: 76 px, con 64 de secciones y 12 del indicador de inicio (Celu-MisJuegos.html) */
+  --bottom-nav-height: 76px;
+  --bottom-nav-link-height: 64px;
+  --bottom-nav-pill-width: 56px;
+  --bottom-nav-pill-height: 30px;
+  --bottom-nav-clearance: 100px;
   --content-max-width: 1360px;
   --page-gutter: clamp(16px, 4vw, 40px);
   --login-card-width: 400px;

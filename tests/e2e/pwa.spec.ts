@@ -22,6 +22,8 @@ const es = translator("es");
 const en = translator("en");
 
 const THEME_BACKGROUND = "#0f1512";
+/** `--warning`, el naranja de los avisos. */
+const WARNING_ORANGE = "rgb(255, 181, 77)";
 const HOURS_AGO = 2;
 const MIN_TOUCH_TARGET_PX = 44;
 const NARROW = { width: 360, height: 800 };
@@ -522,5 +524,23 @@ test.describe("nombre e ícono", () => {
     const icon = await page.request.get(iconHref ?? "");
     expect(icon.ok()).toBe(true);
     expect(icon.headers()["content-type"]).toBe("image/png");
+  });
+});
+
+test.describe("franja sin conexión", () => {
+  test("Aviso sin conexión", async ({ page }) => {
+    await signInAsNewAccount(page);
+    await saveOfflineCopy(page);
+    await goOffline(page);
+
+    await page.goto("/library");
+
+    const banner = page.getByRole("status").filter({ hasText: es("offline.banner.offline").split(".")[0] });
+    await expect(banner).toBeVisible();
+    const iconColor = await banner.locator("svg").evaluate((icon) => getComputedStyle(icon).color);
+    expect(iconColor).toBe(WARNING_ORANGE);
+    const bannerBox = await banner.boundingBox();
+    const barBox = await page.getByRole("banner").boundingBox();
+    expect(bannerBox?.y ?? Infinity).toBeLessThan(barBox?.y ?? 0);
   });
 });

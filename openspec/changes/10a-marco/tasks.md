@@ -152,7 +152,7 @@ Comparar cada paso con `PC-MisJuegos.html` y `Celu-MisJuegos.html` (la barra), c
       - «Ventana de 1100 px» y «La lupa en una ventana mediana» (`@desktop`, ventana de 1100): un solo renglón con la lupa y el «+», y la lupa lleva al buscador enfocado;
       - «Buscar desde la barra» (`@desktop`): «hollow» y Enter muestran «¿Lo tengo?» con «hollow».
   - Verificar: `npx vitest related src/app/(app)/check/check-screen.tsx --run` y `npx playwright test tests/e2e/navigation.spec.ts tests/e2e/check.spec.ts`.
-- [ ] 4.4 La barra de abajo del diseño (§6): las píldoras, los íconos nuevos, la actual en `--accent-bg`, y 76 px con el margen seguro. Las barras quedan fijas: el bloque `sticky` de `ShellFrame` con la franja adentro, y el relleno de `main`. La franja toma el diseño (§13).
+- [x] 4.4 La barra de abajo del diseño (§6): las píldoras, los íconos nuevos, la actual en `--accent-bg`, y 76 px con el margen seguro. Las barras quedan fijas: el bloque `sticky` de `ShellFrame` con la franja adentro, y el relleno de `main`. La franja toma el diseño (§13).
   - Tests e2e:
     - «Tablet» (`@desktop`, ventana de 900): se ven las dos barras del celu y no las secciones de la PC;
     - «Al bajar en la PC» (`@desktop`) y «Al bajar en el celu» (`@mobile`): con 214 juegos (`seedLibrary`), al final de la página las barras siguen arriba (y abajo) y el título ya no se ve;

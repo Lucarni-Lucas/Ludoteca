@@ -13,6 +13,7 @@ const MOBILE_FIELD_FONT_SIZE = "16px";
 const WIDE_BAR_MAX_HEIGHT_PX = 73;
 const MIN_PC_SECTION_HEIGHT_PX = 36;
 const MEDIUM_WINDOW = { width: 1100, height: 800 };
+const TABLET_WINDOW = { width: 900, height: 1200 };
 
 const WIDE_SECTIONS = [
   { label: es("nav.sections.library"), heading: es("library.title") },
@@ -260,5 +261,39 @@ test.describe("marco de Tukiteca", () => {
     await page.waitForURL("**/check?q=hollow");
     await expect(page.getByRole("heading", { level: 1, name: es("nav.sections.check") })).toBeVisible();
     await expect(page.getByRole("searchbox", { name: es("check.searchLabel") })).toHaveValue("hollow");
+  });
+
+  test("Tablet", { tag: "@desktop" }, async ({ page }) => {
+    await page.setViewportSize(TABLET_WINDOW);
+
+    await signIn(page);
+
+    await expect(page.getByRole("navigation", { name: es("nav.bar") })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("link", { name: es("nav.search") })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: es("nav.main") })).toBeHidden();
+  });
+
+  test("Al bajar en la PC", { tag: "@desktop" }, async ({ page }) => {
+    const account = await signInAsNewAccount(page);
+    await seedLibrary(page, account, MANY_GAMES);
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await expect(page.getByRole("banner")).toBeInViewport();
+    expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);
+    await expect(page.getByRole("heading", { level: 1, name: es("library.title") })).not.toBeInViewport();
+  });
+
+  test("Al bajar en el celu", { tag: "@mobile" }, async ({ page }) => {
+    const account = await signInAsNewAccount(page);
+    await seedLibrary(page, account, MANY_GAMES);
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    expect((await page.getByRole("banner").boundingBox())?.y).toBe(0);
+    await expect(page.getByRole("navigation", { name: es("nav.bar") })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("heading", { level: 1, name: es("library.title") })).not.toBeInViewport();
   });
 });

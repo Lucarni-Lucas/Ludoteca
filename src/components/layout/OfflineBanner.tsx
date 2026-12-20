@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import type { DataAge } from "@/model/device/data-age";
 import type { OfflineMode } from "@/model/device/offline-screen";
 
+import { WarningIcon } from "./icons";
 import styles from "./OfflineBanner.module.css";
 
 type OfflineBannerProps = Readonly<{
@@ -32,7 +33,10 @@ export function OfflineBanner({ mode, age }: OfflineBannerProps) {
 
   return (
     <p role="status" className={styles.banner}>
-      {message}
+      <span className={styles.icon}>
+        <WarningIcon />
+      </span>
+      <span>{message}</span>
     </p>
   );
 }

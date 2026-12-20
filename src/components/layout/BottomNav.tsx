@@ -26,13 +26,10 @@ export function BottomNav({ activeSection }: BottomNavProps) {
         const Icon = SECTION_ICONS[id];
 
         return (
-          <Link
-            key={id}
-            href={href}
-            aria-current={id === activeSection ? "page" : undefined}
-            className={id === activeSection ? `${styles.link} ${styles.linkActive}` : styles.link}
-          >
-            <Icon />
+          <Link key={id} href={href} aria-current={id === activeSection ? "page" : undefined} className={styles.link}>
+            <span className={styles.icon}>
+              <Icon />
+            </span>
             {t(`sections.${id}`)}
           </Link>
         );

@@ -31,8 +31,11 @@ export function ShellFrame({ children }: ShellProps) {
 
   return (
     <>
-      {offlineMode ? <OfflineBanner mode={offlineMode} age={age} /> : null}
-      <TopNav activeSection={section} settingsActive={isSettings} />
+      {/* Fijo arriba al bajar: la franja sin conexión y la barra van juntas (10a design.md §5). */}
+      <div className={styles.top}>
+        {offlineMode ? <OfflineBanner mode={offlineMode} age={age} /> : null}
+        <TopNav activeSection={section} settingsActive={isSettings} />
+      </div>
       <main className={styles.main}>
         {offlineMode && needsConnection ? <NeedsConnection mode={offlineMode} /> : null}
         {/* Oculto y no desmontado: un corte breve no borra lo que se estaba escribiendo en Agregar (`08` design.md §9). */}
