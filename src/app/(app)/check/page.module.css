@@ -71,7 +71,7 @@
   width: var(--touch-target);
   height: var(--touch-target);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
@@ -159,7 +159,7 @@
   .clear {
     width: var(--score-button-size);
     height: var(--score-button-size);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
   }
 
   .columns {

@@ -237,18 +237,20 @@
   --space-64: 64px;
 
   /* Radios */
-  --radius-xs: 6px;
+  /* Del sistema: botones y campos; tarjetas, portadas y menús; ventanas y hojas; chips y etiquetas */
   --radius-sm: 8px;
-  --radius-check-cover-mobile: 9px;
-  --radius-md: 10px;
-  --radius-notice: 14px;
-  --radius-lg: 12px;
-  --radius-field-search: 14px;
-  --radius-xl: 16px;
-  --radius-2xl: 18px;
-  --radius-dialog: 20px;
-  --radius-sheet: 24px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
   --radius-pill: 999px;
+  /* Puente hasta 10d: cada radio viejo con el valor del sistema más cercano (10a design.md §2). */
+  --radius-xs: var(--radius-sm);
+  --radius-check-cover-mobile: var(--radius-sm);
+  --radius-notice: var(--radius-md);
+  --radius-field-search: var(--radius-md);
+  --radius-xl: var(--radius-md);
+  --radius-2xl: var(--radius-lg);
+  --radius-dialog: var(--radius-lg);
+  --radius-sheet: var(--radius-lg);
 
   /* Medidas */
   --touch-target: 44px;

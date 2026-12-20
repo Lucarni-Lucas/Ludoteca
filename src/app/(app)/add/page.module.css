@@ -102,7 +102,7 @@
   min-height: 0;
   height: var(--field-height-mobile);
   padding: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   font-size: var(--text-15);
   font-weight: 600;
 }

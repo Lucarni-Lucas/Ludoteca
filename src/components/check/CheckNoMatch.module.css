@@ -43,7 +43,7 @@
 
 .action {
   min-height: var(--field-height-mobile);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   font-size: var(--text-15);
 }
 
@@ -78,7 +78,7 @@
 
   .action {
     min-height: var(--touch-target);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     font-size: var(--text-14);
   }
 }

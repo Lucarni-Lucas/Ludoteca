@@ -33,7 +33,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
     - «Color de un estado terminado» y «Color de «Lo probé»» pasan sin cambios;
     - e2e nuevo en `navigation.spec.ts`, «Sistema en modo claro»: con `emulateMedia({ colorScheme: "light" })`, el fondo de Mis juegos es `rgb(15, 21, 18)`.
   - Verificar: toda la suite de Vitest y `npx playwright test tests/e2e/navigation.spec.ts`.
-- [ ] 1.2 Pasar los radios al sistema (§2), con un reemplazo mecánico en este orden:
+- [x] 1.2 Pasar los radios al sistema (§2), con un reemplazo mecánico en este orden:
   1. en los módulos, `var(--radius-md)` pasa a `var(--radius-sm)`;
   2. después, `var(--radius-lg)` pasa a `var(--radius-md)`;
   3. en `tokens.css`, `--radius-sm`/`md`/`lg`/`pill` toman los valores del sistema, y los otros radios viejos quedan como puente con el valor más cercano.

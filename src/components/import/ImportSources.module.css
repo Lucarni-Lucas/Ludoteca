@@ -50,7 +50,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-surface-raised);
   font: 500 var(--text-11) / 1 var(--font-mono);
 }
@@ -235,7 +235,7 @@
   .guide {
     flex: none;
     padding: 0 var(--space-10);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
   }
 
   .steamForm,

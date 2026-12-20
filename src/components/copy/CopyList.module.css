@@ -28,7 +28,7 @@
   place-items: center;
   width: var(--touch-target);
   height: var(--touch-target);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-surface-raised);
   font: 500 var(--text-12) / 1 var(--font-mono);
 }

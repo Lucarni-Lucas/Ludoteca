@@ -39,7 +39,7 @@
   width: 100%;
   height: var(--field-height-mobile);
   padding: 0 var(--space-12);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   color: var(--color-text);
@@ -77,7 +77,7 @@
   .input {
     height: var(--touch-target);
     padding: 0 var(--space-10);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     font-size: var(--text-14);
   }
 }

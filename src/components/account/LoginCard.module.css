@@ -23,7 +23,7 @@
 .error {
   margin: 0;
   padding: var(--space-12) var(--space-14);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-danger-bg);
   color: var(--color-danger);
   font-size: var(--text-14);
@@ -33,7 +33,7 @@
   min-height: var(--touch-target);
   padding: 0 var(--space-16);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font: 600 var(--text-14) / 1 var(--font-body);
