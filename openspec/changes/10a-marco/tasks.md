@@ -181,7 +181,7 @@ Comparar cada paso con `PC-MisJuegos.html` y `Celu-MisJuegos.html` (la barra), c
     - en `database.spec.ts`, «Base que no responde al abrir la Biblioteca» suma el título y las barras a la vista (§15).
   - Comparar con `PC-Error.html` y `Celu-Error.html`.
   - Verificar: `npx vitest related src/components/layout/LoadError.tsx --run` y `npx playwright test tests/e2e/database.spec.ts`.
-- [ ] 5.3 La pantalla que no existe (§11): el logo con link, el slime y el fantasma, el título, el texto y «Volver a Mis juegos».
+- [x] 5.3 La pantalla que no existe (§11): el logo con link, el slime y el fantasma, el título, el texto y «Volver a Mis juegos».
   - Tests e2e en `navigation.spec.ts`:
     - «Dirección que no existe»: sin barras, con los dibujos y los textos;
     - «Volver a Mis juegos»: lleva a Mis juegos;

@@ -277,6 +277,10 @@
   --login-art-size: 104px;
   --login-art-size-wide: 120px;
   --login-button-height: 48px;
+  /* La pantalla que no existe (PC-NoExiste.html y Celu-NoExiste.html) */
+  --not-found-content-width: 600px;
+  --not-found-art-size: 96px;
+  --not-found-art-size-wide: 120px;
   --settings-nav-max-width: 260px;
   --header-search-width: 300px;
   /* Las barras del marco (Celu-MisJuegos.html y PC-MisJuegos.html) */

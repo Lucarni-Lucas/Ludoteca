@@ -299,6 +299,68 @@ test.describe("marco de Tukiteca", () => {
   });
 });
 
+test.describe("pantalla que no existe", () => {
+  test("Dirección que no existe", async ({ page }) => {
+    await signIn(page);
+
+    await page.goto("/no-existe");
+
+    await expect(page.getByRole("heading", { level: 1, name: es("nav.notFound.title") })).toBeVisible();
+    await expect(page.getByText(es("nav.notFound.text"))).toBeVisible();
+    await expect(page.getByRole("link", { name: es("nav.notFound.back") })).toBeVisible();
+    await expect(page.locator("main svg")).toHaveCount(2);
+    await expect(page.getByRole("navigation")).toHaveCount(0);
+  });
+
+  test("Volver a Mis juegos", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/no-existe");
+
+    await page.getByRole("link", { name: es("nav.notFound.back") }).click();
+
+    await page.waitForURL("**/library");
+    await expect(page.getByRole("heading", { level: 1, name: es("library.title") })).toBeVisible();
+  });
+
+  test("Título en dos renglones", { tag: "@mobile" }, async ({ page }) => {
+    await signIn(page);
+
+    await page.goto("/no-existe");
+
+    // Cada palabra del título con el renglón en el que cae.
+    const lines = await page.getByRole("heading", { level: 1 }).evaluate((title) => {
+      const text = title.firstChild as Text;
+      const words = (text.textContent ?? "").split(" ");
+      let start = 0;
+      return words.map((word) => {
+        const range = document.createRange();
+        range.setStart(text, start);
+        range.setEnd(text, start + word.length);
+        start += word.length + 1;
+        return { word, top: Math.round(range.getBoundingClientRect().top) };
+      });
+    });
+    const tops = [...new Set(lines.map(({ top }) => top))];
+    expect(tops).toHaveLength(2);
+    expect(lines.filter(({ top }) => top === tops[1]).map(({ word }) => word).join(" ")).toBe("esa pantalla");
+  });
+});
+
+test.describe("pantalla que no existe en inglés", { tag: "@i18n" }, () => {
+  test.use({ locale: "es-AR" });
+
+  test("la pantalla que no existe en inglés", async ({ page }) => {
+    await signInAsNewAccount(page);
+    await switchToEnglish(page);
+
+    await page.goto("/no-existe");
+
+    await expect(page.getByRole("heading", { level: 1, name: en("nav.notFound.title") })).toBeVisible();
+    await expect(page.getByRole("link", { name: en("nav.notFound.back") })).toBeVisible();
+    await expectNoSpanish(page, "la pantalla que no existe");
+  });
+});
+
 test.describe("el marco en inglés", { tag: "@i18n" }, () => {
   // Ingresa con el navegador en español: así lo que se ve en inglés sale de la elección en Ajustes.
   test.use({ locale: "es-AR" });
