@@ -194,7 +194,7 @@ Comparar cada paso con `PC-MisJuegos.html` y `Celu-MisJuegos.html` (la barra), c
 ## 6. Cierre
 
 - [x] 6.1 Pedirle al usuario la configuración de la dirección nueva (sección «Etapa 10a-marco» de `docs/configuracion-externa.md`), sin darla por hecha y sin probarla desde la nube. Avisarla arriba de todo en la descripción del PR, con el antes y el después en cada dispositivo. Verificar: la descripción del PR lo dice.
-- [ ] 6.2 Verificar la definición de terminado de CLAUDE.md:
+- [x] 6.2 Verificar la definición de terminado de CLAUDE.md:
   - los tests afectados pasan y cada escenario tiene su test con su nombre (revisar la lista de este archivo contra las specs);
   - `npm run lint`, `npm run typecheck` y `npm run build` terminan sin errores;
   - los e2e de las pantallas tocadas pasan a 390 y a 1440 px, y en inglés (`navigation`, `access`, `pwa`, `database`, `settings`, `import`, `accessibility`, `full-english` y `narrow-english`);
