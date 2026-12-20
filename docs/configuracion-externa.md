@@ -339,7 +339,7 @@ La app pasa a llamarse Tukiteca y a vivir en `https://tukiteca.vercel.app`, y la
 - **El orden con el PR no importa.** Conviene hacerlo cerca de la fusión de `10a`, para que el nombre y la dirección nuevos lleguen juntos. Claude no la da por hecha: te la pide al terminar las tareas.
 - **No cuesta nada:** `tukiteca.vercel.app` es un subdominio gratis de Vercel. Tampoco es un dominio propio, así que los mails siguen sin volver.
 
-Escrito el 20 de diciembre de 2026. Los pasos de Vercel no se pudieron contrastar con su documentación, porque la sesión de Claude no llega a vercel.com. Si un nombre del panel no coincide, buscá la opción equivalente (Domains, Redirect) o preguntale a Claude.
+Escrito el 19 de diciembre de 2026. Si un nombre del panel no coincide, buscá la opción equivalente (Domains, Redirect) o preguntale a Claude.
 
 ### 1. Antes: apagá los avisos en cada dispositivo
 
@@ -379,7 +379,7 @@ En la misma pantalla, en la fila de `<la-de-hoy>.vercel.app`: **Edit** y, en lug
 
 Para probarlo, abrí `https://<la-de-hoy>.vercel.app/check?q=hades`: tenés que terminar en `https://tukiteca.vercel.app/check?q=hades`, con el camino y la búsqueda.
 
-Si el panel no deja redirigir la dirección de hoy, avisale a Claude: la redirección se puede hacer desde el código, mirando el dominio de cada pedido, en un PR aparte.
+Si el panel no deja redirigir la dirección de hoy, avisale a Claude: la alternativa es un `redirects` en `next.config.ts` con condición de dominio (`has` con `host`), en un PR aparte.
 
 ### 6. Después: sacá la dirección vieja de Supabase y de Google (opcional)
 
@@ -453,4 +453,4 @@ Además:
 - [PlayniteLibraryExport](https://github.com/Dawnflare/PlayniteLibraryExport)
 - [web-push: generar las claves VAPID](https://github.com/web-push-libs/web-push#command-line)
 - [Vercel: uso y límites de los cron jobs](https://vercel.com/docs/cron-jobs/usage-and-pricing)
-- [Vercel: dominios](https://vercel.com/docs/domains) (no se pudo abrir desde la sesión de Claude el 20 de diciembre de 2026)
+- [Vercel: dominios](https://vercel.com/docs/domains)

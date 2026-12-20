@@ -5,6 +5,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { StatusBadge } from "@/components/status/StatusBadge";
+import { statusColorFor } from "@/model/status/status-edit";
 import type { StatusGroup } from "@/model/status/status-group";
 
 const tokens = readFileSync(path.resolve("src/styles/tokens.css"), "utf8");
@@ -30,7 +31,7 @@ describe("StatusBadge", () => {
 
   it.each([
     { group: "in_progress", description: "verde lima", expected: "#c8f25a" },
-    { group: "not_started", description: "gris claro", expected: "#c5ccd8" },
+    { group: "not_started", description: "gris claro", expected: "#b4beb6" },
     { group: "dropped", description: "coral", expected: "#ff9c8a" },
   ] as const)("el grupo $group se ve en $description", ({ group, expected }) => {
     const statusGroup: StatusGroup = group;
@@ -57,7 +58,7 @@ describe("StatusBadge", () => {
 
     const reference = screen.getByText("Quiero jugarlo").style.getPropertyValue("--badge-color");
 
-    expect(tokenValue(reference)).toBe("#ffc66b");
+    expect(tokenValue(reference)).toBe("#ffb54d");
   });
 
   it("«Backlog» se ve en gris", () => {
@@ -69,7 +70,7 @@ describe("StatusBadge", () => {
 
     const reference = screen.getByText("Backlog").style.getPropertyValue("--badge-color");
 
-    expect(tokenValue(reference)).toBe("#c5ccd8");
+    expect(tokenValue(reference)).toBe("#b4beb6");
   });
 
   it("Color de «Lo probé»", () => {
@@ -87,5 +88,17 @@ describe("StatusBadge", () => {
     const colors = ["Lo probé", "Abandonado"].map((name) => tokenValue(screen.getByText(name).style.getPropertyValue("--badge-color")));
 
     expect(colors).toEqual(["#c9a7ff", "var(--color-status-dropped)"]);
+  });
+
+  it("Estado propio de Sin empezar", () => {
+    render(
+      <StatusBadge group="not_started" color={statusColorFor("not_started", null)}>
+        Para el verano
+      </StatusBadge>,
+    );
+
+    const reference = screen.getByText("Para el verano").style.getPropertyValue("--badge-color");
+
+    expect(tokenValue(reference)).toBe("#b4beb6");
   });
 });

@@ -94,3 +94,14 @@ test.describe("navegación", () => {
     await expect(signInButton(page)).toBeVisible();
   });
 });
+
+test.describe("marco de Tukiteca", () => {
+  test("Sistema en modo claro", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await signIn(page);
+
+    const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+    expect(background).toBe("rgb(15, 21, 18)");
+  });
+});

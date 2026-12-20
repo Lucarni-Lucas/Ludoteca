@@ -46,7 +46,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: THEME_BACKGROUND };
+// Siempre oscura hasta el tema claro (10d): también los controles nativos con el sistema en modo claro.
+export const viewport: Viewport = { themeColor: THEME_BACKGROUND, colorScheme: "dark" };
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const locale = await getLocale();

@@ -13,7 +13,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
 
 **Tests existentes:** solo se cambian los de `design.md` §15, cada uno en la tarea que lo nombra.
 
-- **Sí del usuario:** el 18 de diciembre de 2026 para los e2e del Impact de `proposal.md`, y el 20 de diciembre para los demás de §15.
+- **Sí del usuario:** el 18 de diciembre de 2026 para los e2e del Impact de `proposal.md`, y el 19 de diciembre para los demás de §15.
 - **Al tocarlos:** cada uno pasa a leer sus textos del catálogo con `translator("es")`, o con `renderWithIntl` en los de componentes.
 - **Al borrar uno:** se reemplaza por un test del comportamiento nuevo.
 - **Cualquier otro:** si una tarea necesita cambiar un test que no está en §15, se frena y se pregunta.
@@ -24,7 +24,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
 
 ## 1. Paleta, radios, foco, letras y reglas de pantalla
 
-- [ ] 1.1 Llevar a `styles/tokens.css` el bloque del sistema (Selva de noche, sin `[data-theme]`) y armar el puente de los nombres viejos (§2): `var()` a su par del sistema, la paleta de estados con su valor escrito y comentado, y el comentario del corte en 1024 px.
+- [x] 1.1 Llevar a `styles/tokens.css` el bloque del sistema (Selva de noche, sin `[data-theme]`) y armar el puente de los nombres viejos (§2): `var()` a su par del sistema, la paleta de estados con su valor escrito y comentado, y el comentario del corte en 1024 px.
   - Poner `color-scheme: dark` en `:root` y `colorScheme: "dark"` en el `viewport` de `app/layout.tsx`.
   - El foco pasa a `var(--focus)` en `globals.css` y en `Checkbox`, `GameCard` y `SubscriptionLists`.
   - Tests:

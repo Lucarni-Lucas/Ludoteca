@@ -19,12 +19,11 @@ El porqué está en `proposal.md`. Acá va cómo está hoy el marco y qué condi
 
 - Las pantallas que no se rediseñan en esta etapa (Mis juegos, la ficha, ¿Lo tengo?, Agregar, Importar, Suscripciones, Ajustes y Tiendas) conservan su armado. Solo toman los colores, los radios, el foco y las letras nuevos.
 - Costo cero y ninguna dependencia nueva: Bricolage Grotesque llega por `next/font/google`, que ya es parte de Next.
-- El 20 de diciembre de 2026, el usuario decidió cuatro cosas antes de este diseño:
+- El 19 de diciembre de 2026 (hora de Argentina), el usuario decidió cuatro cosas antes de este diseño:
   - la lupa no aparece en «¿Lo tengo?», y la spec se ajustó;
   - dio su sí para los tests de §15;
   - aprobó la carpeta nueva `src/components/art/`;
   - toda la app pasa a cambiar en un solo corte, a 1024 px.
-- Desde esta sesión no se llega a vercel.com: los pasos de Vercel de `docs/configuracion-externa.md` no se pudieron contrastar con su documentación, y la guía lo dice.
 
 ## Goals / Non-Goals
 
@@ -280,13 +279,13 @@ Sigue en `role="status"` y con los mismos textos, ahora dentro del bloque fijo d
 - `score-labels.spec.ts`, «Prender las etiquetas y Puntaje con etiqueta»: el link «Biblioteca» pasa a «Mis juegos».
 - `access.spec.ts`, «Mail no permitido» y «muestra el mismo mensaje cuando el rechazo viene del hook de Supabase»: lo que se ve sale del catálogo, y lo que manda el hook falso, de `EMAIL_NOT_ALLOWED_MESSAGE`.
 - `notices.spec.ts`, «Permiso negado».
-- `pwa.spec.ts`, «Instalar en Android» (el nombre, y el fondo `#0f1512` con el sí del 20) e «Instalar en iPhone».
+- `pwa.spec.ts`, «Instalar en Android» (el nombre, y el fondo `#0f1512` con el sí del 19) e «Instalar en iPhone».
 - `import.spec.ts`, «Biblioteca vacía»: en `/import` queda marcada la sección Importar, no el engranaje.
 - `score-slider.spec.ts` y `support/library.ts`: `isNarrow` pasa de `< 768` a `< 1024`.
 
-*e2e, con el sí del 20 de diciembre:* `database.spec.ts`, «Base que no responde al abrir la Biblioteca», suma «Game over… por ahora» y las barras a la vista.
+*e2e, con el sí del 19 de diciembre:* `database.spec.ts`, «Base que no responde al abrir la Biblioteca», suma «Game over… por ahora» y las barras a la vista.
 
-*Unitarios y de componentes, con el sí del 20 de diciembre.* Lo que se borra porque el comportamiento cambia se reemplaza por un test del comportamiento nuevo.
+*Unitarios y de componentes, con el sí del 19 de diciembre.* Lo que se borra porque el comportamiento cambia se reemplaza por un test del comportamiento nuevo.
 
 - **Sin avatar:**
   - `tests/model/account/avatar.test.ts` se borra con `model/account/avatar.ts`. Lo reemplazan, en `TopNav.test.tsx`, «el engranaje lleva a Ajustes» y «el engranaje queda marcado en Ajustes y en Tiendas».
@@ -352,7 +351,7 @@ Sigue en `role="status"` y con los mismos textos, ahora dentro del bloque fijo d
 ## Risks / Trade-offs
 
 - [`tukiteca.vercel.app` puede estar tomada] → El usuario lo ve al sumarla en Vercel. Si pasa, se frena: hay que elegir otra dirección y corregir la propuesta, la spec y la guía. El código no cambia, porque no nombra la dirección.
-- [Los pasos de Vercel no se pudieron contrastar con su documentación desde esta sesión] → La guía lo avisa y dice qué buscar si el panel no coincide.
+- [El panel de Vercel no deja redirigir la dirección de hoy] → La alternativa es un `redirects` en `next.config.ts` con condición de dominio (`has: host`), sin lógica propia.
 - [Un `overflow: hidden` en un contenedor rompe el `sticky`] → Los e2e «Al bajar en la PC» y «Al bajar en el celu» lo detectan.
 - [`ImageResponse` (satori) con un SVG en línea con `transform` y `opacity`] → El ícono actual ya es un SVG en línea. Si algún atributo no se dibuja, el mismo SVG va como `data:image/svg+xml` en un `<img>`. «Instalar en Android» pide cada ícono y verifica que sea PNG, y la comparación con el diseño lo mira.
 - [Sin barras de desplazamiento, con el mouse no se ve cuánto falta] → Es una decisión de la guía. La rueda y el teclado siguen andando, y lo que se desliza se nota porque queda cortado en el borde.
