@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { placePopover, POPOVER_GAP, SCREEN_MARGIN } from "@/components/ui/popover-position";
+import { EDGE_MARGIN, placePopover, POPOVER_GAP, SCREEN_MARGIN } from "@/components/ui/popover-position";
 
 const SCREEN = { width: 390, height: 844 };
 const POPOVER = { width: 200, height: 60 };
@@ -55,5 +55,50 @@ describe("placePopover", () => {
     const place = placePopover(icon(300, 186), wide, SCREEN);
 
     expect(place.left).toBe(SCREEN_MARGIN);
+  });
+});
+
+describe("placePopover de un menú", () => {
+  const WIDE_SCREEN = { width: 1440, height: 900 };
+  const MENU = { width: 280, height: 330 };
+  const OPTIONS = { gap: 8, align: "edge" } as const;
+
+  function button(left: number, width: number) {
+    return { top: 287, left, width, height: 36 };
+  }
+
+  it("va a 8 px de su botón y pegado a su borde izquierdo", () => {
+    const anchor = button(827, 137);
+
+    const place = placePopover(anchor, MENU, WIDE_SCREEN, OPTIONS);
+
+    expect(place).toEqual({ top: 287 + 36 + 8, left: 827 });
+  });
+
+  it("si así se sale del margen de la página, va pegado a su borde derecho", () => {
+    const anchor = button(1126, 144);
+
+    const place = placePopover(anchor, MENU, WIDE_SCREEN, OPTIONS);
+
+    expect(place.left + MENU.width).toBe(1126 + 144);
+    expect(place.left + MENU.width).toBeLessThanOrEqual(WIDE_SCREEN.width - EDGE_MARGIN);
+  });
+
+  it("si no entra de ningún lado, se corre para quedar en la pantalla", () => {
+    const narrow = { width: 300, height: 900 };
+
+    const place = placePopover(button(100, 60), MENU, narrow, OPTIONS);
+
+    expect(place.left).toBe(SCREEN_MARGIN);
+  });
+
+  it("pedida arriba, va arriba mientras entre, y si no, abajo", () => {
+    const options = { ...OPTIONS, side: "above" } as const;
+
+    const withRoom = placePopover({ ...button(100, 60), top: 500 }, MENU, WIDE_SCREEN, options);
+    const withoutRoom = placePopover(button(100, 60), MENU, WIDE_SCREEN, options);
+
+    expect(withRoom.top).toBe(500 - 8 - MENU.height);
+    expect(withoutRoom.top).toBe(287 + 36 + 8);
   });
 });

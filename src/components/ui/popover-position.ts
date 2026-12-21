@@ -13,37 +13,72 @@ export const POPOVER_GAP = 6;
 /** Lo mínimo que la ventanita deja libre hasta el borde de la pantalla. */
 export const SCREEN_MARGIN = 8;
 
+/** Una ventanita alineada a un borde de su botón deja libre, del otro lado, el margen de la página. */
+export const EDGE_MARGIN = 40;
+
+export type PopoverOptions = Readonly<{
+  gap?: number;
+  /** Centrada sobre el ícono, o pegada a un borde del botón, como los menús. */
+  align?: "center" | "edge";
+  /** De qué lado va si entra en los dos. */
+  side?: "below" | "above";
+}>;
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), Math.max(min, max));
 }
 
-/** Debajo si entra; si no, arriba si entra; si no entra en ninguno de los dos, del lado con más lugar. */
-function topOf(anchor: ScreenBox, popover: PopoverSize, screen: ScreenSize): number {
-  const below = anchor.top + anchor.height + POPOVER_GAP;
-  const above = anchor.top - POPOVER_GAP - popover.height;
+/** Del lado pedido si entra; si no, del otro si entra; si no entra en ninguno de los dos, del lado con más lugar. */
+function goesAbove(height: number, roomAbove: number, roomBelow: number, side: "below" | "above"): boolean {
+  const fitsAbove = height <= roomAbove;
+  const fitsBelow = height <= roomBelow;
+
+  if (fitsAbove && fitsBelow) {
+    return side === "above";
+  }
+
+  return fitsAbove || (!fitsBelow && roomAbove > roomBelow);
+}
+
+function topOf(anchor: ScreenBox, popover: PopoverSize, screen: ScreenSize, gap: number, side: "below" | "above"): number {
+  const below = anchor.top + anchor.height + gap;
+  const above = anchor.top - gap - popover.height;
   const roomBelow = screen.height - SCREEN_MARGIN - below;
-  const roomAbove = anchor.top - POPOVER_GAP - SCREEN_MARGIN;
+  const roomAbove = anchor.top - gap - SCREEN_MARGIN;
+  const lowest = screen.height - SCREEN_MARGIN - popover.height;
 
-  if (popover.height <= roomBelow) {
-    return below;
+  if (goesAbove(popover.height, roomAbove, roomBelow, side)) {
+    return clamp(above, SCREEN_MARGIN, lowest);
   }
 
-  if (popover.height <= roomAbove || roomAbove > roomBelow) {
-    return clamp(above, SCREEN_MARGIN, screen.height - SCREEN_MARGIN - popover.height);
-  }
+  // Si entra abajo no se ajusta: al desplazar la página se va con su ícono.
+  return popover.height <= roomBelow ? below : clamp(below, SCREEN_MARGIN, lowest);
+}
 
-  return clamp(below, SCREEN_MARGIN, screen.height - SCREEN_MARGIN - popover.height);
+/** Al borde izquierdo del botón; si así se sale de la página, al derecho. */
+function edgeLeft(anchor: ScreenBox, popover: PopoverSize, screen: ScreenSize): number {
+  const fits = anchor.left + popover.width <= screen.width - EDGE_MARGIN;
+  return fits ? anchor.left : anchor.left + anchor.width - popover.width;
+}
+
+function centeredLeft(anchor: ScreenBox, popover: PopoverSize): number {
+  return anchor.left + anchor.width / 2 - popover.width / 2;
 }
 
 /**
- * Dónde va una ventanita pegada a un ícono (`07` design.md §8): arriba o abajo según el espacio, centrada sobre el
- * ícono y corrida lo necesario para no salirse de la pantalla.
+ * Dónde va una ventanita pegada a un ícono o a un botón (`07` design.md §8, `10b1` design.md §5): arriba o abajo según
+ * el espacio, y corrida lo necesario para no salirse de la pantalla.
  */
-export function placePopover(anchor: ScreenBox, popover: PopoverSize, screen: ScreenSize): PopoverPlace {
-  const centered = anchor.left + anchor.width / 2 - popover.width / 2;
+export function placePopover(
+  anchor: ScreenBox,
+  popover: PopoverSize,
+  screen: ScreenSize,
+  { gap = POPOVER_GAP, align = "center", side = "below" }: PopoverOptions = {},
+): PopoverPlace {
+  const left = align === "edge" ? edgeLeft(anchor, popover, screen) : centeredLeft(anchor, popover);
 
   return {
-    top: topOf(anchor, popover, screen),
-    left: clamp(centered, SCREEN_MARGIN, screen.width - SCREEN_MARGIN - popover.width),
+    top: topOf(anchor, popover, screen, gap, side),
+    left: clamp(left, SCREEN_MARGIN, screen.width - SCREEN_MARGIN - popover.width),
   };
 }
