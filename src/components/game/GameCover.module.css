@@ -36,17 +36,43 @@
   letter-spacing: -0.03em;
 }
 
-.small,
-.card {
+.small {
   flex: none;
   width: var(--cover-small-width);
   height: var(--cover-small-height);
   padding: var(--space-6);
 }
 
-.small .initials,
-.card .initials {
+.small .initials {
   font-size: var(--text-17);
+}
+
+/* sistema/componentes/GameCover: las filas del celu y la grilla de la PC. */
+.card {
+  flex: none;
+  width: var(--cover-row-width);
+  height: var(--cover-row-height);
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background-image: none;
+}
+
+.card .initials {
+  font-size: var(--text-22);
+  line-height: 1;
+}
+
+.card[data-dashed="true"] {
+  border: 2px dashed var(--border-strong);
+}
+
+.card[data-dashed="true"] .initials {
+  opacity: 0.5;
+}
+
+.card[data-dimmed="true"] {
+  opacity: 0.55;
 }
 
 .form {
@@ -108,18 +134,11 @@
     width: 100%;
     height: auto;
     aspect-ratio: 3 / 4;
-    padding: var(--space-14);
-    justify-content: space-between;
     border-radius: var(--radius-md);
   }
 
-  .card .year {
-    display: block;
-  }
-
   .card .initials {
-    font-size: var(--text-52);
-    letter-spacing: -0.04em;
+    font-size: var(--text-56);
   }
 
   .detail {

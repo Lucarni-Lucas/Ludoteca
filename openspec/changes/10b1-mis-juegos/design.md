@@ -219,7 +219,7 @@ Las distingue el encabezado `Sec-Fetch-Dest`: vale `document` al abrir o recarga
 - `tests/components/game/GameCard.test.tsx`: «Juego sin copias», «muestra la etiqueta de cada copia», «Copia de otro tipo» y «muestra «Otro» si la copia no tiene detalle».
 - `tests/components/game/abandon-note.test.tsx`: «un juego sin abandono no lo muestra ni reserva su lugar» y «reserva su lugar al final de la fila de copias».
 - `tests/components/game/buy-note.test.tsx`: los 6 casos de la tarjeta. Los de «¿Lo tengo?» no cambian.
-- `tests/components/game/score-label.test.tsx`: «Puntaje con etiqueta: la tarjeta muestra «9.8/10 · Excelente»».
+- `tests/components/game/score-label.test.tsx`: «Puntaje con etiqueta: la tarjeta muestra «9.8/10 · Excelente»» y, con un sí aparte (21 de diciembre de 2026), «Puntaje alto: con el interruptor apagado no hay etiqueta»: solo cambia el valor esperado, de «9.8/10» a «9.8».
 - `tests/components/copy/copy-texts.test.tsx`: los 2 casos que dibujan `CopyChips`.
 - `tests/components/status/inactive-statuses.test.tsx`: los 2 de «Orden en los filtros».
 - `tests/model/game/filters.test.ts`: «no cuenta «Mostrar ocultos» como filtro para limpiar».

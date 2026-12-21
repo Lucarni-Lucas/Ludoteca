@@ -5,8 +5,8 @@ import type { CSSProperties, ReactNode } from "react";
 import { CopyChips } from "@/components/copy/CopyChips";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { useStatusText } from "@/components/status/status-text";
-import { ClockIcon } from "@/components/ui/icons";
-import { effectiveCover, formatHours, hasPlayedHours, type LibraryGame, playedHours } from "@/model/game/library-game";
+import { ClockIcon, StarIcon } from "@/components/ui/icons";
+import { effectiveCover, formatCardHours, hasPlayedHours, type LibraryGame, playedHours } from "@/model/game/library-game";
 import { useScoreText } from "@/hooks/use-score-text";
 import { showsWhereToBuy } from "@/model/game/price-seen";
 import { formatScore } from "@/model/game/score";
@@ -17,12 +17,13 @@ import { GameCover } from "./GameCover";
 import styles from "./GameCard.module.css";
 
 const CLOCK_ICON_SIZE = 13;
+const STAR_ICON_SIZE = 12;
 
 type GameCardProps = Readonly<{
   game: LibraryGame;
   /** En el modo de selección la tarjeta es un botón; `selected` indica si está elegida. */
   selection?: Readonly<{ selected: boolean; onToggle: () => void }>;
-  /** «Mostrar etiqueta del puntaje»: «9.8/10 · Excelente» (`07` design.md §11). */
+  /** «Mostrar etiqueta del puntaje»: «9.8 · Excelente» (`07` design.md §11). */
   showScoreLabel?: boolean;
 }>;
 
@@ -34,7 +35,7 @@ function playedText(game: LibraryGame, t: CardTranslator): string | null {
   }
 
   const hours = playedHours(game);
-  return hours > 0 ? t("hours", { hours: formatHours(hours) }) : t("notStarted");
+  return hours > 0 ? t("hours", { hours: formatCardHours(hours, t("thousandsSeparator")) }) : t("notStarted");
 }
 
 function CardContents({ game, showScoreLabel = false }: Readonly<{ game: LibraryGame; showScoreLabel?: boolean }>) {
@@ -50,31 +51,34 @@ function CardContents({ game, showScoreLabel = false }: Readonly<{ game: Library
       <GameCover
         title={game.title}
         coverUrl={effectiveCover(game)}
-        year={game.year}
         variant="card"
         dashed={notBought}
+        dimmed={game.hidden}
       />
       <span className={styles.details}>
         <span className={styles.titleRow}>
           <span className={styles.title}>{game.title}</span>
-          {game.score === null ? null : (
-            <span className={styles.score}>
-              {formatScore(game.score)}
-              <span className={styles.scoreOutOf}>/10</span>
-              {scoreLabel ? <span className={styles.scoreLabel}>{` · ${scoreLabel}`}</span> : null}
-            </span>
-          )}
-        </span>
-        <span className={styles.statusRow}>
-          <StatusBadge group={game.status.group} color={game.status.color}>
-            {statusText.label(game.status, game.hundredPercent ?? false)}
-          </StatusBadge>
           {played ? (
             <span className={styles.played}>
               <ClockIcon size={CLOCK_ICON_SIZE} />
               {played}
             </span>
           ) : null}
+        </span>
+        <span className={styles.statusRow}>
+          <span className={styles.status}>
+            <StatusBadge group={game.status.group} color={game.status.color}>
+              {statusText.label(game.status, game.hundredPercent ?? false)}
+            </StatusBadge>
+          </span>
+          {/* En el celu va a la derecha del estado; en la PC, el CSS lo lleva sobre la portada. */}
+          {game.score === null ? null : (
+            <span className={styles.score}>
+              <StarIcon size={STAR_ICON_SIZE} />
+              {formatScore(game.score)}
+              {scoreLabel ? <span className={styles.scoreLabel}>{` · ${scoreLabel}`}</span> : null}
+            </span>
+          )}
         </span>
         <span className={styles.chips}>
           {game.source === "manual" ? <span className={styles.badge}>{t("manual")}</span> : null}

@@ -414,6 +414,7 @@
   "library": {
     "card": {
       "hours": "{hours} h",
+      "thousandsSeparator": ",",
       "notStarted": "Not started",
       "manual": "BY HAND",
       "hidden": "HIDDEN",

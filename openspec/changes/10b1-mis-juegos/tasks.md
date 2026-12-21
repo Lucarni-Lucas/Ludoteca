@@ -39,16 +39,16 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
 - [x] 2.2 `Menu`, `Chip`, `SegmentedControl` y `RadioList` en `components/ui/`, con `tests/components/ui/popover-polyfill.ts` (§5).
   - Tests nuevos en `tests/components/ui/`: abre y dibuja su contenido; las flechas mueven el foco sin elegir; Enter elige; el buscador aparece con más de 8 opciones y no distingue tildes; `SegmentedControl` siempre tiene una elegida.
   - Verificar: `npx vitest run tests/components/ui`.
-- [ ] 2.3 `Modal` con `sheet` (§5): manija que se arrastra, `CloseWatcher` si existe, y 620 px en la PC. Las demás ventanas no cambian.
+- [x] 2.3 `Modal` con `sheet` (§5): manija que se arrastra, `CloseWatcher` si existe, y 620 px en la PC. Las demás ventanas no cambian.
   - Tests nuevos: arrastrar la manija cierra, un arrastre corto no; el pedido de volver cierra; sin `CloseWatcher` no falla.
   - Verificar: `npx vitest related src/components/ui/Modal.tsx --run` y `npx playwright test tests/e2e/help.spec.ts tests/e2e/accessibility.spec.ts`.
-- [ ] 2.4 `EmptyState`, `Chest` y `SleepingTuki` (§2), con los dibujos de `design/tukiteca/assets/` copiados tal cual.
+- [x] 2.4 `EmptyState`, `Chest` y `SleepingTuki` (§2), con los dibujos de `design/tukiteca/assets/` copiados tal cual.
   - Verificar: `npm run typecheck` y `npm run lint`. Sus tests llegan con las pantallas que los usan (6.1 y 6.2).
 
 ## 3. La tarjeta y la fila
 
-- [ ] 3.1 Portada con el puntaje, título con las horas y estado con el punto (§6): `GameCover`, `GameCard` y `StatusBadge`.
-  - Test que cambia: el de «Puntaje con etiqueta» de `score-label.test.tsx`.
+- [x] 3.1 Portada con el puntaje, título con las horas y estado con el punto (§6): `GameCover`, `GameCard` y `StatusBadge`.
+  - Tests que cambian: los de «Puntaje con etiqueta» y «Puntaje alto» en la tarjeta, de `score-label.test.tsx`.
   - Tests nuevos: «Puntaje alto», «Puntaje con etiqueta» y «Mil horas», que también prueba «1,024 h» en inglés.
   - Verificar: `npx vitest related src/components/game/GameCard.tsx src/components/status/StatusBadge.tsx --run` y `npx playwright test tests/e2e/score-labels.spec.ts tests/e2e/played-hours.spec.ts tests/e2e/journal.spec.ts`, sin tocar ninguno de los tres.
 - [ ] 3.2 El renglón de las copias, fuera del link (§6): las copias con su ventanita, las marcas, el carrito y el «i». Se borran `CopyChips`, `BuyNote`, `abandonSpace` y `copy.notBought`.

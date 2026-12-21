@@ -41,7 +41,8 @@ export function StatusBadge({ group, color, children }: StatusBadgeProps) {
   const style = { "--badge-color": tokens.color, "--badge-background": tokens.background } as CSSProperties;
 
   return (
-    <span className={styles.badge} style={style}>
+    // Si no entra, se corta: el nombre completo queda en el title.
+    <span className={styles.badge} style={style} title={typeof children === "string" ? children : undefined}>
       {children}
     </span>
   );
