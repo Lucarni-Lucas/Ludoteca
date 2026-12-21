@@ -1,0 +1,68 @@
+/* sistema/componentes/Radio: filas de 40 px en la PC y de 52 px en el celu. */
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  min-height: var(--sheet-row-height);
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  font: 500 var(--text-16) / 1.4 var(--font-body);
+}
+
+.row[aria-checked="true"] {
+  background: var(--track);
+  font-weight: 600;
+}
+
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--field-border);
+  border-radius: var(--radius-pill);
+}
+
+.row[aria-checked="true"] .mark {
+  border-color: var(--check);
+  background: var(--check);
+  box-shadow: var(--shadow-accent-ring);
+}
+
+.row[aria-checked="true"] .mark::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--on-check);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+}
+
+.count {
+  flex: none;
+  color: var(--text-muted);
+  font: 500 var(--text-12) / 1 var(--font-mono);
+}
+
+@media (min-width: 1024px) {
+  .row {
+    min-height: var(--menu-row-height);
+    font-size: var(--text-14);
+  }
+}

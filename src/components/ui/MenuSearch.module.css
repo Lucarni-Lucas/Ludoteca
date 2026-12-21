@@ -1,0 +1,40 @@
+/* PC-MuchosEstados.html: el buscador queda a la vista mientras la lista se desliza. */
+.search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: var(--menu-row-height);
+  margin-bottom: var(--space-8);
+  padding: 0 var(--space-10);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.search:focus-within {
+  border-color: var(--focus);
+  box-shadow: inset 0 0 0 1px var(--focus);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: 400 var(--text-14) / 1 var(--font-body);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  color: var(--text-muted);
+  font-size: var(--text-14);
+}

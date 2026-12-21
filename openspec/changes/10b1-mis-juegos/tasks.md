@@ -36,7 +36,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
 - [x] 2.1 `useAnchoredPopover` e `InfoNote`, con la separación y la alineación opcionales de `placePopover` (§5). `AbandonNote` pasa a usar `InfoNote` sin cambiar a la vista.
   - Tests nuevos en `popover-position.test.ts`: menú alineado a la izquierda, a la derecha y corrido por el borde de la pantalla. Los de hoy no cambian.
   - Verificar: `npx vitest related src/components/ui/popover-position.ts src/components/game/AbandonNote.tsx --run` y `npx playwright test tests/e2e/statuses.spec.ts`, con los del «i» sin tocar.
-- [ ] 2.2 `Menu`, `Chip`, `SegmentedControl` y `RadioList` en `components/ui/`, con `tests/components/ui/popover-polyfill.ts` (§5).
+- [x] 2.2 `Menu`, `Chip`, `SegmentedControl` y `RadioList` en `components/ui/`, con `tests/components/ui/popover-polyfill.ts` (§5).
   - Tests nuevos en `tests/components/ui/`: abre y dibuja su contenido; las flechas mueven el foco sin elegir; Enter elige; el buscador aparece con más de 8 opciones y no distingue tildes; `SegmentedControl` siempre tiene una elegida.
   - Verificar: `npx vitest run tests/components/ui`.
 - [ ] 2.3 `Modal` con `sheet` (§5): manija que se arrastra, `CloseWatcher` si existe, y 620 px en la PC. Las demás ventanas no cambian.

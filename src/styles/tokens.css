@@ -269,6 +269,15 @@
   --bottom-nav-pill-width: 56px;
   --bottom-nav-pill-height: 30px;
   --bottom-nav-clearance: 100px;
+  /* Los chips y los menús (sistema/componentes/Chip y Menu) */
+  --chip-height: 36px;
+  --chip-height-small: 32px;
+  --menu-width: 300px;
+  --menu-width-short: 280px;
+  --menu-width-range: 348px;
+  --menu-max-height: 404px;
+  --menu-row-height: 40px;
+  --sheet-row-height: 52px;
   --content-max-width: 1360px;
   --page-gutter: clamp(16px, 4vw, 40px);
   --login-card-width: 400px;
