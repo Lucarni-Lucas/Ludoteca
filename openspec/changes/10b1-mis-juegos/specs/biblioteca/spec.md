@@ -62,7 +62,7 @@ En la PC, el sistema SHALL mostrar los grupos de estados (Todos, En curso, Sin e
 - **THEN** ve todos sus juegos y ningún estado queda elegido
 
 ### Requirement: Filtros según el ancho
-En pantallas de 1024 px o más, los filtros SHALL estar en una barra arriba de la grilla, cada uno con su menú: Tienda, Cómo lo tenés, Duración, Horas jugadas, Puntaje, Etiquetas y Más filtros, que tiene las marcas y los ocultos. En pantallas más angostas, SHALL estar todos en una hoja que se abre con «Filtros», con «Limpiar» y un botón que dice cuántos juegos se van a ver.
+En pantallas de 1024 px o más, los filtros SHALL estar en una barra arriba de la grilla, cada uno con su menú: Tienda, Cómo lo tenés, Duración, Horas jugadas, Puntaje, Etiquetas y Más filtros, que tiene las marcas y los ocultos. En pantallas más angostas, SHALL estar todos en una hoja que se abre con «Filtros», con «Limpiar» y un botón que dice cuántos juegos se van a ver. Con filtros elegidos, el botón «Filtros» SHALL decir cuántos hay activos: uno por filtro, tenga una opción elegida o varias.
 
 #### Scenario: Pantalla de filtros del celu
 - **WHEN** el usuario elige filtros en el celu
@@ -146,7 +146,9 @@ Los estados de un grupo SHALL ocupar un solo renglón en la PC, sin deslizarse. 
 - **THEN** ese estado pasa a verse elegido en el renglón
 
 ### Requirement: Un filtro activo dice qué filtra
-En la PC, un filtro con una sola opción elegida SHALL decir cuál es, y con varias, cuántas. Un rango dice sus números. Con algún filtro activo SHALL aparecer «Limpiar filtros», que los quita todos, también los de estado y el del título.
+En la PC, un filtro con una sola opción elegida SHALL decir cuál es, y con varias, cuántas. Un rango dice sus números. «Más filtros», que junta varios, SHALL decir cuántos de los suyos están activos. Con algún filtro activo SHALL aparecer «Limpiar filtros», que los quita todos, también los de estado y el del título.
+
+«Mostrar ocultos» y «Solo ocultos» cuentan como un filtro activo, y «Limpiar filtros» los vuelve a «No mostrar».
 
 #### Scenario: Una tienda
 - **WHEN** el usuario elige «Steam» en Tienda
@@ -159,6 +161,10 @@ En la PC, un filtro con una sola opción elegida SHALL decir cuál es, y con var
 #### Scenario: Limpiar
 - **WHEN** el usuario tiene elegidos «En pausa» y la tienda «Steam», y toca «Limpiar filtros»
 - **THEN** ve todos sus juegos y «Limpiar filtros» desaparece
+
+#### Scenario: Limpiar con los ocultos a la vista
+- **WHEN** el usuario elige «Mostrar ocultos» en «Más filtros» en 1440 px, y después toca «Limpiar filtros»
+- **THEN** antes de limpiar el filtro dice «Más filtros · 1», y después los ocultos dejan de verse
 
 ### Requirement: Orden en el celu
 En pantallas de menos de 1024 px, el orden SHALL elegirse en una hoja con las cinco opciones. Al elegir una, la lista cambia en el momento.
@@ -175,10 +181,12 @@ El filtro por etiqueta SHALL ofrecer las etiquetas en orden alfabético, sin dis
 - **THEN** el filtro las ofrece así: «cooperativo», «Índice», «Indie» y «Narrativo»
 
 ### Requirement: Mientras carga
-Mientras llegan los juegos, Mis juegos SHALL mostrar las barras de la app, bloques con la forma de los juegos y a Tuki dormido con un consejo. Con «reducir movimiento», los bloques MUST quedar quietos.
+Al llegar a Mis juegos desde otra pantalla de la app, mientras llegan los juegos, el sistema SHALL mostrar las barras de la app, bloques con la forma de los juegos y a Tuki dormido con un consejo. Con «reducir movimiento», los bloques MUST quedar quietos.
+
+Al abrir la app o al recargar vale «Página lenta» (`pwa`): se espera a que lleguen los juegos y, pasado el tiempo máximo, se muestra la copia guardada.
 
 #### Scenario: Conexión lenta
-- **WHEN** el usuario abre Mis juegos y los datos tardan en llegar
+- **WHEN** el usuario está en Suscripciones, toca «Mis juegos» y los datos tardan en llegar
 - **THEN** ve las barras, bloques con la forma de las tarjetas y un consejo al lado de Tuki dormido
 
 ### Requirement: Sin juegos todavía

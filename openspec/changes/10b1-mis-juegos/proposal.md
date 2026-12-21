@@ -28,6 +28,7 @@ Ninguna.
 - `donde-comprarlo`: en Mis juegos, un carrito con su ventanita.
 - `puntaje`: con la etiqueta prendida, la tarjeta dice «9.8 · Excelente», sin «/10».
 - `importacion`: el texto del acceso con la biblioteca vacía.
+- `catalogo`: la tarjeta de un juego recién agregado sin copias dice «Sin copias», y no «Sin comprar».
 
 ## Fuera de alcance
 
@@ -40,4 +41,5 @@ Ninguna.
 - **Diseño:** `design/tukiteca/`, sección «10b · Mis juegos» de `LEEME.md`. Lo que se decidió después del repaso está en `PC-DosGrupos.html`, `PC-Copias.html`, `PC-Rango.html` y `Celu-FiltrosEntera.html`. Las pantallas marcadas `10b2` no se implementan todavía.
 - **Datos:** sin migración ni acciones nuevas en el servidor. Filtrar y ordenar sigue siendo en el cliente, con las funciones del modelo.
 - **Sin conexión:** Mis juegos se ve igual, con la franja de siempre, y Seleccionar queda deshabilitado.
-- **Tests:** el usuario dio su sí (21 de diciembre de 2026) para cambiar los tests de la biblioteca que dependen de lo que cambia: la columna de filtros, las pestañas de estado, las tarjetas, el aviso de repetidos y la selección. Lo que se borra se reemplaza por un test del comportamiento nuevo. Los e2e que se tocan leen sus textos del catálogo con `t()`. Cualquier otro test se cambia solo con un sí nuevo.
+- **Documentos:** se actualizan las filas de `docs/decisiones.md` §5 que hablan de «Sin comprar», del aviso plegado de los repetidos y de los ocultos.
+- **Tests:** el usuario dio su sí (21 de diciembre de 2026) para cambiar los tests de la biblioteca que dependen de lo que cambia: la columna de filtros, las pestañas de estado, las tarjetas, el aviso de repetidos y la selección. El mismo día sumó los de la pantalla sin juegos, los del orden y el campo del título, y los tres de «Limpiar» con «Mostrar ocultos». La lista, archivo por archivo, está en `design.md`. Lo que se borra se reemplaza por un test del comportamiento nuevo. Los e2e que se tocan leen sus textos del catálogo con `t()`. Cualquier otro test se cambia solo con un sí nuevo.

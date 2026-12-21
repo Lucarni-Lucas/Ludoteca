@@ -1,0 +1,130 @@
+# Tasks
+
+Los nombres entre comillas son escenarios de las specs del cambio, y cada uno lleva al menos un test con ese mismo nombre. Los «§» remiten a `design.md`.
+
+Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` dentro de la misma tarea (§12), y el test de los catálogos lo verifica.
+
+**Tests existentes:** solo se cambian los de `design.md` §11, cada uno en la tarea que lo nombra.
+
+- **Al tocarlos:** los e2e pasan a leer sus textos del catálogo con `t()`.
+- **Al borrar uno:** se reemplaza por un test del comportamiento nuevo.
+- **Cualquier otro:** si una tarea necesita cambiar un test que no está en §11, se frena y se pregunta.
+- **Falta un sí:** los dos «Llamado a la acción» de §11. Sin él no se hace la tarea 6.1.
+
+**Sin migraciones** y sin dependencias nuevas.
+
+**Nada de `10b2`:** ninguna tarea suma acciones a la selección ni deja lugares para ellas.
+
+**Verificación:** cada tarea corre los tests afectados (`npx vitest related <archivos> --run`) y los e2e de lo que toca, a 390 y 1440 px (`npx playwright test tests/e2e/<pantalla>.spec.ts --project=mobile-es --project=desktop-es`). Las que tocan `styles/tokens.css` corren toda la suite de Vitest.
+
+## 1. Las reglas, en el modelo
+
+- [ ] 1.1 «Mostrar ocultos» cuenta como filtro (§3): `hasActiveFilters`, `clearedFilters` y el nuevo `countActiveFilters` en `model/game/filters.ts`, y las cantidades de «Ocultos» en `countLibraryOptions`. `usedTags` ordena con `compareText` en lugar de `localeCompare`.
+  - Tests que cambian: los tres de «Limpiar» con «Mostrar ocultos», en `filters.test.ts`, `marks-and-hidden.test.ts` y `use-library-filters.test.ts`.
+  - Tests nuevos: «Cuántos filtros hay en el celu» (la tienda y la marca dan 2; tres tiendas dan 1; un rango da 1), e «Índice e Indie» en `tag-filter.test.ts`.
+  - Verificar: `npx vitest related src/model/game/filters.ts src/model/game/summary.ts src/model/game/tags.ts --run`.
+- [ ] 1.2 `model/game/status-selection.ts` con las reglas de la tabla de §3, `openGroup` en `LibraryView` con su parámetro `open`, y `setStatusSelection` en `useLibraryFilters`. «Limpiar» también cierra el grupo.
+  - Tests nuevos en `status-selection.test.ts`: «Estados de dos grupos», «Abrir otro grupo con un estado elegido», «Sacar un estado de otro grupo», «Cambiar de grupo sin estados elegidos», «Sumar un grupo entero» y «Volver a Todos». Bordes: sacar el último estado deja el grupo abierto entero, tocar un estado de un grupo entero, y los estados sin juegos no se ofrecen salvo que estén elegidos.
+  - Tests nuevos de la URL: ida y vuelta con `open`, un valor inválido se ignora, y un link viejo con `status` o `group` deduce el grupo abierto.
+  - Verificar: `npx vitest related src/model/game/status-selection.ts src/model/game/filter-params.ts src/hooks/use-library-filters.ts --run`, con el test de ida y vuelta de hoy sin cambios.
+- [ ] 1.3 `summarizeCopies` en `model/copy/` y `formatCardHours` en `model/game/library-game.ts` (§6).
+  - Tests nuevos: una vigente, varias, ninguna, todas perdidas, y una vigente con una perdida; horas de 0, 5.3, 999.96, 1024 y 12345.6, con los dos separadores. `formatHours` y sus tests no cambian.
+  - Verificar: `npx vitest related src/model/game/library-game.ts src/model/copy/copy.ts --run`.
+
+## 2. Las piezas
+
+- [ ] 2.1 `useAnchoredPopover` e `InfoNote`, con la separación y la alineación opcionales de `placePopover` (§5). `AbandonNote` pasa a usar `InfoNote` sin cambiar a la vista.
+  - Tests nuevos en `popover-position.test.ts`: menú alineado a la izquierda, a la derecha y corrido por el borde de la pantalla. Los de hoy no cambian.
+  - Verificar: `npx vitest related src/components/ui/popover-position.ts src/components/game/AbandonNote.tsx --run` y `npx playwright test tests/e2e/statuses.spec.ts`, con los del «i» sin tocar.
+- [ ] 2.2 `Menu`, `Chip`, `SegmentedControl` y `RadioList` en `components/ui/`, con `tests/components/ui/popover-polyfill.ts` (§5).
+  - Tests nuevos en `tests/components/ui/`: abre y dibuja su contenido; las flechas mueven el foco sin elegir; Enter elige; el buscador aparece con más de 8 opciones y no distingue tildes; `SegmentedControl` siempre tiene una elegida.
+  - Verificar: `npx vitest run tests/components/ui`.
+- [ ] 2.3 `Modal` con `sheet` (§5): manija que se arrastra, `CloseWatcher` si existe, y 620 px en la PC. Las demás ventanas no cambian.
+  - Tests nuevos: arrastrar la manija cierra, un arrastre corto no; el pedido de volver cierra; sin `CloseWatcher` no falla.
+  - Verificar: `npx vitest related src/components/ui/Modal.tsx --run` y `npx playwright test tests/e2e/help.spec.ts tests/e2e/accessibility.spec.ts`.
+- [ ] 2.4 `EmptyState`, `Chest` y `SleepingTuki` (§2), con los dibujos de `design/tukiteca/assets/` copiados tal cual.
+  - Verificar: `npm run typecheck` y `npm run lint`. Sus tests llegan con las pantallas que los usan (6.1 y 6.2).
+
+## 3. La tarjeta y la fila
+
+- [ ] 3.1 Portada con el puntaje, título con las horas y estado con el punto (§6): `GameCover`, `GameCard` y `StatusBadge`.
+  - Test que cambia: el de «Puntaje con etiqueta» de `score-label.test.tsx`.
+  - Tests nuevos: «Puntaje alto», «Puntaje con etiqueta» y «Mil horas», que también prueba «1,024 h» en inglés.
+  - Verificar: `npx vitest related src/components/game/GameCard.tsx src/components/status/StatusBadge.tsx --run` y `npx playwright test tests/e2e/score-labels.spec.ts tests/e2e/played-hours.spec.ts tests/e2e/journal.spec.ts`, sin tocar ninguno de los tres.
+- [ ] 3.2 El renglón de las copias, fuera del link (§6): las copias con su ventanita, las marcas, el carrito y el «i». Se borran `CopyChips`, `BuyNote`, `abandonSpace` y `copy.notBought`.
+  - Tests que cambian: los de §11 en `GameCard.test.tsx`, `abandon-note.test.tsx`, `buy-note.test.tsx` y `copy-texts.test.tsx`; en e2e, «Segunda copia» y «Agregar con dos copias» de `library.spec.ts`, «Tarjeta de la biblioteca» de `where-to-buy.spec.ts` y «el «i» no tapa las etiquetas de copias» de `statuses.spec.ts`.
+  - Tests nuevos: «Copia de suscripción», «Copia de otro tipo», «Juego sin copias», «Agregado sin copias», «Dos copias» (e2e en el celu: no abre la ficha), «Tarjeta de la biblioteca», «Carrito en el celu» (e2e: queda dentro de la pantalla) y «Nada anotado». «Agregado con copia» ya existe en `catalog-service.test.ts` y no cambia.
+  - En `docs/decisiones.md` §5, la fila «Comprar algo de «Quiero jugarlo»» pasa a decir «Sin copias».
+  - Verificar: `grep -rn "Sin comprar\|notBought" src docs/decisiones.md` no da nada; `npx playwright test tests/e2e/library.spec.ts tests/e2e/where-to-buy.spec.ts tests/e2e/statuses.spec.ts`.
+- [ ] 3.3 La grilla de 6 columnas y la lista, todas del mismo alto (§2, §6), y «Tu Lilarka» arriba del título.
+  - Tests que cambian: «Grilla en la PC» y «Lista en el celu» de `library.spec.ts`.
+  - Tests nuevos: «Título largo» (e2e: se corta y las dos tarjetas miden lo mismo), filas del mismo alto en el celu con y sin copias, y «Resumen», que ya existe en el modelo, sobre la pantalla.
+  - Verificar: `npx playwright test tests/e2e/library.spec.ts tests/e2e/accessibility.spec.ts`, y comparar con `PC-MisJuegos.html` y `Celu-MisJuegos.html`.
+
+## 4. La barra, los filtros y el orden
+
+- [ ] 4.1 Los grupos y el renglón de estados en la PC (§3): `StatusFilters` con «Todo «X»», los estados y «También». Por ahora, si no entran, bajan de renglón.
+  - Tests que cambian: los de `StatusFilters` en `filters.test.tsx`, los 2 de `inactive-statuses.test.tsx` y «Orden en los filtros» de `statuses.spec.ts`.
+  - Tests nuevos: «Grupo entero» y «Varios estados» sobre el componente, y los cinco escenarios de «Estados de varios grupos» en e2e, en `library-filters.spec.ts`.
+  - Verificar: `npx vitest related src/components/library/StatusFilters.tsx --run` y `npx playwright test tests/e2e/library-filters.spec.ts tests/e2e/statuses.spec.ts`.
+- [ ] 4.2 Los filtros de la PC en su barra (§2): `FilterBar` con un menú por filtro, las secciones con su pregunta y sus dos aspectos, el texto del filtro activo y «Limpiar filtros». Se va la columna del costado, con `--filter-column-width`. En `tokens.css`, el comentario que anunciaba el cambio de `StatusBadge` para `10b` pasa a decir `10d` (§10).
+  - Tests que cambian: los de `FilterPanel` en `filters.test.tsx`, `store-filter-hidden.test.tsx`, el de los ocultos en `library-screen.test.tsx`, y en e2e «Solo ocultos y el filtro por marcas», los de filtros de `help.spec.ts`, `help-placement.spec.ts` y `review-and-tags.spec.ts`, y «Ver los juegos sin interés…» de `import.spec.ts`.
+  - Tests nuevos: «Una tienda», «Tres tiendas», «Un filtro en la PC», «Limpiar» y «Limpiar con los ocultos a la vista»; los textos de cada rango en los dos idiomas.
+  - En `docs/decisiones.md` §5, la fila de los ocultos suma que «Mostrar ocultos» cuenta como filtro y se limpia.
+  - Verificar: toda la suite de Vitest y los e2e nombrados, más `library-filters.spec.ts`.
+- [ ] 4.3 La hoja de filtros del celu (§2): `MobileFilters` con el campo del título, los estados, «Limpiar» y «Ver N juegos», y el número en el botón «Filtros». Se borra `GroupTabs`.
+  - Tests que cambian: los de `MobileFilters` y `GroupTabs` en `filters.test.tsx`.
+  - Tests nuevos en e2e: «Pantalla de filtros del celu», «Los mismos filtros en el celu» y «Cuántos filtros hay en el celu». En componentes, un grupo entero que viene de la URL se ve con sus estados elegidos.
+  - Verificar: `npx vitest related src/components/library/MobileFilters.tsx --run`, con `game-texts.test.tsx` sin cambios, y `npx playwright test tests/e2e/library-filters.spec.ts` y `npx playwright test tests/e2e/narrow-english.spec.ts --project=mobile-en`.
+- [ ] 4.4 El orden y el campo del título (§5): `LibrarySort` con un botón que abre un menú o una hoja, y `TitleFilter`. Se borra `LibraryToolbar`.
+  - Tests que cambian: los de `LibraryToolbar` en `filters.test.tsx` y los del título y el orden en `library-screen.test.tsx` y `library-screen-offline.test.tsx`.
+  - Tests nuevos: «Ordenar por puntaje en el celu» (e2e), y en la PC, elegir con el teclado aplica, cierra y vuelve al botón.
+  - Verificar: `npx vitest related src/components/library/LibrarySort.tsx src/components/library/TitleFilter.tsx --run` y `npx playwright test tests/e2e/library-filters.spec.ts tests/e2e/pwa.spec.ts`.
+- [ ] 4.5 La barra fija (§4): `LibraryBar` en los dos anchos y `--shell-top-height` medida en `ShellFrame`.
+  - Tests nuevos en e2e: «Al bajar con muchos juegos», «Al bajar en la lista del celu» y la barra debajo de la franja sin conexión.
+  - Verificar: `npx vitest related "src/app/(app)/app-shell.tsx" --run` y `npx playwright test tests/e2e/library-filters.spec.ts tests/e2e/navigation.spec.ts tests/e2e/pwa.spec.ts tests/e2e/accessibility.spec.ts`; comparar con `PC-AlBajar.html` y `Celu-AlBajar.html`.
+- [ ] 4.6 Lo que no entra en un renglón (§4): `fitInRow`, `useFittingItems`, «Más estados» y los filtros que pasan a «Más filtros». La ruta de prueba que carga juegos (`tests/e2e/support/db-server.mts`) suma la opción de repartirlos en estados propios, ampliando el SQL de soporte que ya tiene.
+  - Tests nuevos: de `fitInRow`, entran todos, faltan algunos, los elegidos primero y lo elegido que no entra; en e2e, «Veinte estados en Dejado», «Elegir uno de «Más estados»» y una ventana de 1024 px sin desplazamiento horizontal, con todos los filtros a mano.
+  - Verificar: `npx playwright test tests/e2e/library-filters.spec.ts`; comparar con `PC-MuchosEstados.html`.
+
+## 5. Selección y repetidos
+
+- [ ] 5.1 La selección con la barra nueva (§7): la barra en la PC, las dos partes en el celu, las casillas, el marco y el foco. Hace solo lo de hoy.
+  - Tests que cambian: los de `SelectionBar` en `filters.test.tsx` y los de la selección en `library-screen.test.tsx` y `library-screen-offline.test.tsx`.
+  - Tests nuevos: en la barra solo hay «Ocultar» y «Cancelar»; el foco va a «Cancelar» y vuelve a «Seleccionar»; en el celu, la barra de secciones no se ve mientras se selecciona (e2e).
+  - Verificar: `npx vitest related src/components/library/SelectionBar.tsx --run` y `npx playwright test tests/e2e/library.spec.ts tests/e2e/pwa.spec.ts`; comparar con `PC-Seleccion.html` y `Celu-Seleccion.html`.
+- [ ] 5.2 El aviso de repetidos y su ventana u hoja (§8), y el `Toast` por encima del velo.
+  - Tests que cambian: los de `DuplicateNotice.test.tsx`, el de los repetidos en `library-screen-offline.test.tsx` y los de `duplicates.spec.ts` que leen el aviso o abren la lista.
+  - Tests nuevos: «Varios duplicados», «Ver la lista», «Sin duplicados» y «Aviso en el celu»; con dos juegos, «No avisar más» deja la ventana abierta y se ve el aviso; con el último, se cierra (e2e).
+  - En `docs/decisiones.md` §5, la fila «Juegos repetidos» deja de decir «plegado».
+  - Verificar: `npx vitest related src/components/library/DuplicateNotice.tsx src/components/ui/Toast.tsx --run` y `npx playwright test tests/e2e/duplicates.spec.ts`; comparar con `PC-Repetidos.html` y `Celu-Repetidos.html`.
+
+## 6. Sin juegos, sin resultados y carga
+
+- [ ] 6.1 Sin juegos (§8): `LibraryEmpty` con el cofre. Necesita el sí para los dos «Llamado a la acción».
+  - Tests que cambian: «Biblioteca vacía» de `LibraryEmpty.test.tsx`, el último de `LibraryGrid.test.tsx`, el primero de `library-screen.test.tsx`, los tres de `import.spec.ts`, «Encabezado en la PC» de `navigation.spec.ts` y los dos «Llamado a la acción».
+  - Tests nuevos: «Cuenta nueva» (sin barra, filtros ni orden) y «Biblioteca vacía». «Desde la navegación» ya existe y no cambia.
+  - Verificar: `npx vitest related src/components/library/LibraryEmpty.tsx --run` y `npx playwright test tests/e2e/navigation.spec.ts tests/e2e/import.spec.ts tests/e2e/accessibility.spec.ts`, más `npx playwright test tests/e2e/add.spec.ts --project=desktop-en`; comparar con `Celu-Vacio.html`.
+- [ ] 6.2 Sin resultados (§8): `NoResults` con el fantasma, y un solo «Limpiar filtros» a la vista.
+  - Test: «Combinación vacía», en `filters.test.tsx` y en e2e, que verifica que hay un solo botón.
+  - Verificar: `npx playwright test tests/e2e/library-filters.spec.ts`; comparar con `PC-SinResultados.html` y `Celu-SinResultados.html`.
+- [ ] 6.3 La carga (§9). Antes de escribirla, verificar con el service worker activo que al abrir y al recargar llega `Sec-Fetch-Dest: document`, y al navegar, `empty`; si no es así, se frena y se pregunta. Después, el `Suspense` de `page.tsx` y `LibraryLoading`.
+  - Tests nuevos: «Conexión lenta» (e2e, desde Suscripciones con la base trabada), los bloques quietos con «reducir movimiento», y `page.tsx` con cada valor del encabezado.
+  - Verificar: `npx playwright test tests/e2e/library-filters.spec.ts tests/e2e/pwa.spec.ts tests/e2e/database.spec.ts tests/e2e/duplicates.spec.ts`, con `pwa` y `database` sin cambios; comparar con `PC-Cargando.html` y `Celu-Cargando.html`.
+
+## 7. Cierre
+
+- [ ] 7.1 Verificar la definición de terminado de CLAUDE.md:
+  - cada escenario de las cinco specs con cambios y de `catalogo` tiene su test con el mismo nombre;
+  - `npm run lint`, `npm run typecheck` y `npm run build` sin errores;
+  - los e2e de Mis juegos pasan en 390 y 1440 px, en español y en inglés;
+  - cada pantalla de §1 comparada con su diseño, también a 360, 1024 y 1280 px;
+  - `git diff main -- tests` muestra cambios en tests existentes solo en los de §11;
+  - `grep` de lo borrado (`GroupTabs`, `LibraryToolbar`, `CopyChips`, `BuyNote`, `fullScreen`, `filter-column-width`) sin resultados en `src`;
+  - ningún issue nuevo en SonarQube y todas las tareas marcadas.
+
+## Workflow follow-up
+
+- La suite completa corre en el CI del PR. Si falla, se arregla antes de archivar.
+- `/opsx:archive 10b1-mis-juegos` va en el mismo PR, y fusiona el usuario con el CI en verde.
+- Después sigue `10b2-seleccionar-varios`.
