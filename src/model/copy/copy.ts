@@ -58,6 +58,24 @@ export function copyCardParts(copy: Pick<Copy, "kind" | "storeName" | "kindDetai
   return { store: copy.storeName, kind: copy.kind, detail: otherDetail(copy) };
 }
 
+/** Cómo tenés un juego, en un solo renglón de la tarjeta: cuentan solo las copias vigentes (`10b1` design.md §6). */
+export type CopySummary =
+  | Readonly<{ type: "none" }>
+  | Readonly<{ type: "lost" }>
+  | Readonly<{ type: "store"; store: string }>
+  | Readonly<{ type: "count"; count: number }>;
+
+export function summarizeCopies(copies: readonly Pick<Copy, "storeName" | "lostAt">[]): CopySummary {
+  const current = copies.filter((copy) => !isLost(copy));
+  const [first] = current;
+
+  if (first === undefined) {
+    return { type: copies.length > 0 ? "lost" : "none" };
+  }
+
+  return current.length > 1 ? { type: "count", count: current.length } : { type: "store", store: first.storeName };
+}
+
 /** Lo que se agrega al tipo en la ficha: de quién es la copia Familia, el detalle de Otro o que ya no la tenés. */
 export type CopyDetailExtra =
   | Readonly<{ type: "familyOwner"; owner: string }>

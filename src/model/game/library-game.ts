@@ -6,6 +6,8 @@ import type { Status } from "@/model/status/status";
 
 const MINUTES_PER_HOUR = 60;
 const DECIMAL_FACTOR = 10;
+const THOUSAND = 1000;
+const THOUSANDS_DIGITS = 3;
 
 export type GameCorrections = Readonly<{
   estimatedHours: number | null;
@@ -82,6 +84,23 @@ export function effectiveCover(game: GameData): string | null {
 
 export function formatHours(hours: number): string {
   return String(Math.round(hours * DECIMAL_FACTOR) / DECIMAL_FACTOR);
+}
+
+function groupThousands(integer: number, separator: string): string {
+  const digits = String(integer);
+  const groups: string[] = [];
+
+  for (let end = digits.length; end > 0; end -= THOUSANDS_DIGITS) {
+    groups.unshift(digits.slice(Math.max(0, end - THOUSANDS_DIGITS), end));
+  }
+
+  return groups.join(separator);
+}
+
+/** Las horas de la tarjeta: desde mil, enteras y con separador de miles; abajo, como en el resto de la app. */
+export function formatCardHours(hours: number, thousandsSeparator: string): string {
+  const shown = formatHours(hours);
+  return Number(shown) < THOUSAND ? shown : groupThousands(Math.round(hours), thousandsSeparator);
 }
 
 export type DurationInfo =

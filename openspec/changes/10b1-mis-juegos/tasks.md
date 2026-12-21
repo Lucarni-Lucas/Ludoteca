@@ -27,7 +27,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
   - Tests nuevos en `status-selection.test.ts`: «Estados de dos grupos», «Abrir otro grupo con un estado elegido», «Sacar un estado de otro grupo», «Cambiar de grupo sin estados elegidos», «Sumar un grupo entero» y «Volver a Todos». Bordes: sacar el último estado deja el grupo abierto entero, tocar un estado de un grupo entero, y los estados sin juegos no se ofrecen salvo que estén elegidos.
   - Tests nuevos de la URL: ida y vuelta con `open`, un valor inválido se ignora, y un link viejo con `status` o `group` deduce el grupo abierto.
   - Verificar: `npx vitest related src/model/game/status-selection.ts src/model/game/filter-params.ts src/hooks/use-library-filters.ts --run`, con el test de ida y vuelta de hoy sin cambios.
-- [ ] 1.3 `summarizeCopies` en `model/copy/` y `formatCardHours` en `model/game/library-game.ts` (§6).
+- [x] 1.3 `summarizeCopies` en `model/copy/` y `formatCardHours` en `model/game/library-game.ts` (§6).
   - Tests nuevos: una vigente, varias, ninguna, todas perdidas, y una vigente con una perdida; horas de 0, 5.3, 999.96, 1024 y 12345.6, con los dos separadores. `formatHours` y sus tests no cambian.
   - Verificar: `npx vitest related src/model/game/library-game.ts src/model/copy/copy.ts --run`.
 
