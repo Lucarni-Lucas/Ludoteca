@@ -9,7 +9,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
 - **Al tocarlos:** los e2e pasan a leer sus textos del catálogo con `t()`.
 - **Al borrar uno:** se reemplaza por un test del comportamiento nuevo.
 - **Cualquier otro:** si una tarea necesita cambiar un test que no está en §11, se frena y se pregunta.
-- **Falta un sí:** los dos «Llamado a la acción» de §11. Sin él no se hace la tarea 6.1.
+- **La excepción a `t()`:** la frase con «Agregá» de los dos «Llamado a la acción» va escrita en el test (§11).
 
 **Sin migraciones** y sin dependencias nuevas.
 
@@ -19,7 +19,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
 
 ## 1. Las reglas, en el modelo
 
-- [ ] 1.1 «Mostrar ocultos» cuenta como filtro (§3): `hasActiveFilters`, `clearedFilters` y el nuevo `countActiveFilters` en `model/game/filters.ts`, y las cantidades de «Ocultos» en `countLibraryOptions`. `usedTags` ordena con `compareText` en lugar de `localeCompare`.
+- [x] 1.1 «Mostrar ocultos» cuenta como filtro (§3): `hasActiveFilters`, `clearedFilters` y el nuevo `countActiveFilters` en `model/game/filters.ts`, y las cantidades de «Ocultos» en `countLibraryOptions`. `usedTags` ordena con `compareText` en lugar de `localeCompare`.
   - Tests que cambian: los tres de «Limpiar» con «Mostrar ocultos», en `filters.test.ts`, `marks-and-hidden.test.ts` y `use-library-filters.test.ts`.
   - Tests nuevos: «Cuántos filtros hay en el celu» (la tienda y la marca dan 2; tres tiendas dan 1; un rango da 1), e «Índice e Indie» en `tag-filter.test.ts`.
   - Verificar: `npx vitest related src/model/game/filters.ts src/model/game/summary.ts src/model/game/tags.ts --run`.
@@ -101,7 +101,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
 
 ## 6. Sin juegos, sin resultados y carga
 
-- [ ] 6.1 Sin juegos (§8): `LibraryEmpty` con el cofre. Necesita el sí para los dos «Llamado a la acción».
+- [ ] 6.1 Sin juegos (§8): `LibraryEmpty` con el cofre.
   - Tests que cambian: «Biblioteca vacía» de `LibraryEmpty.test.tsx`, el último de `LibraryGrid.test.tsx`, el primero de `library-screen.test.tsx`, los tres de `import.spec.ts`, «Encabezado en la PC» de `navigation.spec.ts` y los dos «Llamado a la acción».
   - Tests nuevos: «Cuenta nueva» (sin barra, filtros ni orden) y «Biblioteca vacía». «Desde la navegación» ya existe y no cambia.
   - Verificar: `npx vitest related src/components/library/LibraryEmpty.tsx --run` y `npx playwright test tests/e2e/navigation.spec.ts tests/e2e/import.spec.ts tests/e2e/accessibility.spec.ts`, más `npx playwright test tests/e2e/add.spec.ts --project=desktop-en`; comparar con `Celu-Vacio.html`.

@@ -49,7 +49,7 @@ export function useLibraryFilters(initialSearch: string) {
     [view],
   );
 
-  // Limpiar no toca el orden ni «Mostrar ocultos»: no son filtros de resultados (`04` design.md §22).
+  // Limpiar no toca el orden, que no es un filtro.
   const clearFilters = useCallback(() => {
     writeView({ ...view, filters: clearedFilters(view.filters) });
   }, [view]);

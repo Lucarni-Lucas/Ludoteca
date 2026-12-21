@@ -11,7 +11,7 @@ export type NumberRange = Readonly<{ min: number | null; max: number | null }>;
 
 export const NO_RANGE: NumberRange = { min: null, max: null };
 
-/** «No mostrar», «Mostrar ocultos» y «Solo ocultos» (`04` design.md §22). */
+/** «No mostrar», «Mostrar ocultos» y «Solo ocultos» (`04` design.md §22, `10b1` design.md §3). */
 export const HIDDEN_FILTERS = ["exclude", "include", "only"] as const;
 
 export type HiddenFilter = (typeof HIDDEN_FILTERS)[number];
@@ -160,26 +160,35 @@ export function filterLibrary(games: readonly LibraryGame[], filters: LibraryFil
   );
 }
 
-export function hasActiveFilters(filters: LibraryFilters): boolean {
-  return (
-    filters.statusIds.length > 0 ||
-    filters.groups.length > 0 ||
-    filters.storeIds.length > 0 ||
-    filters.kinds.length > 0 ||
-    isRangeActive(filters.duration) ||
-    isRangeActive(filters.played) ||
-    isRangeActive(filters.score) ||
-    filters.marks.length > 0 ||
-    (filters.tags?.length ?? 0) > 0 ||
-    filters.hidden === "only" ||
-    filters.title.trim() !== ""
-  );
+/** «Más filtros» de la PC junta las marcas y los ocultos: dice cuántas opciones de las suyas hay elegidas. */
+export function countMoreFilters(filters: LibraryFilters): number {
+  return filters.marks.length + Number(filters.hidden !== "exclude");
 }
 
 /**
- * «Limpiar» deja todo sin filtrar. «Mostrar ocultos» se conserva porque no esconde nada; «Solo ocultos» sí es un
- * filtro y vuelve a «No mostrar» (`04` design.md §22).
+ * Cuántos filtros están activos: uno por filtro, tenga una opción elegida o varias. «Mostrar ocultos» cuenta, porque
+ * cambia lo que se ve (`10b1` design.md §3).
  */
-export function clearedFilters(filters: LibraryFilters): LibraryFilters {
-  return { ...NO_FILTERS, hidden: filters.hidden === "include" ? "include" : "exclude" };
+export function countActiveFilters(filters: LibraryFilters): number {
+  const active = [
+    filters.statusIds.length > 0 || filters.groups.length > 0,
+    filters.storeIds.length > 0,
+    filters.kinds.length > 0,
+    isRangeActive(filters.duration),
+    isRangeActive(filters.played),
+    isRangeActive(filters.score),
+    filters.marks.length > 0,
+    (filters.tags?.length ?? 0) > 0,
+    filters.hidden !== "exclude",
+    filters.title.trim() !== "",
+  ];
+
+  return active.filter(Boolean).length;
 }
+
+export function hasActiveFilters(filters: LibraryFilters): boolean {
+  return countActiveFilters(filters) > 0;
+}
+
+/** «Limpiar» deja todo sin filtrar, también los ocultos: vuelven a «No mostrar» (`10b1` design.md §3). */
+export const clearedFilters: (filters: LibraryFilters) => LibraryFilters = () => NO_FILTERS;

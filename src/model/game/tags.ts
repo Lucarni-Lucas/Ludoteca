@@ -1,5 +1,6 @@
 import { TagRequiredError, TagTooLongError, TooManyTagsError } from "./errors";
 import { normalizeText } from "./normalize-text";
+import { compareText } from "./sort";
 
 export const MAX_TAG_LENGTH = 40;
 export const MAX_TAGS_PER_GAME = 20;
@@ -49,7 +50,7 @@ export function removeTag(gameTags: readonly string[], name: string): readonly s
   return gameTags.filter((tag) => !sameTag(tag, name));
 }
 
-/** Las etiquetas de todos los juegos, sin repetir: una que ya no usa nadie deja de existir sola. */
+/** Las etiquetas de todos los juegos, sin repetir y en orden alfabético: una que ya no usa nadie deja de existir sola. */
 export function usedTags(games: readonly Readonly<{ tags?: readonly string[] }>[]): readonly string[] {
   const found: string[] = [];
 
@@ -59,7 +60,7 @@ export function usedTags(games: readonly Readonly<{ tags?: readonly string[] }>[
     }
   }
 
-  return found.toSorted((a, b) => normalizeText(a).localeCompare(normalizeText(b)));
+  return found.toSorted((a, b) => compareText(normalizeText(a), normalizeText(b)));
 }
 
 /** Primero las que empiezan igual y después las que contienen el texto, sin las que el juego ya tiene; hasta 5. */

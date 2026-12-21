@@ -59,14 +59,14 @@ describe("useLibraryFilters", () => {
     expect(result.current.filters).toEqual(NO_FILTERS);
   });
 
-  it("limpiar conserva el orden y «Mostrar ocultos»", () => {
+  it("limpiar conserva el orden y vuelve «Mostrar ocultos» a «No mostrar»", () => {
     setUrl("?store=steam&sort=title&hidden=1");
     const { result } = renderHook(() => useLibraryFilters(""));
 
     act(() => result.current.clearFilters());
 
     expect(result.current.sort).toBe("title");
-    expect(result.current.filters.hidden).toBe("include");
+    expect(result.current.filters.hidden).toBe("exclude");
     expect(result.current.filters.storeIds).toEqual([]);
   });
 

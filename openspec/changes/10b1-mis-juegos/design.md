@@ -239,7 +239,10 @@ Las distingue el encabezado `Sec-Fetch-Dest`: vale `document` al abrir o recarga
 - `navigation.spec.ts`: «Encabezado en la PC», que busca «Agregar juego» dentro de la barra.
 - `add.spec.ts`, «Formulario sin título», también tiene el sí, pero no hace falta tocarlo: el botón en inglés sigue diciendo «Add a game».
 
-**Falta tu sí para dos tests.** Se llaman igual, «Llamado a la acción», y están en `tests/e2e/navigation.spec.ts` y en `tests/components/layout/nav-texts.test.tsx`. Buscan un link que empiece con «Agregá», que es «Agregá tu primer juego», y la spec lo cambia por «Agregar juego». Pasarían a buscar la frase «Agregá tu primer juego, o traé los que ya tenés en otra tienda.», así siguen probando el voseo. Sin ese sí, la tarea 6.1 no se puede hacer.
+**Los dos «Llamado a la acción»**, con un sí aparte (21 de diciembre de 2026). Buscaban el link «Agregá tu primer juego», que la spec cambia por «Agregar juego». Pasan a buscar la frase «Agregá tu primer juego, o traé los que ya tenés en otra tienda.», escrita en el test y sin `t()`: leída del catálogo dejaría de probar el voseo. Lo que ya comprueban se conserva:
+
+- `tests/components/layout/nav-texts.test.tsx`: el link «Agregar juego» lleva a `/add`.
+- `tests/e2e/navigation.spec.ts`: el link se ve, y no aparecen «Agrega» ni «Añade».
 
 **Que tienen que pasar sin cambios:** `StatusBadge.test.tsx`, `status-names.test.tsx`, `status-edit.test.ts`, `sort-and-summary.test.ts`, `game-texts.test.tsx`, `popover-position.test.ts`, `offline-app.test.tsx`, `pwa.spec.ts`, `database.spec.ts`, `score-labels.spec.ts`, `journal.spec.ts`, `played-hours.spec.ts`, `accessibility.spec.ts`, `narrow-english.spec.ts` y los del «i» en `statuses.spec.ts`. Si alguno falla, se arregla el código o se pregunta.
 
