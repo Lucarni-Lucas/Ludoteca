@@ -23,7 +23,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
   - Tests que cambian: los tres de «Limpiar» con «Mostrar ocultos», en `filters.test.ts`, `marks-and-hidden.test.ts` y `use-library-filters.test.ts`.
   - Tests nuevos: «Cuántos filtros hay en el celu» (la tienda y la marca dan 2; tres tiendas dan 1; un rango da 1), e «Índice e Indie» en `tag-filter.test.ts`.
   - Verificar: `npx vitest related src/model/game/filters.ts src/model/game/summary.ts src/model/game/tags.ts --run`.
-- [ ] 1.2 `model/game/status-selection.ts` con las reglas de la tabla de §3, `openGroup` en `LibraryView` con su parámetro `open`, y `setStatusSelection` en `useLibraryFilters`. «Limpiar» también cierra el grupo.
+- [x] 1.2 `model/game/status-selection.ts` con las reglas de la tabla de §3, `openGroup` en `LibraryView` con su parámetro `open`, y `setStatusSelection` en `useLibraryFilters`. «Limpiar» también cierra el grupo.
   - Tests nuevos en `status-selection.test.ts`: «Estados de dos grupos», «Abrir otro grupo con un estado elegido», «Sacar un estado de otro grupo», «Cambiar de grupo sin estados elegidos», «Sumar un grupo entero» y «Volver a Todos». Bordes: sacar el último estado deja el grupo abierto entero, tocar un estado de un grupo entero, y los estados sin juegos no se ofrecen salvo que estén elegidos.
   - Tests nuevos de la URL: ida y vuelta con `open`, un valor inválido se ignora, y un link viejo con `status` o `group` deduce el grupo abierto.
   - Verificar: `npx vitest related src/model/game/status-selection.ts src/model/game/filter-params.ts src/hooks/use-library-filters.ts --run`, con el test de ida y vuelta de hoy sin cambios.

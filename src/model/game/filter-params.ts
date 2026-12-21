@@ -16,6 +16,8 @@ import { STATUS_GROUPS, type StatusGroup } from "@/model/status/status-group";
 export type LibraryView = Readonly<{
   filters: LibraryFilters;
   sort: LibrarySort;
+  /** El grupo de estados abierto en la PC. No es un filtro: abrir uno no cambia la lista (`10b1` design.md §3). */
+  openGroup?: StatusGroup;
 }>;
 
 export const DEFAULT_LIBRARY_VIEW: LibraryView = { filters: NO_FILTERS, sort: DEFAULT_SORT };
@@ -80,26 +82,36 @@ function readTags(params: URLSearchParams): Readonly<{ tags?: readonly string[] 
   return tags.length > 0 ? { tags } : {};
 }
 
+const OPEN_GROUP_PARAM = "open";
+
+/** Sin ningún estado elegido no hay grupo abierto: la pantalla mostraría un grupo y la lista, todos los juegos. */
+function hasOpenGroup({ statusIds, groups }: LibraryFilters): boolean {
+  return statusIds.length > 0 || groups.length > 0;
+}
+
+function readOpenGroup(params: URLSearchParams, filters: LibraryFilters): Readonly<{ openGroup?: StatusGroup }> {
+  const [openGroup] = readAllowed<StatusGroup>(params, OPEN_GROUP_PARAM, STATUS_GROUPS);
+  return openGroup && hasOpenGroup(filters) ? { openGroup } : {};
+}
+
 /** Un parámetro inválido se ignora: la URL se puede editar a mano y nunca tiene que romper la pantalla. */
 export function parseLibraryView(search: string): LibraryView {
   const params = new URLSearchParams(search);
-
-  return {
-    filters: {
-      statusIds: readList(params, "status"),
-      groups: readAllowed<StatusGroup>(params, "group", STATUS_GROUPS),
-      storeIds: readList(params, "store"),
-      kinds: readAllowed(params, "kind", COPY_KIND_FILTERS),
-      duration: readRange(params, "dur"),
-      played: readRange(params, "played"),
-      score: readRange(params, "score"),
-      title: params.get("q") ?? "",
-      hidden: readHidden(params),
-      marks: readMarks(params),
-      ...readTags(params),
-    },
-    sort: readSort(params),
+  const filters: LibraryFilters = {
+    statusIds: readList(params, "status"),
+    groups: readAllowed<StatusGroup>(params, "group", STATUS_GROUPS),
+    storeIds: readList(params, "store"),
+    kinds: readAllowed(params, "kind", COPY_KIND_FILTERS),
+    duration: readRange(params, "dur"),
+    played: readRange(params, "played"),
+    score: readRange(params, "score"),
+    title: params.get("q") ?? "",
+    hidden: readHidden(params),
+    marks: readMarks(params),
+    ...readTags(params),
   };
+
+  return { filters, sort: readSort(params), ...readOpenGroup(params, filters) };
 }
 
 function writeList(params: URLSearchParams, key: string, values: readonly string[]): void {
@@ -114,11 +126,16 @@ function writeRange(params: URLSearchParams, key: string, { min, max }: NumberRa
   }
 }
 
-export function serializeLibraryView({ filters, sort }: LibraryView): string {
+export function serializeLibraryView({ filters, sort, openGroup }: LibraryView): string {
   const params = new URLSearchParams();
 
   writeList(params, "status", filters.statusIds);
   writeList(params, "group", filters.groups);
+
+  if (openGroup && hasOpenGroup(filters)) {
+    params.set(OPEN_GROUP_PARAM, openGroup);
+  }
+
   writeList(params, "store", filters.storeIds);
   writeList(params, "kind", filters.kinds);
   writeRange(params, "dur", filters.duration);

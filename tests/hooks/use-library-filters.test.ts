@@ -79,6 +79,27 @@ describe("useLibraryFilters", () => {
     expect(result.current.sort).toBe("duration");
   });
 
+  it("guarda en la URL los estados elegidos y el grupo abierto", () => {
+    const { result } = renderHook(() => useLibraryFilters(""));
+
+    act(() => result.current.setStatusSelection({ statusIds: ["tried"], groups: [], openGroup: "in_progress" }));
+
+    expect(window.location.search).toBe("?status=tried&open=in_progress");
+    expect(result.current.statusSelection).toEqual({ statusIds: ["tried"], groups: [], openGroup: "in_progress" });
+  });
+
+  it("cambiar otro filtro no cierra el grupo abierto, y limpiar sí", () => {
+    setUrl("?status=tried&open=in_progress");
+    const { result } = renderHook(() => useLibraryFilters(""));
+
+    act(() => result.current.setFilters({ title: "hades" }));
+    const afterFilter = result.current.statusSelection.openGroup;
+    act(() => result.current.clearFilters());
+
+    expect(afterFilter).toBe("in_progress");
+    expect(window.location.search).toBe("");
+  });
+
   it("reacciona cuando el navegador vuelve atrás", () => {
     const { result } = renderHook(() => useLibraryFilters(""));
 
@@ -113,6 +134,23 @@ describe("parámetros de la URL", () => {
 
     expect(parsed).toEqual(view);
   });
+
+  it("ida y vuelta con el grupo abierto", () => {
+    const view: LibraryView = { filters: { ...NO_FILTERS, statusIds: ["a"] }, sort: "recent", openGroup: "finished" };
+
+    const parsed = parseLibraryView(serializeLibraryView(view));
+
+    expect(parsed).toEqual(view);
+  });
+
+  it.each(["?status=a&open=inventado", "?open=finished", "?status=a", "?group=dropped"])(
+    "«%s» no trae un grupo abierto",
+    (search) => {
+      const view = parseLibraryView(search);
+
+      expect(view).not.toHaveProperty("openGroup");
+    },
+  );
 
   it("no agrega nada a la URL sin filtros", () => {
     const view = { filters: NO_FILTERS, sort: "recent" as const };
