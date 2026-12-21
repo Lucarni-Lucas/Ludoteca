@@ -206,7 +206,9 @@ Se entra con el botón Seleccionar o manteniendo apretado un juego. Lo que se pu
 ### Filtros y estados
 
 - **En PC,** el grupo de estados (Todos, En curso, Sin empezar, Terminado, Dejado) va arriba y los filtros con menú debajo. Al elegir un grupo, aparecen sus estados como chips en un renglón; lo que no entra va a «Más estados».
+- **Se pueden combinar estados de distintos grupos.** Con «Lo probé» elegido, abrir En curso solo muestra sus estados; al elegir «En pausa» se ven los dos. Los de otros grupos quedan en el mismo renglón, después de «También», y se sacan con su «×».
 - **En el celu,** todo va en la hoja de Filtros, que termina con «Ver 7 juegos».
+- **Dónde lo tenés:** «Steam» o «2 copias» abren, al pasar el mouse o tocar, una ventanita con cada tienda y cómo lo tenés. El carrito y la «i» funcionan igual.
 - **Un estado o una tienda sin juegos no aparece** como opción.
 - **Cuando hay filtros,** aparece «Limpiar filtros». No se muestra «1 de 16 juegos».
 - **Ocultos**, en Más filtros: No mostrar, Mostrar ocultos o Solo ocultos. Con «Mostrar ocultos» los contadores de los grupos los suman; el resumen de arriba no.

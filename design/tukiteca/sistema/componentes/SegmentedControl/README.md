@@ -21,6 +21,7 @@ Un grupo de opciones que se excluyen entre sí, en una sola píldora: siempre ha
 - **Siempre hay una opción elegida.** Para opciones que se suman entre sí, se usan chips (`Chip`).
 - **Hasta cinco opciones, todas a la vista.** Si no entran, no se desliza: se usa otro control.
 - **En el celu, los grupos de estados no van acá**: van dentro de Filtros, en «¿En qué estado?».
+- **Los grupos de estados dicen qué grupo está abierto.** Los estados elegidos de otros grupos siguen filtrando y se ven en el renglón de abajo, después de «También», cada uno con su «×».
 - Cada opción es un botón con `aria-pressed`; el grupo tiene un `aria-label` que dice qué elige.
 
 ## Lo que pone quien lo usa

@@ -21,7 +21,7 @@ Este archivo manda sobre la preferencia del agente, los tutoriales y el código 
 - Spec-driven con OpenSpec. Cada etapa ya tiene su cambio con `proposal.md` y specs.
 - Para arrancar una etapa, `/opsx:propose <nn-nombre>`: genera `design.md` y `tasks.md` del cambio existente. Si hay algo para charlar antes, `/opsx:explore`.
 - Después `/opsx:apply` para implementar y `/opsx:archive` al terminar.
-- Las etapas se hacen en orden (01 → 09, 10a → 10d y después 11 → 13) y cada una se archiva antes de empezar la siguiente.
+- Las etapas se hacen en orden (01 → 09, 10a, 10b1, 10b2, 10c, 10d y después 11 → 13) y cada una se archiva antes de empezar la siguiente.
 - **Rama → PR → CI en el PR → fusionar.** Cada etapa o tarea va en su rama y llega a `main` por un PR. El CI corre en el PR; fusiona el usuario, con el CI en verde. El agente nunca fusiona ni sube nada directo a `main`. El detalle, y el trabajo con Claude Code en la nube, está en `docs/decisiones.md` §1.
 
 ## Stack

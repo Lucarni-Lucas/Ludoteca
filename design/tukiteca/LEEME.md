@@ -58,12 +58,17 @@ Lo que no está dibujado se resuelve con la guía y la spec: las ventanas median
 
 ### 10b · Mis juegos
 
+Va en dos partes. Son de `10b2-seleccionar-varios` las pantallas de cambiar el estado, etiquetas, quitar y el aviso con «Deshacer» (`PC-CambiarEstado`, `PC-Etiquetas`, `PC-Quitar`, `PC-QuitarMuchos`, `PC-Aviso`, `Celu-CambiarEstado`, `Celu-Etiquetas`, `Celu-EtiquetasQuitar`, `Celu-Quitar` y `Celu-Aviso`), y las acciones nuevas de `PC-Seleccion` y `Celu-Seleccion`. Todo lo demás es de `10b1-mis-juegos`.
+
 | Archivo | Qué muestra |
 |---|---|
 | `PC-MisJuegos.html` | La grilla, con el aviso de repetidos |
 | `PC-AlBajar.html` | Al bajar: las barras fijas, con la etiqueta del puntaje prendida |
 | `PC-Filtro.html` | Un filtro abierto (Tienda) |
 | `PC-Estado.html` | Un estado puntual elegido |
+| `PC-DosGrupos.html` | Estados de dos grupos a la vez, con «También» |
+| `PC-Copias.html` | La ventanita de «2 copias» |
+| `PC-Rango.html` | Un filtro de rango abierto (Duración) |
 | `PC-MuchosEstados.html` | 20 estados en «Dejado», con «Más estados» |
 | `PC-Orden.html` | Ordenar |
 | `PC-Ocultos.html` | Mostrar ocultos, desde «Más filtros» |
@@ -79,6 +84,7 @@ Lo que no está dibujado se resuelve con la guía y la spec: las ventanas median
 | `Celu-MisJuegos.html` | La lista del celu |
 | `Celu-AlBajar.html` | Al bajar, con la etiqueta del puntaje prendida |
 | `Celu-Filtros.html`, `Celu-Ocultos.html` | La hoja de filtros, arriba y abajo de todo |
+| `Celu-FiltrosEntera.html` | La hoja de filtros entera, con todos los filtros |
 | `Celu-Orden.html` | Ordenar |
 | `Celu-Seleccion.html` | Seleccionar, con la barra de acciones |
 | `Celu-CambiarEstado.html` | Cambiar el estado de varios |
