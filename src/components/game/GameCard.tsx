@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { CopyChips } from "@/components/copy/CopyChips";
+import { CardCopies } from "@/components/copy/CardCopies";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { useStatusText } from "@/components/status/status-text";
 import { ClockIcon, StarIcon } from "@/components/ui/icons";
@@ -12,7 +12,7 @@ import { showsWhereToBuy } from "@/model/game/price-seen";
 import { formatScore } from "@/model/game/score";
 
 import { AbandonNote } from "./AbandonNote";
-import { BuyNote } from "./BuyNote";
+import { BuyInfo } from "./BuyInfo";
 import { GameCover } from "./GameCover";
 import styles from "./GameCard.module.css";
 
@@ -42,8 +42,6 @@ function CardContents({ game, showScoreLabel = false }: Readonly<{ game: Library
   const t = useTranslations("library.card");
   const scoreLabel = useScoreText(showScoreLabel).label(game.score);
   const statusText = useStatusText();
-  // Cualquier juego sin copias, esté en el estado que esté (`04` design.md §19).
-  const notBought = game.copies.length === 0;
   const played = playedText(game, t);
 
   return (
@@ -52,7 +50,8 @@ function CardContents({ game, showScoreLabel = false }: Readonly<{ game: Library
         title={game.title}
         coverUrl={effectiveCover(game)}
         variant="card"
-        dashed={notBought}
+        // Cualquier juego sin copias, esté en el estado que esté (`04` design.md §19).
+        dashed={game.copies.length === 0}
         dimmed={game.hidden}
       />
       <span className={styles.details}>
@@ -80,16 +79,28 @@ function CardContents({ game, showScoreLabel = false }: Readonly<{ game: Library
             </span>
           )}
         </span>
-        <span className={styles.chips}>
-          {game.source === "manual" ? <span className={styles.badge}>{t("manual")}</span> : null}
-          {game.hidden ? <span className={styles.badge}>{t("hidden")}</span> : null}
-          <CopyChips copies={game.copies} notBought={notBought} />
-          {/* El lugar del «i»: el botón va fuera del link y se ubica encima (`07` design.md §8). */}
-          {game.abandonment ? <span className={styles.abandonSpace} aria-hidden="true" /> : null}
-        </span>
-        {showsWhereToBuy(game) ? <BuyNote prices={game.pricesSeen ?? []} /> : null}
       </span>
     </>
+  );
+}
+
+/**
+ * El tercer renglón. Va fuera del link, porque un botón no puede ir adentro, y el CSS lo ubica: tocar «2 copias» no
+ * abre la ficha (`10b1` design.md §6).
+ */
+function CopiesRow({ game }: Readonly<{ game: LibraryGame }>) {
+  const t = useTranslations("library.card");
+
+  return (
+    <div className={styles.copiesRow}>
+      <CardCopies title={game.title} copies={game.copies} />
+      {game.source === "manual" ? <span className={styles.mark}>{t("manual")}</span> : null}
+      {game.hidden ? <span className={styles.mark}>{t("hidden")}</span> : null}
+      <span className={styles.actions}>
+        {showsWhereToBuy(game) ? <BuyInfo title={game.title} prices={game.pricesSeen ?? []} /> : null}
+        {game.abandonment ? <AbandonNote title={game.title} abandonment={game.abandonment} /> : null}
+      </span>
+    </div>
   );
 }
 
@@ -119,14 +130,12 @@ function Wrapper({ game, selection, children }: GameCardProps & Readonly<{ child
 
 /** Un solo DOM para los dos anchos: el CSS la pasa de fila de lista a tarjeta de grilla. */
 export function GameCard({ game, selection, showScoreLabel }: GameCardProps) {
-  const anchor = game.abandonment ? ({ "--abandon-anchor": `--abandon-${game.id}` } as CSSProperties) : undefined;
-
   return (
-    <article className={styles.item} style={anchor}>
+    <article className={styles.item}>
       <Wrapper game={game} selection={selection}>
         <CardContents game={game} showScoreLabel={showScoreLabel} />
       </Wrapper>
-      {game.abandonment ? <AbandonNote title={game.title} abandonment={game.abandonment} /> : null}
+      <CopiesRow game={game} />
     </article>
   );
 }

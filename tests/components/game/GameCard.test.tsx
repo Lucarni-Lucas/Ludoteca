@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { GameCard } from "@/components/game/GameCard";
 import { GameCover } from "@/components/game/GameCover";
 
+import { copiesNote } from "./copies-note";
 import { buildCopy, buildGame, statusByKey } from "./game-fixtures";
 
 import { renderWithIntl } from "../../i18n/render-with-intl";
@@ -15,7 +16,8 @@ describe("GameCard", () => {
 
     const { container } = renderWithIntl(<GameCard game={game} />);
 
-    expect(screen.getByText("Sin comprar")).toBeInTheDocument();
+    expect(screen.getByText("Sin copias")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(container.querySelector('[data-dashed="true"]')).toBeInTheDocument();
   });
 
@@ -65,15 +67,15 @@ describe("GameCard", () => {
     expect(screen.queryByText(/ h$/)).not.toBeInTheDocument();
   });
 
-  it("muestra la etiqueta de cada copia", () => {
+  it("con dos copias dice cuántas, y la ventanita nombra cada una", () => {
     const game = buildGame({
       copies: [buildCopy(), buildCopy({ id: "gp", storeName: "Game Pass", kind: "subscription" })],
     });
 
     renderWithIntl(<GameCard game={game} />);
 
-    expect(screen.getByText("Steam")).toBeInTheDocument();
-    expect(screen.getByText("Game Pass · Suscripción")).toBeInTheDocument();
+    expect(screen.getByText("2 copias")).toBeInTheDocument();
+    expect(copiesNote()).toEqual(["Steam · Comprado", "Game Pass · Suscripción"]);
   });
 
   it("muestra la marca «A MANO» en un juego cargado a mano", () => {
@@ -165,7 +167,7 @@ describe("GameCard con copias de tipo Otro", () => {
 
     renderWithIntl(<GameCard game={game} />);
 
-    expect(screen.getByText("Steam · Regalo")).toBeInTheDocument();
+    expect(copiesNote()).toEqual(["Steam · Regalo"]);
   });
 
   it("muestra «Otro» si la copia no tiene detalle", () => {
@@ -173,7 +175,7 @@ describe("GameCard con copias de tipo Otro", () => {
 
     renderWithIntl(<GameCard game={game} />);
 
-    expect(screen.getByText("Steam · Otro")).toBeInTheDocument();
+    expect(copiesNote()).toEqual(["Steam · Otro"]);
   });
 });
 

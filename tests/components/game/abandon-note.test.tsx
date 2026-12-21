@@ -55,16 +55,16 @@ describe("el «i» del abandono en la tarjeta", () => {
     const { container } = renderWithIntl(<GameCard game={{ ...GTA, abandonment: undefined }} />);
 
     expect(screen.queryByRole("button", { name: /^Por qué dejaste/ })).not.toBeInTheDocument();
-    expect(container.querySelector("[aria-hidden='true'][class*='abandonSpace']")).toBeNull();
+    expect(container.querySelectorAll("button")).toHaveLength(1);
     expect(container.querySelector("article")).not.toHaveAttribute("style");
   });
 
-  it("reserva su lugar al final de la fila de copias", () => {
-    const { container } = renderWithIntl(<GameCard game={GTA} />);
+  it("va al final del renglón de las copias, después de la tienda", () => {
+    renderWithIntl(<GameCard game={GTA} />);
 
-    const space = container.querySelector("[class*='abandonSpace']");
+    const names = screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"));
 
-    expect(space?.previousElementSibling).toHaveTextContent("Steam");
+    expect(names).toEqual(["Steam: dónde tenés Grand Theft Auto V", "Por qué dejaste Grand Theft Auto V"]);
   });
 
   it("la tarjeta en modo selección también lo muestra", () => {

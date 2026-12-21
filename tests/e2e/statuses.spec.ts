@@ -1,12 +1,13 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { expectNoHorizontalScroll, expectNoSpanish, switchToEnglish, translator } from "./support/i18n.ts";
-import { addCopy, addManualGame, gameCard, openIgdbForm, saveIgdbForm } from "./support/library.ts";
+import { addCopy, addManualGame, cardCopies, gameCard, openIgdbForm, saveIgdbForm } from "./support/library.ts";
 import { signInAsNewAccount } from "./support/session.ts";
 
 const NARROW_WIDTH = 360;
 const NARROW_HEIGHT = 800;
 const MIN_TOUCH_TARGET_PX = 44;
+const es = translator("es");
 const en = translator("en");
 // Crear un estado refresca toda la app: el aviso puede tardar más que lo común.
 const CREATE_TIMEOUT_MS = 15_000;
@@ -526,7 +527,7 @@ test.describe("abandonar un juego", () => {
     await expect(abandonInfo(page, "Grand Theft Auto V")).toHaveCount(0);
   });
 
-  test("el «i» no tapa las etiquetas de copias", async ({ page }) => {
+  test("el «i» no tapa las copias", async ({ page }) => {
     await signInAsNewAccount(page);
     const gta = await addGta(page);
     for (const store of ["Steam", "GOG", "Epic Games"]) {
@@ -535,29 +536,15 @@ test.describe("abandonar un juego", () => {
     await abandonWithReason(page, gta, "Me aburrió");
     await page.goto("/library");
 
-    const card = gameCard(page, "Grand Theft Auto V");
-    const mark = await abandonInfo(page, "Grand Theft Auto V").locator("span").boundingBox();
-    const button = await abandonInfo(page, "Grand Theft Auto V").boundingBox();
-    // Las etiquetas de copia: la clase termina en «_chip» (la fila que las contiene, en «_chips»).
-    const chips = await card.locator("span").evaluateAll((elements) =>
-      elements
-        .filter((element) => [...element.classList].some((name) => name.endsWith("_chip")))
-        .map((element) => element.getBoundingClientRect().toJSON() as DOMRect),
-    );
+    const [mark, button, copies] = await Promise.all([
+      abandonInfo(page, "Grand Theft Auto V").locator("span").boundingBox(),
+      abandonInfo(page, "Grand Theft Auto V").boundingBox(),
+      cardCopies(page, "Grand Theft Auto V", es("library.card.copies", { count: 3 })).locator("span").first().boundingBox(),
+    ]);
 
-    expect(chips).toHaveLength(3);
-    expect(mark && button).toBeTruthy();
+    expect(mark && button && copies).toBeTruthy();
     expect(button?.width).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
     expect(button?.height).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
-    expect(mark?.height).toBeLessThanOrEqual(chips[0].height);
-    const overlapping = chips.filter(
-      (chip) =>
-        mark !== null &&
-        mark.x < chip.right &&
-        mark.x + mark.width > chip.left &&
-        mark.y < chip.bottom &&
-        mark.y + mark.height > chip.top,
-    );
-    expect(overlapping).toEqual([]);
+    expect(mark?.x).toBeGreaterThanOrEqual((copies?.x ?? 0) + (copies?.width ?? 0));
   });
 });

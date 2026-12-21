@@ -1,6 +1,9 @@
 import { expect, type Locator, type Page, request as playwrightRequest } from "@playwright/test";
 
 import { DB_CONTROL_URL, SEED_LIBRARY_PATH } from "./constants.ts";
+import { translator } from "./i18n.ts";
+
+const es = translator("es");
 
 export function searchBox(page: Page): Locator {
   return page.getByRole("searchbox", { name: "Buscar juego" });
@@ -60,6 +63,16 @@ export async function openManualForm(page: Page): Promise<void> {
 
 export function gameCard(page: Page, title: string): Locator {
   return page.getByRole("article").filter({ has: page.getByText(title, { exact: true }) });
+}
+
+/** El renglón de las copias de una tarjeta: «Steam», «2 copias». */
+export function cardCopies(page: Page, title: string, summary: string): Locator {
+  return page.getByRole("button", { name: es("library.card.copiesInfo", { summary, title }) });
+}
+
+/** La ventanita abierta: una sola por vez. */
+export function openNote(page: Page): Locator {
+  return page.locator("[popover]:popover-open");
 }
 
 /** Carga un juego a mano, abre su ficha desde la biblioteca y devuelve su ruta. */

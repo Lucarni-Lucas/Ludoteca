@@ -248,6 +248,7 @@
   --radius-pill: 999px;
   /* Puente hasta 10d: cada radio viejo con el valor del sistema más cercano (10a design.md §2). */
   --radius-xs: var(--radius-sm);
+  --radius-mark: 4px;
   --radius-check-cover-mobile: var(--radius-sm);
   --radius-notice: var(--radius-md);
   --radius-field-search: var(--radius-md);
@@ -266,6 +267,8 @@
   --status-badge-height-small: 22px;
   --badge-dot-size: 6px;
   --score-pill-height: 24px;
+  --card-button-size: 28px;
+  --copies-note-width: 190px;
   --bottom-nav-item-height: 52px;
   /* La barra de abajo: 76 px, con 64 de secciones y 12 del indicador de inicio (Celu-MisJuegos.html) */
   --bottom-nav-height: 76px;
@@ -345,7 +348,7 @@
   --sheet-handle-height: 4px;
   --sheet-handle-area: 14px;
   --dialog-width-wide: 880px;
-  --grid-card-min: 170px;
+  --grid-card-min: 188px;
   --status-dot-size: 12px;
   --status-option-dot-size: 14px;
   --status-card-min-height: 58px;

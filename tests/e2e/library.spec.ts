@@ -4,18 +4,24 @@ import { expectTabOrderAndVisibleFocus, measureInteractive } from "./support/acc
 import {
   addCopy,
   addFromIgdb,
+  addManualGame,
+  cardCopies,
   gameCard,
   openIgdbForm,
   openManualForm,
+  openNote,
   resultRow,
   saveIgdbForm,
   searchBox,
 } from "./support/library.ts";
+import { translator } from "./support/i18n.ts";
 import { signInAsNewAccount } from "./support/session.ts";
 
 const MIN_TOUCH_TARGET_PX = 44;
 const NARROW_VIEWPORT = { width: 360, height: 740 };
 const SLIDER = ['[role="slider"]'];
+const LONG_TITLE = "The Legend of the Very Long Title: Definitive Anniversary Edition";
+const es = translator("es");
 
 test.describe("agregar juegos", () => {
   test("Sugerencias desde tres letras", async ({ page }) => {
@@ -71,30 +77,73 @@ test.describe("vista de la biblioteca", () => {
     await libraryWithScoredGame(page);
 
     const card = gameCard(page, "Hades");
-    const display = await page
-      .locator("article")
-      .first()
-      .evaluate((element) => getComputedStyle(element.parentElement as HTMLElement).display);
+    const grid = page.locator("article").first().locator("xpath=..");
+    const [cover, score] = await Promise.all([
+      card.locator('[data-cover="card"]').boundingBox(),
+      card.getByText("0.1").boundingBox(),
+    ]);
 
-    expect(display).toBe("grid");
-    await expect(card.getByText("0.1")).toBeVisible();
+    await expect(grid).toHaveCSS("display", "grid");
     await expect(card.getByText("Backlog")).toBeVisible();
-    await expect(card.getByText("Steam")).toBeVisible();
+    await expect(cardCopies(page, "Hades", "Steam")).toBeVisible();
+    // El puntaje va sobre la portada.
+    expect(cover && score).toBeTruthy();
+    expect(score?.y).toBeGreaterThan(cover?.y ?? 0);
+    expect((score?.y ?? 0) + (score?.height ?? 0)).toBeLessThan((cover?.y ?? 0) + (cover?.height ?? 0));
   });
 
   test("Lista en el celu", { tag: "@mobile" }, async ({ page }) => {
     await libraryWithScoredGame(page);
 
     const card = gameCard(page, "Hades");
-    const display = await page
-      .locator("article")
-      .first()
-      .evaluate((element) => getComputedStyle(element.parentElement as HTMLElement).display);
+    const [cover, title, status] = await Promise.all([
+      card.locator('[data-cover="card"]').boundingBox(),
+      card.getByText("Hades", { exact: true }).boundingBox(),
+      card.getByText("Backlog").boundingBox(),
+    ]);
 
-    expect(display).toBe("flex");
-    await expect(card.getByText("Backlog")).toBeVisible();
-    await expect(card.getByText("Sin empezar")).toBeVisible();
-    await expect(card.getByText("Steam")).toBeVisible();
+    await expect(card.getByText(es("library.card.notStarted"))).toBeVisible();
+    await expect(cardCopies(page, "Hades", "Steam")).toBeVisible();
+    // Una fila: la portada a la izquierda y los renglones a la derecha, uno debajo del otro.
+    expect(cover && title && status).toBeTruthy();
+    expect(title?.x).toBeGreaterThan((cover?.x ?? 0) + (cover?.width ?? 0));
+    expect(status?.y).toBeGreaterThan(title?.y ?? 0);
+    expect((status?.y ?? 0) + (status?.height ?? 0)).toBeLessThan((cover?.y ?? 0) + (cover?.height ?? 0));
+  });
+
+  test("Título largo", async ({ page }) => {
+    await signInAsNewAccount(page);
+    await addManualGame(page, LONG_TITLE);
+    await addManualGame(page, "Hades");
+
+    await page.goto("/library");
+
+    const title = gameCard(page, LONG_TITLE).getByText(LONG_TITLE, { exact: true });
+    const [long, short, cut] = await Promise.all([
+      gameCard(page, LONG_TITLE).boundingBox(),
+      gameCard(page, "Hades").boundingBox(),
+      title.evaluate((element) => element.scrollWidth > element.clientWidth && getComputedStyle(element).textOverflow),
+    ]);
+    expect(cut).toBe("ellipsis");
+    expect(long).not.toBeNull();
+    expect(long?.height).toBe(short?.height);
+  });
+
+  test("en la lista, un juego con copias y uno sin copias miden lo mismo", { tag: "@mobile" }, async ({ page }) => {
+    await signInAsNewAccount(page);
+    const hades = await addFromIgdb(page, "hades", "Hades");
+    await addCopy(page, hades, "Steam", "Comprado");
+    await addCopy(page, hades, "Epic Games", "Gratis");
+    await addFromIgdb(page, "frost", "Frostpunk");
+
+    await page.goto("/library");
+
+    const [withCopies, without] = await Promise.all([
+      gameCard(page, "Hades").boundingBox(),
+      gameCard(page, "Frostpunk").boundingBox(),
+    ]);
+    expect(withCopies).not.toBeNull();
+    expect(withCopies?.height).toBe(without?.height);
   });
 });
 
@@ -157,8 +206,11 @@ test.describe("ficha", () => {
     await expect(page.getByText("Comprado", { exact: true })).toBeVisible();
     await expect(page.getByText("Físico", { exact: true })).toBeVisible();
     await page.goto("/library");
-    await expect(gameCard(page, "Disco Elysium").getByText("Steam")).toBeVisible();
-    await expect(gameCard(page, "Disco Elysium").getByText("Nintendo Switch · Físico")).toBeVisible();
+    await cardCopies(page, "Disco Elysium", es("library.card.copies", { count: 2 })).click();
+    await expect(openNote(page).getByRole("listitem")).toHaveText([
+      `Steam · ${es("copy.kinds.purchased")}`,
+      `Nintendo Switch · ${es("copy.kinds.physical")}`,
+    ]);
   });
 
   test("agregar una copia a un juego de «Quiero jugarlo» no le cambia el estado", async ({ page }) => {
@@ -433,10 +485,50 @@ test.describe("agregar con copias y puntaje", () => {
     await saveIgdbForm(page, dialog, CIVILIZATION);
 
     await page.goto("/library");
-    const card = gameCard(page, CIVILIZATION);
-    await expect(card.getByText("Epic Games · Gratis")).toBeVisible();
-    await expect(card.getByText("Steam", { exact: true })).toBeVisible();
+    await expect(gameCard(page, CIVILIZATION).getByText("Backlog")).toBeVisible();
+    await cardCopies(page, CIVILIZATION, es("library.card.copies", { count: 2 })).click();
+    // Guardadas juntas, las dos copias no tienen un orden entre sí.
+    await expect(openNote(page).getByRole("listitem")).toHaveCount(2);
+    await expect(openNote(page)).toContainText(`Epic Games · ${es("copy.kinds.free")}`);
+    await expect(openNote(page)).toContainText(`Steam · ${es("copy.kinds.purchased")}`);
+  });
+
+  test("Agregado sin copias", async ({ page }) => {
+    await signInAsNewAccount(page);
+
+    await addFromIgdb(page, "hades", "Hades");
+
+    await page.goto("/library");
+    const card = gameCard(page, "Hades");
     await expect(card.getByText("Backlog")).toBeVisible();
+    await expect(card.getByText(es("library.card.noCopies"))).toBeVisible();
+    await expect(card.getByRole("button")).toHaveCount(0);
+  });
+
+  test("Dos copias", { tag: "@mobile" }, async ({ page }) => {
+    await signInAsNewAccount(page);
+    const gamePath = await addFromIgdb(page, "sid meier", CIVILIZATION);
+    await addCopy(page, gamePath, "Epic Games", "Gratis");
+    await addCopy(page, gamePath, "Steam", "Comprado");
+    await page.goto("/library");
+
+    await cardCopies(page, CIVILIZATION, es("library.card.copies", { count: 2 })).click();
+
+    await expect(openNote(page)).toBeVisible();
+    await expect(openNote(page)).toBeInViewport({ ratio: 1 });
+    await expect(page).toHaveURL(/\/library$/);
+  });
+
+  test("tocar el resto de la fila abre la ficha", { tag: "@mobile" }, async ({ page }) => {
+    await signInAsNewAccount(page);
+    const gamePath = await addFromIgdb(page, "hades", "Hades");
+    await page.goto("/library");
+
+    // Encima del texto, que está dibujado fuera del link: el toque le tiene que llegar igual.
+    const text = await gameCard(page, "Hades").getByText(es("library.card.noCopies")).boundingBox();
+    await page.mouse.click((text?.x ?? 0) + (text?.width ?? 0) / 2, (text?.y ?? 0) + (text?.height ?? 0) / 2);
+
+    await page.waitForURL(`**${gamePath}`);
   });
 
   test("Agregar con puntaje", async ({ page }) => {

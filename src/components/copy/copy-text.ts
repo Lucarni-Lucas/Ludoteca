@@ -33,11 +33,9 @@ export function useCopyText() {
   return {
     kind,
     lostReason: (value: LostReason): string => t(`lostReasons.${value}`),
-    cardLabel(copy: Pick<Copy, "kind" | "storeName" | "kindDetail">): string {
-      const parts = copyCardParts(copy);
-      const second = parts.detail ?? (parts.kind ? kind(parts.kind) : null);
-      return second ? `${parts.store}${SEPARATOR}${second}` : parts.store;
-    },
+    /** El tipo de una copia o, si es Otro con detalle, el detalle: «Regalo». */
+    kindOrDetail: (copy: Pick<Copy, "kind" | "storeName" | "kindDetail">): string =>
+      copyCardParts(copy).detail ?? kind(copy.kind),
     detailLabel(copy: Pick<Copy, "kind" | "familyOwner" | "kindDetail" | "lostAt">): string {
       const parts = copyDetailParts(copy);
       return parts.extra ? `${kind(parts.kind)}${SEPARATOR}${extra(parts.extra)}` : kind(parts.kind);

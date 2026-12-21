@@ -24,15 +24,27 @@ function seen(overrides: Partial<PriceSeen> = {}): PriceSeen {
   };
 }
 
+/** Lo que dice la ventanita del carrito. Está en la página aunque esté cerrada. */
+function buyNote(name: string): string | null {
+  const cart = screen.getByRole("button", { name });
+  return document.getElementById(cart.getAttribute("popovertarget") ?? "")?.textContent ?? null;
+}
+
 describe("«Dónde comprarlo» en la tarjeta", () => {
   it("Tarjeta de la biblioteca", () => {
     const balatro = buildGame({ title: "Balatro", pricesSeen: [seen()] });
 
     renderWithIntl(<GameCard game={balatro} />);
 
-    expect(screen.getByRole("link", { name: "Ver la ficha de Balatro" })).toHaveTextContent(
-      "Dónde comprarlo: Steam · ARS 1000",
-    );
+    expect(buyNote("Dónde comprar Balatro")).toBe("Dónde comprarlo: Steam · ARS 1000");
+  });
+
+  it("el carrito va fuera del link de la tarjeta", () => {
+    const balatro = buildGame({ title: "Balatro", pricesSeen: [seen()] });
+
+    renderWithIntl(<GameCard game={balatro} />);
+
+    expect(screen.getByRole("button", { name: "Dónde comprar Balatro" }).closest("a")).toBeNull();
   });
 
   it("muestra lo anotado más recientemente", () => {
@@ -43,7 +55,7 @@ describe("«Dónde comprarlo» en la tarjeta", () => {
 
     renderWithIntl(<GameCard game={balatro} />);
 
-    expect(screen.getByText(/Steam · ARS 900/)).toBeInTheDocument();
+    expect(buyNote("Dónde comprar Balatro")).toBe("Dónde comprarlo: Steam · ARS 900");
   });
 
   it("sin precio muestra solo la tienda", () => {
@@ -54,7 +66,7 @@ describe("«Dónde comprarlo» en la tarjeta", () => {
 
     renderWithIntl(<GameCard game={frostpunk} />);
 
-    expect(screen.getByRole("link")).toHaveTextContent("Dónde comprarlo: Microsoft Store");
+    expect(buyNote("Dónde comprar Frostpunk")).toBe("Dónde comprarlo: Microsoft Store");
   });
 
   it("un juego propio con algo anotado no lo muestra", () => {
@@ -62,7 +74,16 @@ describe("«Dónde comprarlo» en la tarjeta", () => {
 
     renderWithIntl(<GameCard game={balatro} />);
 
+    expect(screen.queryByRole("button", { name: /^Dónde comprar/ })).not.toBeInTheDocument();
     expect(screen.queryByText(/Dónde comprarlo/)).not.toBeInTheDocument();
+  });
+
+  it("Nada anotado", () => {
+    const frostpunk = buildGame({ title: "Frostpunk", pricesSeen: [] });
+
+    renderWithIntl(<GameCard game={frostpunk} />);
+
+    expect(screen.queryByRole("button", { name: /^Dónde comprar/ })).not.toBeInTheDocument();
   });
 
   it("en inglés usa el punto decimal", () => {
@@ -70,7 +91,7 @@ describe("«Dónde comprarlo» en la tarjeta", () => {
 
     renderWithIntl(<GameCard game={balatro} />, { locale: "en" });
 
-    expect(screen.getByText(/Steam · USD 19\.99/)).toBeInTheDocument();
+    expect(buyNote("Where to buy Balatro")).toMatch(/Steam · USD 19\.99$/);
   });
 
   it("en español usa la coma decimal", () => {
@@ -78,7 +99,7 @@ describe("«Dónde comprarlo» en la tarjeta", () => {
 
     renderWithIntl(<GameCard game={balatro} />);
 
-    expect(screen.getByText(/Steam · USD 19,99/)).toBeInTheDocument();
+    expect(buyNote("Dónde comprar Balatro")).toMatch(/Steam · USD 19,99$/);
   });
 });
 

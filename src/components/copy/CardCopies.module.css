@@ -1,0 +1,77 @@
+/* El renglón de las copias de PC-MisJuegos.html y Celu-MisJuegos.html, y la ventanita de PC-Copias.html. */
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text-soft);
+  font: 400 var(--text-13) / var(--space-18) var(--font-body);
+}
+
+.summary svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 44 px para el dedo, sin sumar alto al renglón. */
+.button {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  min-width: var(--touch-target);
+  height: var(--touch-target);
+  margin-block: calc((var(--row-copies) - var(--touch-target)) / 2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.button:hover .summary {
+  color: var(--text);
+}
+
+.list {
+  width: var(--copies-note-width);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.copy {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-6) 0;
+  font-size: var(--text-14);
+  line-height: var(--space-20);
+}
+
+.store {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.kind {
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.copy[data-lost="true"] .store,
+.copy[data-lost="true"] .kind {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}

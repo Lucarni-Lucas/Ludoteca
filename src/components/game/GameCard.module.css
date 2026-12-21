@@ -2,12 +2,18 @@
 .item {
   --row-title: 20px;
   --row-status: 22px;
-  --abandon-mark-size: 18px;
+  /* También la usan los botones del renglón, para llegar a 44 px sin sumar alto. */
+  --row-copies: 22px;
+  --text-height: calc(var(--row-title) + var(--row-status) + var(--row-copies) + 2 * var(--space-6));
+  --item-bleed: var(--space-12);
 
   position: relative;
+  /* `content-visibility` recorta lo que sale de la tarjeta: el relleno deja entrar lo que asoma, y el margen lo compensa. */
   content-visibility: auto;
   contain-intrinsic-size: auto 105px;
   min-width: 0;
+  margin-inline: calc(-1 * var(--item-bleed));
+  padding-inline: var(--item-bleed);
 }
 
 .card {
@@ -39,6 +45,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+}
+
+/* El lugar del renglón de las copias, que va fuera del link. */
+.details::after {
+  content: "";
+  height: var(--row-copies);
 }
 
 .titleRow,
@@ -105,35 +117,62 @@
   line-height: 1.4;
 }
 
-.chips {
+/*
+ * Del alto que le reserva `.details::after`, encima de la fila. Fuera de sus botones, el dedo le llega al link: la fila
+ * entera abre la ficha.
+ */
+.copiesRow {
+  position: absolute;
+  right: var(--item-bleed);
+  bottom: calc(var(--space-12) + 1px + (var(--cover-row-height) - var(--text-height)) / 2);
+  left: calc(var(--item-bleed) + var(--cover-row-width) + var(--space-12));
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5);
+  align-items: center;
+  gap: var(--space-6);
+  height: var(--row-copies);
+  pointer-events: none;
 }
 
-.badge {
-  padding: var(--space-5) var(--space-7);
-  border-radius: var(--radius-xs);
-  background: var(--color-text);
-  color: var(--color-bg);
-  font: 500 var(--text-10) / 1 var(--font-mono);
+.copiesRow button,
+.copiesRow [popover] {
+  pointer-events: auto;
+}
+
+/* sistema/componentes/Mark: sin color, porque el color es de los estados. */
+.mark {
+  flex: none;
+  padding: 1px var(--space-6);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-mark);
+  color: var(--text-muted);
+  font: 400 var(--text-10) / var(--space-14) var(--font-mono);
   letter-spacing: 0.06em;
 }
 
-.abandonSpace {
+.actions {
   flex: none;
-  align-self: center;
-  width: var(--abandon-mark-size);
-  height: var(--abandon-mark-size);
-  anchor-name: var(--abandon-anchor);
+  display: flex;
+  gap: var(--space-6);
+  margin-left: auto;
 }
 
 @media (min-width: 1024px) {
   .item {
     --row-title: 22px;
     --row-status: 24px;
+    --row-copies: 24px;
 
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
     contain-intrinsic-size: auto 340px;
+    margin-block: calc(-1 * var(--item-bleed));
+    padding-block: var(--item-bleed);
+  }
+
+  .copiesRow {
+    position: static;
+    min-width: 0;
   }
 
   /* El puntaje comparte celda con la portada: así queda encima de ella sin otro elemento. */
@@ -142,7 +181,6 @@
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--space-8);
-    height: 100%;
     padding: 0;
     border-bottom: 0;
   }
@@ -155,6 +193,10 @@
   .details,
   .statusRow {
     display: contents;
+  }
+
+  .details::after {
+    content: none;
   }
 
   .status {

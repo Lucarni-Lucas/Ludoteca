@@ -35,6 +35,7 @@ export function GameCover({ title, coverUrl, year, variant, dashed, dimmed }: Ga
     <span
       className={`${styles.cover} ${styles[variant]}`}
       style={style}
+      data-cover={variant}
       data-dashed={dashed ? "true" : undefined}
       data-dimmed={dimmed ? "true" : undefined}
     >

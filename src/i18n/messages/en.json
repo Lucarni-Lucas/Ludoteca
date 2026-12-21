@@ -197,7 +197,6 @@
     },
     "familyOwner": "from {owner}",
     "noLonger": "no longer",
-    "notBought": "Not bought",
     "where": "Where you have it",
     "recover": "Recover",
     "markLost": "I no longer have it",
@@ -420,8 +419,14 @@
       "hidden": "HIDDEN",
       "select": "Select {title}",
       "open": "Open {title}",
-      "abandonInfo": "Why you dropped {title}"
+      "abandonInfo": "Why you dropped {title}",
+      "copies": "{count, plural, one {# copy} other {# copies}}",
+      "noCopies": "No copies",
+      "allLost": "You no longer have it",
+      "copiesInfo": "{summary}: where you have {title}",
+      "buyInfo": "Where to buy {title}"
     },
+    "eyebrow": "Your Lilarka",
     "title": "My games",
     "summary": "{games, plural, one {# game} other {# games}} in {stores, plural, one {# store} other {# stores}} · {wishlist} in “{wishlistStatus}” · {lost} you no longer have",
     "sort": {

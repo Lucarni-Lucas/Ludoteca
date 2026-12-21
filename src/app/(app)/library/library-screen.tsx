@@ -47,6 +47,7 @@ function Header({ onOpenFilters }: Readonly<{ onOpenFilters?: () => void }>) {
 
   return (
     <PageHeader
+      eyebrow={t("library.eyebrow")}
       title={t("library.title")}
       actions={
         onOpenFilters ? (

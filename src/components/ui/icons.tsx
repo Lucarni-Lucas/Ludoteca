@@ -85,6 +85,36 @@ export function ArrowUpIcon({ size }: IconProps) {
   );
 }
 
+/** Dos hojas: las copias de un juego. */
+export function CopiesIcon({ size }: IconProps) {
+  return (
+    <svg width={size} height={size} {...STROKE_PROPS}>
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M4 16V6a2 2 0 0 1 2-2h10" />
+    </svg>
+  );
+}
+
+export function CartIcon({ size }: IconProps) {
+  return (
+    <svg width={size} height={size} {...STROKE_PROPS}>
+      <path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.5h7.3a2 2 0 0 0 1.9-1.4L21 8H6.2" />
+      <circle cx="10" cy="20" r="1.4" />
+      <circle cx="17" cy="20" r="1.4" />
+    </svg>
+  );
+}
+
+export function InfoIcon({ size }: IconProps) {
+  return (
+    <svg width={size} height={size} {...STROKE_PROPS}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5" />
+      <path d="M12 7.6v.01" />
+    </svg>
+  );
+}
+
 /** La estrella del puntaje: va llena, no de trazo. */
 export function StarIcon({ size }: IconProps) {
   return (

@@ -197,7 +197,6 @@
     },
     "familyOwner": "de {owner}",
     "noLonger": "ya no",
-    "notBought": "Sin comprar",
     "where": "Dónde lo tenés",
     "recover": "Recuperar",
     "markLost": "Ya no lo tengo",
@@ -420,8 +419,14 @@
       "hidden": "OCULTO",
       "select": "Seleccionar {title}",
       "open": "Ver la ficha de {title}",
-      "abandonInfo": "Por qué dejaste {title}"
+      "abandonInfo": "Por qué dejaste {title}",
+      "copies": "{count, plural, one {# copia} other {# copias}}",
+      "noCopies": "Sin copias",
+      "allLost": "Ya no lo tenés",
+      "copiesInfo": "{summary}: dónde tenés {title}",
+      "buyInfo": "Dónde comprar {title}"
     },
+    "eyebrow": "Tu Lilarka",
     "title": "Mis juegos",
     "summary": "{games, plural, one {# juego} other {# juegos}} en {stores, plural, one {# tienda} other {# tiendas}} · {wishlist} en «{wishlistStatus}» · {lost} que ya no tenés",
     "sort": {

@@ -48,6 +48,30 @@ describe("LibraryScreen", () => {
     expect(screen.getByText("1 juego en 1 tienda · 0 en «Quiero jugarlo» · 0 que ya no tenés")).toBeInTheDocument();
   });
 
+  it("Resumen", () => {
+    const owned = Array.from({ length: 14 }, (_, index) =>
+      buildGame({
+        id: `propio-${index}`,
+        title: `Juego ${index}`,
+        copies: [buildCopy({ id: `copia-${index}`, storeId: `tienda-${index % 7}`, storeName: `Tienda ${index % 7}` })],
+      }),
+    );
+    const wished = buildGame({ id: "deseado", title: "Frostpunk", status: statusByKey("wishlist") });
+    const sold = buildGame({
+      id: "vendido",
+      title: "Celeste",
+      copies: [buildCopy({ id: "vendida", kind: "physical", lostAt: "2026-01-01", lostReason: "sold" })],
+    });
+
+    renderScreen([...owned, wished, sold]);
+
+    expect(screen.getByText("Tu Lilarka")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Mis juegos" })).toBeInTheDocument();
+    expect(
+      screen.getByText("14 juegos en 7 tiendas · 1 en «Quiero jugarlo» · 1 que ya no tenés"),
+    ).toBeInTheDocument();
+  });
+
   it("muestra los juegos, sin los ocultos", () => {
     const games = [visible, hidden];
 

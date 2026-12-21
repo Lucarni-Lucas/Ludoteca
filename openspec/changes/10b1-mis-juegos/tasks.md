@@ -51,12 +51,12 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
   - Tests que cambian: los de «Puntaje con etiqueta» y «Puntaje alto» en la tarjeta, de `score-label.test.tsx`.
   - Tests nuevos: «Puntaje alto», «Puntaje con etiqueta» y «Mil horas», que también prueba «1,024 h» en inglés.
   - Verificar: `npx vitest related src/components/game/GameCard.tsx src/components/status/StatusBadge.tsx --run` y `npx playwright test tests/e2e/score-labels.spec.ts tests/e2e/played-hours.spec.ts tests/e2e/journal.spec.ts`, sin tocar ninguno de los tres.
-- [ ] 3.2 El renglón de las copias, fuera del link (§6): las copias con su ventanita, las marcas, el carrito y el «i». Se borran `CopyChips`, `BuyNote`, `abandonSpace` y `copy.notBought`.
+- [x] 3.2 El renglón de las copias, fuera del link (§6): las copias con su ventanita, las marcas, el carrito y el «i». Se borran `CopyChips`, `BuyNote`, `abandonSpace` y `copy.notBought`.
   - Tests que cambian: los de §11 en `GameCard.test.tsx`, `abandon-note.test.tsx`, `buy-note.test.tsx` y `copy-texts.test.tsx`; en e2e, «Segunda copia» y «Agregar con dos copias» de `library.spec.ts`, «Tarjeta de la biblioteca» de `where-to-buy.spec.ts` y «el «i» no tapa las etiquetas de copias» de `statuses.spec.ts`.
   - Tests nuevos: «Copia de suscripción», «Copia de otro tipo», «Juego sin copias», «Agregado sin copias», «Dos copias» (e2e en el celu: no abre la ficha), «Tarjeta de la biblioteca», «Carrito en el celu» (e2e: queda dentro de la pantalla) y «Nada anotado». «Agregado con copia» ya existe en `catalog-service.test.ts` y no cambia.
   - En `docs/decisiones.md` §5, la fila «Comprar algo de «Quiero jugarlo»» pasa a decir «Sin copias».
   - Verificar: `grep -rn "Sin comprar\|notBought" src docs/decisiones.md` no da nada; `npx playwright test tests/e2e/library.spec.ts tests/e2e/where-to-buy.spec.ts tests/e2e/statuses.spec.ts`.
-- [ ] 3.3 La grilla de 6 columnas y la lista, todas del mismo alto (§2, §6), y «Tu Lilarka» arriba del título.
+- [x] 3.3 La grilla de 6 columnas y la lista, todas del mismo alto (§2, §6), y «Tu Lilarka» arriba del título.
   - Tests que cambian: «Grilla en la PC» y «Lista en el celu» de `library.spec.ts`.
   - Tests nuevos: «Título largo» (e2e: se corta y las dos tarjetas miden lo mismo), filas del mismo alto en el celu con y sin copias, y «Resumen», que ya existe en el modelo, sobre la pantalla.
   - Verificar: `npx playwright test tests/e2e/library.spec.ts tests/e2e/accessibility.spec.ts`, y comparar con `PC-MisJuegos.html` y `Celu-MisJuegos.html`.
