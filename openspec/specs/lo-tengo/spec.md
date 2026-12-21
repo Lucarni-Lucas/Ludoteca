@@ -41,11 +41,11 @@ El sistema SHALL responder con el primer veredicto que corresponda: «Ya lo ten�
 
 #### Scenario: Prestado por la familia
 - **WHEN** el usuario busca Portal 2, que solo tiene por la familia de Steam
-- **THEN** el veredicto es «Prestado por tu familia», en ámbar, con la nota «Es de alguien de tu familia de Steam. Si salís de la familia, lo perdés.»
+- **THEN** el veredicto es «Prestado por tu familia», en naranja, con la nota «Es de alguien de tu familia de Steam. Si salís de la familia, lo perdés.»
 
 #### Scenario: Por suscripción
 - **WHEN** el usuario busca Forza Horizon 5, que solo tiene por Game Pass
-- **THEN** el veredicto es «Por suscripción», en ámbar, con la nota «Lo jugás con Game Pass, pero no es tuyo: si cancelás la suscripción, lo perdés.»
+- **THEN** el veredicto es «Por suscripción», en naranja, con la nota «Lo jugás con Game Pass, pero no es tuyo: si cancelás la suscripción, lo perdés.»
 
 #### Scenario: Ya no lo tiene
 - **WHEN** el usuario busca Ori and the Will of the Wisps, cuya única copia de Game Pass está marcada «Ya no lo tengo»

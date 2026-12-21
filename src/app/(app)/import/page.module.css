@@ -44,7 +44,7 @@
   gap: var(--space-10);
   margin: 0;
   padding: var(--space-12) var(--space-14);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-warning-bg);
   color: var(--color-warning);
   font-size: var(--text-14);
@@ -67,7 +67,7 @@
   width: 100%;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .description {
     font-size: var(--text-15);
   }
@@ -90,9 +90,7 @@
     letter-spacing: normal;
     text-transform: none;
   }
-}
 
-@media (min-width: 1024px) {
   .columns {
     flex-direction: row;
     flex-wrap: wrap;

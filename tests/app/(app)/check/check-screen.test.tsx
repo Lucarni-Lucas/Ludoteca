@@ -16,9 +16,9 @@ const CIVILIZATION = buildGame({ id: "civ", title: "Civilization VI", copies: [b
 const GTA = buildGame({ id: "gta", title: "Grand Theft Auto V", alternativeNames: ["GTA V"], copies: [buildCopy()] });
 const HADES = buildGame({ id: "hades", title: "Hades", copies: [buildCopy()] });
 
-function renderScreen(games: readonly LibraryGame[] = [CIVILIZATION, GTA, HADES], initialQuery = "") {
+function renderScreen(games: readonly LibraryGame[] = [CIVILIZATION, GTA, HADES], initialQuery = "", focusSearch = false) {
   return renderWithIntl(
-    <CheckScreen games={games} initialQuery={initialQuery} avatarInitial="L" today="2026-12-09" />,
+    <CheckScreen games={games} initialQuery={initialQuery} today="2026-12-09" focusSearch={focusSearch} />,
   );
 }
 
@@ -106,5 +106,21 @@ describe("CheckScreen", () => {
     await userEvent.type(screen.getByRole("searchbox", { name: "Nombre del juego" }), "civ{Enter}");
 
     expect(JSON.parse(window.localStorage.getItem("ludoteca.check.recent") ?? "[]")).toEqual(["civ"]);
+  });
+
+  it("llegando por la lupa, el cursor queda en el buscador", () => {
+    const focusSearch = true;
+
+    renderScreen(undefined, "", focusSearch);
+
+    expect(screen.getByRole("searchbox", { name: "Nombre del juego" })).toHaveFocus();
+  });
+
+  it("llegando por la sección, el buscador no toma el foco", () => {
+    const focusSearch = false;
+
+    renderScreen(undefined, "", focusSearch);
+
+    expect(screen.getByRole("searchbox", { name: "Nombre del juego" })).not.toHaveFocus();
   });
 });

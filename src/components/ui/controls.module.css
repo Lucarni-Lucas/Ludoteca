@@ -8,7 +8,7 @@
   gap: var(--space-8);
   min-height: var(--touch-target);
   padding: 0 var(--space-16);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   text-decoration: none;
   font: 500 var(--text-14) / 1 var(--font-body);
@@ -59,7 +59,7 @@
   gap: var(--space-8);
   width: 100%;
   min-height: var(--field-height-mobile);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   border: 1px dashed var(--color-border-strong);
   background: transparent;
   color: var(--color-text-soft);
@@ -111,7 +111,7 @@
   width: 100%;
   height: var(--field-height-mobile);
   padding: 0 var(--space-12);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
@@ -125,7 +125,7 @@
 .textarea {
   width: 100%;
   padding: var(--space-12);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
@@ -162,7 +162,7 @@
   font-size: var(--text-16);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .dashed {
     min-height: var(--touch-target);
   }
@@ -170,7 +170,7 @@
   .input,
   .select {
     height: var(--field-height);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-bg);
   }
 }

@@ -17,7 +17,7 @@
       "title": "Install the app",
       "button": "Install the app",
       "iosSteps": "In Safari, tap Share and then “Add to Home Screen”.",
-      "unsupported": "Ludoteca installs from Chrome or Edge, on Android and on your computer, and from Safari on iPhone. If you already installed it, open it from its icon."
+      "unsupported": "Tukiteca installs from Chrome or Edge, on Android and on your computer, and from Safari on iPhone. If you already installed it, open it from its icon."
     },
     "language": {
       "title": "Language",
@@ -26,7 +26,7 @@
       "updated": "Language updated",
       "unchanged": "Already in English"
     },
-    "import": "Import",
+    "stores": "Stores",
     "statusesLink": "Statuses and reasons",
     "statuses": {
       "title": "Your statuses",
@@ -88,7 +88,7 @@
     "IGDB_RATE_LIMIT": "IGDB is getting too many requests. Try again in a few seconds.",
     "IGDB_TIMEOUT": "IGDB took too long to respond. Try again.",
     "COVER_UPLOAD_FAILED": "We couldn’t upload the image. Try again.",
-    "EMAIL_NOT_ALLOWED": "This account doesn’t have access to Ludoteca",
+    "EMAIL_NOT_ALLOWED": "This account doesn’t have access to Tukiteca.",
     "SIGN_IN_FAILED": "We couldn’t sign you in. Try again.",
     "SIGN_OUT_FAILED": "We couldn’t sign you out. Try again.",
     "COPY_NOT_FOUND": "We couldn’t find that copy.",
@@ -157,7 +157,7 @@
     "COPY_NOT_SUBSCRIPTION": "Only a Subscription copy can be linked to a subscription.",
     "COPY_NOT_LINKABLE": "One of those copies is already linked or you no longer have it.",
     "NOTICE_DAYS_OUT_OF_RANGE": "Notice days go from {min} to {max}",
-    "PUSH_ENDPOINT_NOT_ALLOWED": "This browser uses a notification service Ludoteca doesn't know.",
+    "PUSH_ENDPOINT_NOT_ALLOWED": "This browser uses a notification service Tukiteca doesn’t know.",
     "PUSH_DEVICE_NOT_FOUND": "This device doesn't have notifications turned on.",
     "PUSH_NOT_CONFIGURED": "Notifications aren't set up in this app yet.",
     "PUSH_SUBSCRIPTION_GONE": "This device no longer gets notifications. Turn them on again.",
@@ -421,8 +421,7 @@
       "open": "Open {title}",
       "abandonInfo": "Why you dropped {title}"
     },
-    "title": "Library",
-    "wideTitle": "Your library",
+    "title": "My games",
     "summary": "{games, plural, one {# game} other {# games}} in {stores, plural, one {# store} other {# stores}} · {wishlist} in “{wishlistStatus}” · {lost} you no longer have",
     "sort": {
       "label": "Sort by",
@@ -464,8 +463,8 @@
     }
   },
   "game": {
-    "back": "Library",
-    "backLabel": "Back to the library",
+    "back": "My games",
+    "backLabel": "Back to My games",
     "manual": "BY HAND",
     "notFound": "We couldn’t find this game",
     "facts": {
@@ -594,8 +593,8 @@
     }
   },
   "login": {
-    "pageTitle": "Sign in · Ludoteca",
-    "title": "Sign in to your library",
+    "pageTitle": "Sign in · Tukiteca",
+    "title": "Sign in to Tukiteca",
     "text": "Your games, your stores and your subscriptions, in one place.",
     "signIn": "Sign in with Google",
     "signingIn": "Signing in…"
@@ -603,23 +602,24 @@
   "nav": {
     "main": "Main",
     "bar": "Sections",
+    "logo": "Tukiteca, go to My games",
     "sections": {
-      "library": "Library",
+      "library": "My games",
       "check": "Do I have it?",
-      "subscriptions": "Subscriptions",
-      "stores": "Stores"
+      "import": "Import",
+      "subscriptions": "Subscriptions"
     },
-    "search": "Search your library",
-    "searchPlaceholder": "Do I have it? Search for a game…",
+    "search": "Search for a game",
+    "searchPlaceholder": "Search for a game…",
     "addGame": "Add game",
     "settings": "Settings",
-    "comingSoon": "Coming soon",
+    "loadErrorTitle": "Game over… for now",
     "loadError": "We couldn’t load your data. Try again.",
     "retry": "Retry",
     "notFound": {
       "title": "We couldn’t find that screen",
       "text": "The link may be wrong, or the screen may no longer exist.",
-      "back": "Back to your library"
+      "back": "Back to My games"
     }
   },
   "add": {
@@ -1098,7 +1098,7 @@
       "offline": "This screen needs a connection. It will update by itself when you’re back online.",
       "slow": "We couldn’t load this screen. We’ll try again in a few seconds."
     },
-    "noData": "There’s no library data on this device. To use Ludoteca offline, open it once while online.",
+    "noData": "There’s no library data on this device. To use Tukiteca offline, open it once while online.",
     "detailMissing": "This game’s journal and review aren’t saved on this device. To see them offline, open the game once while online."
   },
   "score": {
@@ -1130,7 +1130,7 @@
       "body": "Tap to see it on Epic"
     },
     "test": {
-      "title": "Ludoteca notifications work",
+      "title": "Tukiteca notifications work",
       "body": "This is how charge, expiry and free game notices will reach you."
     }
   },
@@ -1236,7 +1236,7 @@
       "iosInstall": "On iPhone, notifications only work with the app installed.",
       "installLink": "Install the app",
       "unsupported": "This browser doesn't allow notifications. Try another one or install the app.",
-      "denied": "You blocked Ludoteca's notifications. To get notified, allow them for this site in your browser settings.",
+      "denied": "You blocked Tukiteca’s notifications. To get notified, allow them for this site in your browser settings.",
       "activate": "Get notified on this device",
       "on": "This device gets notified",
       "test": "Send a test one",
@@ -1247,7 +1247,7 @@
       "deniedNow": "You didn't allow notifications",
       "failed": "We couldn't turn on notifications on this device. Try again.",
       "notReady": "Your browser couldn’t get notifications ready on this device. Reload the page and try again.",
-      "keyRejected": "Notifications aren’t set up correctly in Ludoteca, so they can’t be turned on. It’s not a problem with your device.",
+      "keyRejected": "Notifications aren’t set up correctly in Tukiteca, so they can’t be turned on. It’s not a problem with your device.",
       "serviceFailed": "Your browser’s notification service failed. Try again later or with another browser.",
       "deactivateFailed": "We couldn’t stop sending notifications to this device. Try again.",
       "testFailed": "We couldn’t send the test notification. Try again."

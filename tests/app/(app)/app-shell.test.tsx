@@ -32,7 +32,7 @@ function goOnline() {
 
 function renderShell() {
   renderWithIntl(
-    <AppShell avatarInitial="L">
+    <AppShell>
       <input aria-label="Buscar juego" />
     </AppShell>,
   );

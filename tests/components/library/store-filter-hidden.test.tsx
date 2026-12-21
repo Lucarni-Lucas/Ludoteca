@@ -13,7 +13,7 @@ import { renderWithIntl } from "../../i18n/render-with-intl";
 vi.mock("@/app/(app)/library/actions", () => ({ setHiddenAction: vi.fn() }));
 
 function renderScreen(games: readonly LibraryGame[]) {
-  renderWithIntl(<LibraryScreen games={games} statusGroups={groupStatuses(STATUSES)} avatarInitial="L" initialSearch="" />);
+  renderWithIntl(<LibraryScreen games={games} statusGroups={groupStatuses(STATUSES)} initialSearch="" />);
 }
 
 const HADES = buildGame({ id: "hades", title: "Hades", copies: [buildCopy()] });

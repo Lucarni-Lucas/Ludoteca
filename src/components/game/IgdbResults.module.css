@@ -34,7 +34,7 @@
   font-size: var(--text-12);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .row {
     gap: var(--space-14);
     padding: var(--space-12) 0;

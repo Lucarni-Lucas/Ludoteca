@@ -102,7 +102,7 @@
   min-height: 0;
   height: var(--field-height-mobile);
   padding: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   font-size: var(--text-15);
   font-weight: 600;
 }
@@ -122,7 +122,7 @@
   font-size: var(--text-14);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .page {
     /* El lienzo de esta pantalla arranca 8 px más arriba que el margen general. */
     margin-top: calc(var(--space-28) - var(--space-36));

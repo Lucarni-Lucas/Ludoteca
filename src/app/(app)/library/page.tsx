@@ -1,5 +1,4 @@
 import { StatusNamesProvider } from "@/components/status/status-names";
-import { avatarInitial } from "@/model/account/avatar";
 import { listDuplicates } from "@/model/copy/duplicate";
 import { requireSessionUser } from "@/security/session";
 import { getPreferencesService } from "@/service/account/instance";
@@ -44,7 +43,6 @@ export default async function LibraryPage({ searchParams }: LibraryPageProps) {
       <LibraryScreen
         games={games}
         statusGroups={statusGroups}
-        avatarInitial={avatarInitial(user)}
         initialSearch={toSearch(params)}
         showScoreLabel={preferences.showScoreLabel}
         // Se calcula acá sobre toda la biblioteca: viaja solo la lista corta, y el aviso no cambia al filtrar.

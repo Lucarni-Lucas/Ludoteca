@@ -9,11 +9,19 @@ vi.mock("next/navigation", () => ({ usePathname: () => pathname.current }));
 
 describe("useActiveSection", () => {
   it("devuelve la sección de la ruta actual", () => {
+    pathname.current = "/import";
+
+    const { result } = renderHook(() => useActiveSection());
+
+    expect(result.current).toEqual({ section: "import", isSettings: false });
+  });
+
+  it("En Tiendas: indica Ajustes y ninguna sección", () => {
     pathname.current = "/stores";
 
     const { result } = renderHook(() => useActiveSection());
 
-    expect(result.current).toEqual({ section: "stores", isSettings: false });
+    expect(result.current).toEqual({ section: null, isSettings: true });
   });
 
   it("indica cuando el usuario está en Ajustes", () => {

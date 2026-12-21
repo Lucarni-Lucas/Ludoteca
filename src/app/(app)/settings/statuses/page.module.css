@@ -19,7 +19,7 @@
   font-size: var(--text-14);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .title {
     font-size: var(--text-26);
     line-height: 1.15;

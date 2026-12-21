@@ -19,7 +19,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(location.search),
 }));
 
-const NO_DATA = "No hay datos de tu biblioteca en este dispositivo. Para usar Ludoteca sin conexión, abrila una vez con conexión.";
+const NO_DATA = "No hay datos de tu biblioteca en este dispositivo. Para usar Tukiteca sin conexión, abrila una vez con conexión.";
 const DETAIL_MISSING =
   "El diario y la reseña de este juego no están guardados en este dispositivo. Para verlos sin conexión, abrí la ficha una vez con conexión.";
 

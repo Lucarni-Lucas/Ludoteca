@@ -4,6 +4,7 @@ import { createHash, generateKeyPairSync, randomUUID, sign } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 
 import { ALLOWED_ACCOUNT, AUTH_PORT, AUTH_URL, SIGN_IN_AS_PATH } from "./constants.ts";
+import { userIdFor } from "./user-id.ts";
 
 type Identity = { email: string; name?: string; rejectWith?: string };
 type PendingCode = { identity: Identity; challenge: string; method: string };
@@ -22,11 +23,6 @@ const accessTokens = new Map<string, Identity>();
 
 function base64url(value: string | Buffer): string {
   return Buffer.from(value).toString("base64url");
-}
-
-function userIdFor(email: string): string {
-  const hex = createHash("sha256").update(email).digest("hex");
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 }
 
 function userMetadata({ name }: Identity): Record<string, string> {

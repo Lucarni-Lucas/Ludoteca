@@ -1,11 +1,19 @@
+/* Sticky y no fixed: el contenido no necesita un relleno que adivine el alto de la barra. Debajo de ventanas y hojas. */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding-top: env(safe-area-inset-top);
+  background: var(--bg);
+}
+
 .main {
   max-width: var(--content-max-width);
   margin: 0 auto;
-  padding: calc(var(--space-20) + env(safe-area-inset-top)) var(--space-20)
-    calc(var(--bottom-nav-clearance) + env(safe-area-inset-bottom));
+  padding: var(--space-20) var(--space-20) calc(var(--bottom-nav-clearance) + env(safe-area-inset-bottom));
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .main {
     padding: var(--space-36) var(--page-gutter) var(--space-64);
   }

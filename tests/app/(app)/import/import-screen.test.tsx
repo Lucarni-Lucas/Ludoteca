@@ -51,7 +51,7 @@ const LOADED: ImportOverview = {
 };
 
 function renderScreen(initial: ImportOverview, expired = false) {
-  renderWithIntl(<ImportScreen initial={initial} expired={expired} statuses={STATUSES} avatarInitial="L" />);
+  renderWithIntl(<ImportScreen initial={initial} expired={expired} statuses={STATUSES} />);
 }
 
 describe("ImportScreen", () => {

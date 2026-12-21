@@ -65,7 +65,7 @@
     width: 100%;
     padding: 0 var(--space-12);
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     text-align: left;
   }
 

@@ -84,6 +84,6 @@ describe("noticeTexts", () => {
 
     const payload = texts.test();
 
-    expect(payload).toMatchObject({ title: "Las notificaciones de Ludoteca andan", url: "/settings/notices" });
+    expect(payload).toMatchObject({ title: "Las notificaciones de Tukiteca andan", url: "/settings/notices" });
   });
 });

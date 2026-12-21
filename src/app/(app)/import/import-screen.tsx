@@ -34,7 +34,6 @@ type ImportScreenProps = Readonly<{
   /** La revisión anterior venció y se descartó al abrir la pantalla. */
   expired: boolean;
   statuses: readonly Status[];
-  avatarInitial: string;
   focusSource?: ImportSource;
 }>;
 
@@ -51,7 +50,7 @@ function sourceBusy(busy: ReturnType<typeof useImportReview>["busy"]): ImportSou
   return busy === "ign" || busy === "playnite" || busy === "steam" ? busy : null;
 }
 
-export function ImportScreen({ initial, expired, statuses, avatarInitial, focusSource }: ImportScreenProps) {
+export function ImportScreen({ initial, expired, statuses, focusSource }: ImportScreenProps) {
   const t = useTranslations();
   const statusText = useStatusText();
   const review = useImportReview(initial);
@@ -104,7 +103,7 @@ export function ImportScreen({ initial, expired, statuses, avatarInitial, focusS
   return (
     <div className={styles.page}>
       <div>
-        <PageHeader title={t("import.title")} avatarInitial={avatarInitial} settingsActive />
+        <PageHeader title={t("import.title")} />
         <p className={styles.description}>
           <span className={styles.narrowOnly}>{t("import.descriptionShort")}</span>
           <span className={styles.wideOnly}>{t("import.description")}</span>

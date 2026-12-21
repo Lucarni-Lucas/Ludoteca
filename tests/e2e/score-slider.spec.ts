@@ -12,7 +12,7 @@ const MAX_DIFFERENCE_PX = 1;
 const SCORES = ["0.0", "5.0", "10.0"] as const;
 
 function designFor(page: Page): string {
-  const isNarrow = (page.viewportSize()?.width ?? 0) < 768;
+  const isNarrow = (page.viewportSize()?.width ?? 0) < 1024;
   return pathToFileURL(resolve(`design/${isNarrow ? "Movil" : "Escritorio"}-Juego.dc.html`)).href;
 }
 

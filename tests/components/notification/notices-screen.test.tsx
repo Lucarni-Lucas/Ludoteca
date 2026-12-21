@@ -82,7 +82,7 @@ describe("NoticesScreen", () => {
 
     renderScreen();
 
-    expect(deviceSection()).toHaveTextContent("Bloqueaste las notificaciones de Ludoteca. Para recibir avisos, permitilas para este sitio desde la configuración del navegador.");
+    expect(deviceSection()).toHaveTextContent("Bloqueaste las notificaciones de Tukiteca. Para recibir avisos, permitilas para este sitio desde la configuración del navegador.");
     expect(within(deviceSection()).queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -175,7 +175,7 @@ describe("NoticesScreen", () => {
 
   it.each([
     { kind: "notReady", text: "El navegador no pudo preparar los avisos en este dispositivo. Recargá la página y probá de nuevo." },
-    { kind: "keyRejected", text: "Los avisos no están bien configurados en Ludoteca, así que no se pueden activar. No es un problema de tu dispositivo." },
+    { kind: "keyRejected", text: "Los avisos no están bien configurados en Tukiteca, así que no se pueden activar. No es un problema de tu dispositivo." },
     { kind: "serviceFailed", text: "Falló el servicio de notificaciones del navegador. Probá de nuevo en un rato o con otro navegador." },
   ])("cuando el navegador falla con $kind, dice qué pasó en lugar del error genérico", async ({ kind, text }) => {
     device.activate.mockResolvedValue({ kind });
@@ -193,7 +193,7 @@ describe("NoticesScreen", () => {
 
     await userEvent.click(within(deviceSection()).getByRole("button", { name: "Recibir avisos en este dispositivo" }));
 
-    const message = await screen.findByText(/no están bien configurados en Ludoteca/);
+    const message = await screen.findByText(/no están bien configurados en Tukiteca/);
     expect(message).not.toHaveTextContent(/VAPID|clave/i);
   });
 

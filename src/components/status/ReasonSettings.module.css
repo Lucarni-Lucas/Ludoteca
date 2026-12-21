@@ -21,7 +21,7 @@
   font-size: var(--text-14);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .section {
     gap: var(--space-12);
   }

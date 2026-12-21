@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type KeyboardEvent, useRef } from "react";
+import { type KeyboardEvent, useEffect, useRef } from "react";
 
 import { CheckBuy } from "@/components/check/CheckBuy";
 import { CheckNoMatch } from "@/components/check/CheckNoMatch";
@@ -24,8 +24,9 @@ const CLEAR_ICON_SIZE = 20;
 type CheckScreenProps = Readonly<{
   games: readonly LibraryGame[];
   initialQuery: string;
-  avatarInitial: string;
   today: string;
+  /** Llegó por la lupa de la barra: el cursor va al buscador al abrir. */
+  focusSearch?: boolean;
 }>;
 
 /** Lo anotado más recientemente, solo en los juegos que no son tuyos (`06` design.md §11). */
@@ -34,13 +35,19 @@ function buyOf(game: LibraryGame, today: string) {
   return latest ? <CheckBuy gameId={game.id} seen={latest} today={today} /> : undefined;
 }
 
-export function CheckScreen({ games, initialQuery, avatarInitial, today }: CheckScreenProps) {
+export function CheckScreen({ games, initialQuery, today, focusSearch = false }: CheckScreenProps) {
   const t = useTranslations();
   const inputRef = useRef<HTMLInputElement>(null);
   const { query, setQuery, search } = useCheckSearch(games, initialQuery);
   const recent = useRecentSearches(query);
   const { mode } = useConnectivity();
   const empty = query.trim() === "";
+
+  useEffect(() => {
+    if (focusSearch) {
+      inputRef.current?.focus();
+    }
+  }, [focusSearch]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
     if (event.key === "Enter") {
@@ -61,7 +68,7 @@ export function CheckScreen({ games, initialQuery, avatarInitial, today }: Check
   return (
     <div className={styles.page}>
       <div className={styles.heading}>
-        <PageHeader title={t("nav.sections.check")} avatarInitial={avatarInitial} />
+        <PageHeader title={t("nav.sections.check")} />
         <p className={styles.subtitle}>
           <span className={styles.narrowOnly}>{t("check.subtitleShort")}</span>
           <span className={styles.wideOnly}>{t("check.subtitle")}</span>

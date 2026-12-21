@@ -25,7 +25,7 @@ vi.mock("@/app/(app)/stores/actions", () => actions);
 const PORTAL_FAMILY = { games: 1, shownTitles: ["Portal 2"], moreCount: 0 };
 
 function renderScreen(initial = storesView()) {
-  renderWithIntl(<StoresScreen initial={initial} avatarInitial="L" />);
+  renderWithIntl(<StoresScreen initial={initial} />);
 }
 
 describe("StoresScreen", () => {

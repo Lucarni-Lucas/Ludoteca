@@ -1,110 +1,187 @@
-/* Valores tomados de design/LEEME.md y de los design/*.dc.html. */
+/*
+ * Tokens de la app. Dos bloques:
+ * 1. El sistema de Tukiteca: los valores de Selva de noche de design/tukiteca/sistema/tokens.css, con sus nombres.
+ *    El bloque de Selva de día entra en 10d.
+ * 2. El puente: los nombres viejos (--color-*), que usan las pantallas que todavía no se rediseñaron, con el valor
+ *    del sistema que cumple su papel. Se borra en 10d (10a design.md §2).
+ *
+ * El corte entre el celu y la PC es 1024 px en toda la app (un @media no acepta variables: 10a design.md §4).
+ */
 :root {
-  /* Fondo y superficies */
-  --color-bg: #0e1014;
-  --color-surface: #161a21;
-  --color-surface-raised: #1e232c;
-  --color-bar: rgba(14, 16, 20, 0.97);
+  color-scheme: dark;
 
-  /* Bordes */
-  --color-border: #2a303b;
-  --color-border-subtle: #222832;
-  --color-border-strong: #3a414e;
+  /* 1. Sistema de Tukiteca: Selva de noche */
+  --bg: #0f1213;
+  --surface: #171b1c;
+  --surface-raised: #1f2426;
+  --border: #2c3234;
+  --border-strong: #3e4547;
+  --text: #edf0ef;
+  --text-soft: #c6cdcc;
+  --text-muted: #9ba4a3;
+  --accent: #c8f25a;
+  --accent-hover: #d6f77f;
+  --on-accent: #1b2a05;
+  --accent-text: #c8f25a;
+  --accent-bg: rgba(200, 242, 90, 0.12);
+  --status-playing: var(--accent-text);
+  --status-playing-bg: var(--accent-bg);
+  --status-paused: #9ec488;
+  --status-paused-bg: rgba(158, 196, 136, 0.12);
+  --status-wish: #ffb54d;
+  --status-wish-bg: rgba(255, 181, 77, 0.13);
+  --status-backlog: #b4beb6;
+  --status-backlog-bg: rgba(180, 190, 182, 0.1);
+  --status-finished: #8ec5ff;
+  --status-finished-bg: rgba(142, 197, 255, 0.13);
+  --status-dropped: #ff9c8a;
+  --status-dropped-bg: rgba(255, 156, 138, 0.13);
+  --status-tried: #c9a7ff;
+  --status-tried-bg: rgba(201, 167, 255, 0.13);
+  --warning: var(--status-wish);
+  --warning-bg: var(--status-wish-bg);
+  --danger: var(--status-dropped);
+  --danger-bg: var(--status-dropped-bg);
+  --overlay: rgba(4, 6, 7, 0.72);
+  --track: #171b1c;
+  --track-border: #2c3234;
+  --selected: #edf0ef;
+  --on-selected: #0f1213;
+  --nav-current: #1f2426;
+  --focus: #c8f25a;
+  --check: #c8f25a;
+  --on-check: #1b2a05;
+  --on-danger: #1f0d09;
+  --skeleton: #1f2426;
+  --field-border: #6c7578;
+  --on-cover: #edf0ef;
+  --cover-overlay: rgba(15, 18, 19, 0.86);
+  --cover-check-bg: rgba(15, 18, 19, 0.45);
+  --score-star: #ffc93c;
+  --cover-0-bg: #22304a;
+  --cover-0-fg: #dce6f7;
+  --cover-1-bg: #2a2442;
+  --cover-1-fg: #dcd5f5;
+  --cover-2-bg: #2d4220;
+  --cover-2-fg: #e1f0cf;
+  --cover-3-bg: #4a1e25;
+  --cover-3-fg: #f6cfd3;
+  --cover-4-bg: #3a2e1f;
+  --cover-4-fg: #f0e0c8;
+  --cover-5-bg: #1f3a3a;
+  --cover-5-fg: #cdedeb;
+  --tuki-body: #262a3d;
+  --tuki-body-shade: #1c1f2e;
+  --tuki-wing: #3a4562;
+  --tuki-wing-shade: #2e3750;
+  --tuki-cream: #fff3dc;
+  --tuki-beak: #ff9f1c;
+  --tuki-beak-light: #ffc93c;
+  --tuki-beak-line: #f06a2e;
+  --tuki-beak-tip: #1b1d2a;
+  --tuki-eye: #7cc8ff;
+  --tuki-red: #e5483a;
+  --tuki-lila: #b79cff;
+  --tuki-feet: #8fb6e6;
+  --tuki-outline: #14151f;
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-selected: none;
+  --shadow-accent-ring: none;
 
-  /* Texto */
-  --color-text: #eceef2;
-  --color-text-strong: #ffffff;
-  --color-text-soft: #c5ccd8;
-  --color-text-muted: #9aa3b2;
-  --color-text-faint: #7d8696;
-
-  /* Colores con significado */
-  --color-accent: #c8f25a;
-  --color-on-accent: #0e1014;
-  /* La línea de lo que pasó a «Listos» y el resumen de la importación. */
-  --color-accent-soft: rgba(200, 242, 90, 0.08);
+  /* 2. Puente: nombres viejos hasta 10d */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-strong: var(--text);
+  --color-text-soft: var(--text-soft);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  /* El lima con transparencia: el lima no cambia. */
+  --color-accent-soft: var(--accent-bg);
   --color-accent-border: rgba(200, 242, 90, 0.4);
   --color-accent-border-soft: rgba(200, 242, 90, 0.3);
-  /* La opción marcada de una fila de la revisión. */
-  --color-accent-chosen: rgba(200, 242, 90, 0.12);
-  --color-warning: #ffc66b;
-  --color-warning-bg: rgba(255, 198, 107, 0.13);
-  --color-danger: #ff9c8a;
-  --color-danger-bg: rgba(255, 156, 138, 0.13);
-  /* «No importar»: una opción que descarta, más suave que un error. */
+  --color-accent-chosen: var(--accent-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
   --color-danger-soft: #ffc2b7;
-  /* La familia de Steam: lo que «no es tuyo» (Escritorio-Tiendas.dc.html). */
-  --color-family-border: rgba(255, 198, 107, 0.4);
-  --color-family-warning-text: #f4e6cc;
-  /* El aviso de juegos repetidos de la biblioteca (Main.dc.html). */
-  --color-notice-bg: #1c1810;
-  --color-notice-border: #4a3b1e;
-  --color-notice-icon-bg: rgba(255, 198, 107, 0.14);
-  --color-notice-text: #c9bba0;
-  /* El veredicto ámbar de «¿Lo tengo?» (Escritorio-LoTengo.dc.html). */
-  --color-warning-pill-bg: rgba(255, 198, 107, 0.16);
+  --color-family-border: color-mix(in srgb, var(--warning) 40%, transparent);
+  --color-family-warning-text: var(--text-soft);
+  --color-notice-bg: var(--warning-bg);
+  --color-notice-border: var(--border);
+  --color-notice-icon-bg: var(--warning-bg);
+  --color-notice-text: var(--text-soft);
+  --color-warning-pill-bg: var(--warning-bg);
 
-  /* Grupos de estados */
-  --color-status-in-progress: #c8f25a;
+  /*
+   * La paleta de estados (las claves que guarda status.color) lleva el valor escrito de su par del sistema:
+   * StatusBadge.test lee este archivo y resuelve un solo nivel. En 10b StatusBadge pasa a los --status-*.
+   */
+  --color-status-in-progress: #c8f25a; /* --status-playing */
   --color-status-in-progress-bg: rgba(200, 242, 90, 0.12);
-  --color-status-not-started: #c5ccd8;
-  --color-status-not-started-bg: rgba(197, 204, 216, 0.1);
-  --color-status-finished: #8ec5ff;
+  --color-status-not-started: #b4beb6; /* --status-backlog */
+  --color-status-not-started-bg: rgba(180, 190, 182, 0.1);
+  --color-status-finished: #8ec5ff; /* --status-finished */
   --color-status-finished-bg: rgba(142, 197, 255, 0.13);
-  --color-status-dropped: #ff9c8a;
+  --color-status-dropped: #ff9c8a; /* --status-dropped */
   --color-status-dropped-bg: rgba(255, 156, 138, 0.13);
-
-  /* Paleta de estados: las claves que guarda status.color */
   --color-status-lime: var(--color-status-in-progress);
   --color-status-lime-bg: var(--color-status-in-progress-bg);
-  --color-status-amber: #ffc66b;
-  --color-status-amber-bg: rgba(255, 198, 107, 0.13);
-  --color-status-gray: #c5ccd8;
-  --color-status-gray-bg: rgba(197, 204, 216, 0.1);
+  --color-status-amber: #ffb54d; /* --status-wish */
+  --color-status-amber-bg: rgba(255, 181, 77, 0.13);
+  --color-status-gray: #b4beb6; /* --status-backlog */
+  --color-status-gray-bg: rgba(180, 190, 182, 0.1);
   --color-status-blue: var(--color-status-finished);
   --color-status-blue-bg: var(--color-status-finished-bg);
   --color-status-coral: var(--color-status-dropped);
   --color-status-coral-bg: var(--color-status-dropped-bg);
-  /* «Lo probé»: probar un juego y que no enganche no es negativo (04 design.md §22). */
-  --color-status-violet: #c9a7ff;
+  --color-status-violet: #c9a7ff; /* --status-tried */
   --color-status-violet-bg: rgba(201, 167, 255, 0.13);
-  /* «En pausa»: un verde más hondo que el lima de «Jugando», para diferenciarlos. */
-  --color-status-green: #9ec488;
+  --color-status-green: #9ec488; /* --status-paused */
   --color-status-green-bg: rgba(158, 196, 136, 0.12);
 
-  /* Superficies y bordes propios de la biblioteca */
-  --color-sheet: #12151b;
-  --color-sheet-bar: rgba(18, 21, 27, 0.97);
-  --color-overlay: rgba(7, 8, 10, 0.72);
-  --shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.5);
-  --color-border-row: #1c2129;
-  --color-border-chip: #353c48;
-  --color-border-chip-lost: #4a5160;
-  --color-text-body: #dde1e8;
-  --color-count: #8a93a3;
-  --color-count-on-accent: #33401a;
+  --color-sheet: var(--surface);
+  --color-sheet-bar: var(--surface);
+  --color-overlay: var(--overlay);
+  --shadow-toast: var(--shadow-float);
+  --color-border-row: var(--border);
+  --color-border-chip: var(--border-strong);
+  --color-border-chip-lost: var(--border-strong);
+  --color-text-body: var(--text);
+  --color-count: var(--text-muted);
+  --color-count-on-accent: var(--on-accent);
 
   /* Portadas de respaldo: seis tonos, elegidos por un hash del título */
   --color-cover-border: rgba(255, 255, 255, 0.07);
   --color-cover-border-wish: rgba(255, 255, 255, 0.4);
   --color-cover-stripe: rgba(255, 255, 255, 0.05);
-  --color-cover-0-bg: #22304a;
-  --color-cover-0-fg: #dce6f7;
-  --color-cover-1-bg: #2a2442;
-  --color-cover-1-fg: #dcd5f5;
-  --color-cover-2-bg: #2d4220;
-  --color-cover-2-fg: #e1f0cf;
-  --color-cover-3-bg: #4a1e25;
-  --color-cover-3-fg: #f6cfd3;
-  --color-cover-4-bg: #3a2e1f;
-  --color-cover-4-fg: #f0e0c8;
-  --color-cover-5-bg: #1f3a3a;
-  --color-cover-5-fg: #cdedeb;
+  --color-cover-0-bg: var(--cover-0-bg);
+  --color-cover-0-fg: var(--cover-0-fg);
+  --color-cover-1-bg: var(--cover-1-bg);
+  --color-cover-1-fg: var(--cover-1-fg);
+  --color-cover-2-bg: var(--cover-2-bg);
+  --color-cover-2-fg: var(--cover-2-fg);
+  --color-cover-3-bg: var(--cover-3-bg);
+  --color-cover-3-fg: var(--cover-3-fg);
+  --color-cover-4-bg: var(--cover-4-bg);
+  --color-cover-4-fg: var(--cover-4-fg);
+  --color-cover-5-bg: var(--cover-5-bg);
+  --color-cover-5-fg: var(--cover-5-fg);
 
-  /* Tipografías: las variables --font-*-face las define next/font en el layout */
-  --font-heading: var(--font-heading-face), "Helvetica Neue", Arial, sans-serif;
-  --font-body: var(--font-body-face), system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Tipografías del sistema: las variables --font-*-face las define next/font en el layout */
+  --font-display: var(--font-display-face), "Inter", system-ui, sans-serif;
+  --font-sans: var(--font-sans-face), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, monospace;
+  /* Puente hasta 10d */
+  --font-heading: var(--font-display);
+  --font-body: var(--font-sans);
 
   --text-10: 10px;
   --text-10-5: 10.5px;
@@ -163,18 +240,20 @@
   --space-64: 64px;
 
   /* Radios */
-  --radius-xs: 6px;
+  /* Del sistema: botones y campos; tarjetas, portadas y menús; ventanas y hojas; chips y etiquetas */
   --radius-sm: 8px;
-  --radius-check-cover-mobile: 9px;
-  --radius-md: 10px;
-  --radius-notice: 14px;
-  --radius-lg: 12px;
-  --radius-field-search: 14px;
-  --radius-xl: 16px;
-  --radius-2xl: 18px;
-  --radius-dialog: 20px;
-  --radius-sheet: 24px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
   --radius-pill: 999px;
+  /* Puente hasta 10d: cada radio viejo con el valor del sistema más cercano (10a design.md §2). */
+  --radius-xs: var(--radius-sm);
+  --radius-check-cover-mobile: var(--radius-sm);
+  --radius-notice: var(--radius-md);
+  --radius-field-search: var(--radius-md);
+  --radius-xl: var(--radius-md);
+  --radius-2xl: var(--radius-lg);
+  --radius-dialog: var(--radius-lg);
+  --radius-sheet: var(--radius-lg);
 
   /* Medidas */
   --touch-target: 44px;
@@ -184,14 +263,34 @@
   --help-popover-max-width: 320px;
   --status-badge-height: 24px;
   --bottom-nav-item-height: 52px;
-  --bottom-nav-clearance: 96px;
+  /* La barra de abajo: 76 px, con 64 de secciones y 12 del indicador de inicio (Celu-MisJuegos.html) */
+  --bottom-nav-height: 76px;
+  --bottom-nav-link-height: 64px;
+  --bottom-nav-pill-width: 56px;
+  --bottom-nav-pill-height: 30px;
+  --bottom-nav-clearance: 100px;
   --content-max-width: 1360px;
   --page-gutter: clamp(16px, 4vw, 40px);
   --login-card-width: 400px;
+  /* La pantalla de entrada (PC-Entrada.html y Celu-Entrada.html) */
+  --login-content-width: 480px;
+  --login-art-size: 104px;
+  --login-art-size-wide: 120px;
+  --login-button-height: 48px;
+  /* La pantalla que no existe (PC-NoExiste.html y Celu-NoExiste.html) */
+  --not-found-content-width: 600px;
+  --not-found-art-size: 96px;
+  --not-found-art-size-wide: 120px;
   --settings-nav-max-width: 260px;
-  --header-search-max-width: 420px;
+  --header-search-width: 300px;
+  /* Las barras del marco (Celu-MisJuegos.html y PC-MisJuegos.html) */
+  --top-bar-height: 60px;
+  --top-bar-height-wide: 72px;
   --logo-mark-size: 32px;
-  --field-height: 46px;
+  --logo-mark-size-wide: 36px;
+  /* Del sistema: los campos, y los de adentro de una barra de PC */
+  --field-height: 44px;
+  --field-height-bar: 40px;
   --field-height-mobile: 48px;
   --bar-button-height: 52px;
   --score-button-size: 48px;

@@ -28,7 +28,7 @@
 .awaiting {
   margin: var(--space-8) 0 0;
   padding: var(--space-10) var(--space-14);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-warning-bg);
   color: var(--color-warning);
   font-size: var(--text-14);
@@ -101,7 +101,7 @@
   padding: var(--space-6) var(--space-14) var(--space-10);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .panel {
     gap: var(--space-16);
   }

@@ -1,3 +1,6 @@
+// Ruta relativa, como el resto de lo que importa el service worker: lo compila esbuild sin los alias de Next.
+import { APP_NAME } from "../shared/app-name";
+
 // Lo que decide el service worker con una notificación, como funciones puras para probarlas sin service worker
 // (`09` design.md §10), igual que `sw-routes.ts`.
 
@@ -6,7 +9,7 @@ const EPIC_STORE_PREFIX = "https://store.epicgames.com/";
 const APP_ICON_PATH = "/icon/192";
 const HOME_PATH = "/";
 // Un aviso que no se pudo leer igual se muestra: el nombre de la app no se traduce.
-const FALLBACK_TITLE = "Ludoteca";
+const FALLBACK_TITLE = APP_NAME;
 const FALLBACK_TAG = "ludoteca";
 
 export type NotificationToShow = Readonly<{

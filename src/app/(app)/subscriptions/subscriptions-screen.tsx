@@ -27,13 +27,13 @@ const ADD_ICON_SIZE = 16;
 /** La ventana de agregar o editar: vacía es agregar una nueva. */
 type Editing = Readonly<{ subscription: Subscription | null }>;
 
-type SubscriptionsScreenProps = Readonly<{ initial: Screen; today: string; avatarInitial: string }>;
+type SubscriptionsScreenProps = Readonly<{ initial: Screen; today: string }>;
 
 function gameHref(gameId: string): string {
   return `/games/${gameId}`;
 }
 
-export function SubscriptionsScreen({ initial, today, avatarInitial }: SubscriptionsScreenProps) {
+export function SubscriptionsScreen({ initial, today }: SubscriptionsScreenProps) {
   const t = useTranslations("subscriptions");
   const subscriptions = useSubscriptions(initial);
   const toast = useToast();
@@ -114,7 +114,6 @@ export function SubscriptionsScreen({ initial, today, avatarInitial }: Subscript
       <div>
         <PageHeader
           title={t("title")}
-          avatarInitial={avatarInitial}
           actions={
             <button type="button" className={styles.add} aria-label={t("add")} onClick={() => open({ subscription: null })}>
               <PlusIcon size={ADD_ICON_SIZE} />

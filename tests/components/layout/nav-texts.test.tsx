@@ -10,7 +10,7 @@ describe("textos de la navegación", () => {
   it("Botón en inglés", () => {
     const locale = "en";
 
-    renderWithIntl(<TopNav activeSection="library" avatarInitial="L" settingsActive={false} />, { locale });
+    renderWithIntl(<TopNav activeSection="library" settingsActive={false} />, { locale });
 
     expect(screen.getByRole("link", { name: "Add game" })).toHaveAttribute("href", "/add");
     expect(screen.queryByRole("link", { name: "Agregar juego" })).not.toBeInTheDocument();
@@ -19,9 +19,9 @@ describe("textos de la navegación", () => {
   it("muestra las secciones en inglés", () => {
     const locale = "en";
 
-    renderWithIntl(<TopNav activeSection="library" avatarInitial="L" settingsActive={false} />, { locale });
+    renderWithIntl(<TopNav activeSection="library" settingsActive={false} />, { locale });
 
-    const names = ["Library", "Do I have it?", "Subscriptions", "Stores"];
+    const names = ["My games", "Do I have it?", "Import", "Subscriptions"];
     expect(names.map((name) => screen.getByRole("link", { name }))).toHaveLength(names.length);
   });
 

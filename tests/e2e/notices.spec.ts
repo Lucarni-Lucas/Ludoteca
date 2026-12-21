@@ -10,6 +10,7 @@ import { addRenewing, argentinaDay, toast } from "./support/subscriptions.ts";
 const IPHONE_USER_AGENT =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const NO_DEVICE = "Todavía no activaste los avisos en ningún dispositivo: no te va a llegar ninguno";
+const es = translator("es");
 const en = translator("en");
 
 function deviceSection(page: Page) {
@@ -54,10 +55,9 @@ test.describe("Ajustes › Avisos", () => {
     await signInAsNewAccount(page);
     await page.goto("/settings/notices");
 
-    await deviceSection(page).getByRole("button", { name: "Recibir avisos en este dispositivo" }).click();
+    await deviceSection(page).getByRole("button", { name: es("noticeSettings.device.activate") }).click();
 
-    await expect(deviceSection(page)).toContainText("Bloqueaste las notificaciones de Ludoteca.");
-    await expect(deviceSection(page)).toContainText("permitilas para este sitio desde la configuración del navegador");
+    await expect(deviceSection(page)).toContainText(es("noticeSettings.device.denied"));
   });
 
   test("iPhone sin instalar", async ({ browser }) => {

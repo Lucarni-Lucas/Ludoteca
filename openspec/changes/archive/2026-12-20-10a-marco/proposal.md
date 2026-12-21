@@ -28,7 +28,7 @@ El rediseño va en cuatro partes. Esta primera cambia el marco que comparten tod
   - Los estados pasan a lima, verde, naranja, gris, celeste, rojo y lila.
 - **Navegación.** Cuatro secciones: Mis juegos (antes Biblioteca), ¿Lo tengo?, Importar y Suscripciones.
   - **PC, desde 1024 px:** una barra fija arriba con el logo, las secciones, el buscador, «Agregar juego» y un engranaje para Ajustes, que reemplaza al círculo con la inicial. De 1024 a 1279 px, el buscador y «Agregar juego» quedan como íconos.
-  - **Celu y tablet, debajo de 1024 px:** arriba, el logo, la lupa, el «+» y el engranaje; abajo, las cuatro secciones. Las dos barras quedan fijas.
+  - **Celu y tablet, debajo de 1024 px:** arriba, el logo, la lupa, el «+» y el engranaje; abajo, las cuatro secciones. Las dos barras quedan fijas. En «¿Lo tengo?» no está la lupa, como hoy no está el buscador de la PC: la pantalla ya es un buscador.
   - **Tiendas:** sale de la navegación y pasa al menú de Ajustes, en el lugar de Importar, hasta `10d`.
 - **Reglas para todas las pantallas:**
   - no se ven barras de desplazamiento;

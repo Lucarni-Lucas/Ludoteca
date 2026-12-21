@@ -13,7 +13,7 @@ En pantallas de 1024 px de ancho o más, el sistema SHALL mostrar arriba una bar
 
 - el logo de Tukiteca, que lleva a Mis juegos;
 - las secciones Mis juegos, ¿Lo tengo?, Importar y Suscripciones, con la actual marcada;
-- el buscador;
+- el buscador, salvo en «¿Lo tengo?»;
 - el botón «Agregar juego»;
 - un engranaje que lleva a Ajustes.
 
@@ -50,11 +50,15 @@ En pantallas de menos de 1024 px de ancho, el sistema SHALL mostrar una barra fi
 En pantallas de menos de 1024 px de ancho, el sistema SHALL mostrar arriba, en todas las secciones, una barra con estos elementos:
 
 - el logo de Tukiteca, que lleva a Mis juegos;
-- una lupa que lleva a «¿Lo tengo?» con el cursor en su buscador;
+- una lupa que lleva a «¿Lo tengo?» con el cursor en su buscador, salvo en «¿Lo tengo?», donde el buscador ya está en la pantalla;
 - un «+» que lleva a «Agregar juego»;
 - el engranaje de Ajustes.
 
 La barra de arriba y la de abajo SHALL quedar fijas al bajar.
+
+#### Scenario: Sin lupa en ¿Lo tengo?
+- **WHEN** el usuario abre «¿Lo tengo?» en un celu de 390 px
+- **THEN** la barra de arriba muestra el logo, el «+» y el engranaje, sin la lupa
 
 #### Scenario: Abrir Ajustes desde el celu
 - **WHEN** el usuario toca el engranaje estando en Mis juegos en el celu
@@ -119,7 +123,7 @@ Hasta que exista el tema claro, la app MUST verse oscura, también con el sistem
 - **THEN** la ve con el fondo oscuro de Selva de noche
 
 ### Requirement: Ventanas medianas
-De 1024 a 1279 px de ancho, la barra de arriba SHALL entrar en un solo renglón. Para eso, el buscador SHALL mostrarse como una lupa, que lleva a «¿Lo tengo?» con el cursor en su buscador, y «Agregar juego» solo con el «+». Los dos SHALL conservar su nombre para el lector de pantalla.
+De 1024 a 1279 px de ancho, la barra de arriba SHALL entrar en un solo renglón. Para eso, el buscador SHALL mostrarse como una lupa, que lleva a «¿Lo tengo?» con el cursor en su buscador (y que, como el buscador, no aparece en «¿Lo tengo?»), y «Agregar juego» solo con el «+». Los dos SHALL conservar su nombre para el lector de pantalla.
 
 #### Scenario: Ventana de 1100 px
 - **WHEN** el usuario abre Mis juegos en una ventana de 1100 px

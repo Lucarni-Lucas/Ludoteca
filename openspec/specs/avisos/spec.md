@@ -108,4 +108,4 @@ Las notificaciones SHALL activarse en cada dispositivo, desde Ajustes › Avisos
 
 #### Scenario: Notificación de prueba
 - **WHEN** el usuario toca «Mandar una de prueba» en el celu
-- **THEN** le llega al celu «Las notificaciones de Ludoteca andan»
+- **THEN** le llega al celu «Las notificaciones de Tukiteca andan»

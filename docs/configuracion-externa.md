@@ -23,6 +23,7 @@ Revisado el 6 de noviembre de 2026. Los paneles cambian seguido: si algo no coin
 | `06`, `07` | Nada | — |
 | `08-pwa` | Nada; al final, instalar la app en el celu para probarla | Al terminar |
 | `09-suscripciones-y-avisos` | Claves VAPID de las notificaciones, en `.env.local` y en Vercel; correr la migración | Cuando lo pida la tarea, y la migración antes de probar la vista previa |
+| `10a-marco` | La dirección nueva `tukiteca.vercel.app` en Vercel, Supabase y Google; reinstalar la app en cada dispositivo | Cerca de la fusión del PR. Los avisos se apagan antes |
 
 ---
 
@@ -330,6 +331,93 @@ La etapa trae una migración que solo suma tablas, columnas y el motivo «Salió
 
 ---
 
+## Etapa 10a-marco
+
+La app pasa a llamarse Tukiteca y a vivir en `https://tukiteca.vercel.app`, y la dirección de hoy lleva a la nueva. En estos pasos, `<la-de-hoy>.vercel.app` es la dirección de producción que figura hoy en Vercel.
+
+- **Es todo configuración.** El código no nombra ninguna dirección: arma las del ingreso y las de los avisos con la dirección desde la que se abre la app.
+- **El orden con el PR no importa.** Conviene hacerlo cerca de la fusión de `10a`, para que el nombre y la dirección nuevos lleguen juntos. Claude no la da por hecha: te la pide al terminar las tareas.
+- **No cuesta nada:** `tukiteca.vercel.app` es un subdominio gratis de Vercel. Tampoco es un dominio propio, así que los mails siguen sin volver.
+
+Escrito el 19 de diciembre de 2026. Si un nombre del panel no coincide, buscá la opción equivalente (Domains, Redirect) o preguntale a Claude.
+
+### 1. Antes: apagá los avisos en cada dispositivo
+
+Desde la dirección de hoy, en cada dispositivo donde los prendiste: **Ajustes › Avisos › «Dejar de recibirlos acá»**.
+
+La suscripción a los avisos queda atada a la dirección. Si no la apagás, ese dispositivo los sigue recibiendo por la dirección vieja, y cuando los prendas en la nueva te llega cada uno dos veces.
+
+### 2. Supabase: la dirección nueva
+
+**Authentication › URL Configuration**:
+
+- **Redirect URLs:** sumá `https://tukiteca.vercel.app/**`. Por ahora dejá las demás: `localhost`, la de hoy y la de las vistas previas (`https://*-<tu-usuario-de-vercel>.vercel.app/**`).
+- **Site URL:** cambiala por `https://tukiteca.vercel.app`.
+
+Supabase solo devuelve al usuario a las direcciones de esa lista. Sin la nueva, ingresar desde ella termina en la Site URL.
+
+### 3. Google: el origen nuevo
+
+En [console.cloud.google.com](https://console.cloud.google.com), proyecto `Ludoteca`, **Google Auth Platform**:
+
+1. **Clients › «Ludoteca web» › Authorized JavaScript origins:** sumá `https://tukiteca.vercel.app`, sin barra al final, y dejá los demás. Las **Authorized redirect URIs** no cambian: es la Callback URL de Supabase.
+2. **Branding:** cambiá el nombre de la app a `Tukiteca`. **No subas logo:** Google pediría verificar la marca, y tarda días.
+
+El proyecto y el cliente pueden seguir llamándose Ludoteca: no se ven.
+
+### 4. Vercel: el dominio nuevo
+
+En el proyecto de [vercel.com](https://vercel.com), **Settings › Domains › Add Domain**:
+
+1. Escribí `tukiteca.vercel.app` y sumalo a **Production**.
+2. **Si Vercel dice que no está disponible, frená y avisale a Claude:** hay que elegir otra dirección y corregir la propuesta, la spec y esta guía.
+3. Abrí `https://tukiteca.vercel.app`, ingresá con Google y fijate que llegues a tus juegos.
+
+### 5. Vercel: la de hoy lleva a la nueva
+
+En la misma pantalla, en la fila de `<la-de-hoy>.vercel.app`: **Edit** y, en lugar de servir la app, **redirigir** a `tukiteca.vercel.app` con el código permanente (**308**). Guardá.
+
+Para probarlo, abrí `https://<la-de-hoy>.vercel.app/check?q=hades`: tenés que terminar en `https://tukiteca.vercel.app/check?q=hades`, con el camino y la búsqueda.
+
+Si el panel no deja redirigir la dirección de hoy, avisale a Claude: la alternativa es un `redirects` en `next.config.ts` con condición de dominio (`has` con `host`), en un PR aparte.
+
+### 6. Después: sacá la dirección vieja de Supabase y de Google (opcional)
+
+Con la redirección andando, nadie ingresa más por la dirección de hoy:
+
+- en Supabase, sacá `https://<la-de-hoy>.vercel.app/**` de las Redirect URLs;
+- en Google, sacá el origen viejo.
+
+Dejá `localhost` y la de las vistas previas.
+
+### 7. Después: en cada dispositivo
+
+La app instalada, la sesión, los avisos y la copia sin conexión son de cada dirección. En cada celu y cada PC:
+
+1. **Instalá Tukiteca** desde `https://tukiteca.vercel.app`:
+   - en Android, desde Chrome, «Instalar app»;
+   - en iPhone, desde Safari, «Compartir › Agregar a inicio»;
+   - en la PC, desde Chrome o Edge.
+
+   Desinstalá la de antes: abre la dirección vieja, que ahora redirige.
+2. **Ingresá de nuevo** con Google.
+3. **Prendé los avisos** en **Ajustes › Avisos** y tocá «Mandar una de prueba»: tiene que llegar «Las notificaciones de Tukiteca andan».
+
+Además:
+
+- La copia sin conexión se vuelve a bajar sola al abrir tus juegos con conexión.
+- Las búsquedas recientes de «¿Lo tengo?» empiezan de cero.
+- Si querés, borrá los datos del sitio viejo desde la configuración del navegador.
+
+### Para saber
+
+- **Las vistas previas** de cada PR siguen en sus direcciones de siempre (`…-<tu-usuario-de-vercel>.vercel.app`), que Supabase ya permite: probar un PR no necesita nada de esto.
+- **Los crons** siguen igual: corren sobre producción, sea cual sea la dirección.
+- **La clave de Steam** tiene un «Domain name», pero es solo informativo: no hace falta cambiarlo.
+- **Una cuenta sin acceso** ahora ve «Esta cuenta no tiene acceso a Tukiteca.» (el paso 10 de la etapa 01 lo dice con el nombre viejo). El hook de Supabase sigue devolviendo por dentro su texto con «Ludoteca»: no se ve y no hay que tocarlo.
+
+---
+
 ## Dónde va cada clave
 
 | Clave | Etapa | `.env.local` | Vercel | Pública |
@@ -365,3 +453,4 @@ La etapa trae una migración que solo suma tablas, columnas y el motivo «Salió
 - [PlayniteLibraryExport](https://github.com/Dawnflare/PlayniteLibraryExport)
 - [web-push: generar las claves VAPID](https://github.com/web-push-libs/web-push#command-line)
 - [Vercel: uso y límites de los cron jobs](https://vercel.com/docs/cron-jobs/usage-and-pricing)
+- [Vercel: dominios](https://vercel.com/docs/domains)

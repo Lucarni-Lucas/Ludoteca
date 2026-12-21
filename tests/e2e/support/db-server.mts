@@ -15,8 +15,10 @@ import {
   DB_INTERNAL_PORT,
   DB_PORT,
   RESUME_DATABASE_PATH,
+  SEED_LIBRARY_PATH,
   STALL_DATABASE_PATH,
 } from "./constants.ts";
+import { userIdFor } from "./user-id.ts";
 
 const HTTP_NO_CONTENT = 204;
 const HTTP_NOT_FOUND = 404;
@@ -55,12 +57,42 @@ function allowAccount(url: URL, response: ServerResponse): void {
     .catch((error: unknown) => reply(response, HTTP_SERVER_ERROR, JSON.stringify({ error: String(error) })));
 }
 
+// Juegos a mano en Backlog, de una vez: los escenarios con cientos de juegos no los cargan de a uno por la pantalla.
+// La cuenta ya tiene que haber entrado una vez, para que existan sus estados.
+const SEED_LIBRARY_SQL = `
+  with catalog as (
+    insert into catalog_game (source, owner_id, title)
+    select 'manual', $1::uuid, 'Juego ' || lpad(n::text, 3, '0') from generate_series(1, $2::int) as n
+    returning id
+  )
+  insert into library_game (user_id, catalog_game_id, status_id, status_since)
+  select $1::uuid, catalog.id, status.id, current_date
+  from catalog, status
+  where status.user_id = $1::uuid and status.system_key = 'backlog'`;
+
+function seedLibrary(url: URL, response: ServerResponse): void {
+  const email = url.searchParams.get("email") ?? "";
+  const count = Number(url.searchParams.get("count"));
+
+  if (email === "" || !Number.isInteger(count) || count < 1) {
+    reply(response, HTTP_NOT_FOUND);
+    return;
+  }
+
+  control
+    .query(SEED_LIBRARY_SQL, [userIdFor(email), count])
+    .then(() => reply(response, HTTP_NO_CONTENT))
+    .catch((error: unknown) => reply(response, HTTP_SERVER_ERROR, JSON.stringify({ error: String(error) })));
+}
+
 function route(request: IncomingMessage, response: ServerResponse): void {
   const url = new URL(request.url ?? "/", "http://127.0.0.1");
 
   switch (url.pathname) {
     case ALLOW_ACCOUNT_PATH:
       return allowAccount(url, response);
+    case SEED_LIBRARY_PATH:
+      return seedLibrary(url, response);
     case STALL_DATABASE_PATH:
       pooler.stall();
       return reply(response, HTTP_NO_CONTENT);

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
 import { getRequestLocale } from "@/i18n/locale";
-import { avatarInitial } from "@/model/account/avatar";
 import { newSnapshot } from "@/model/device/snapshot";
 import { getSessionUser } from "@/security/session";
 import { getPreferencesService } from "@/service/account/instance";
@@ -39,7 +38,6 @@ export async function GET(): Promise<NextResponse> {
       userId: user.id,
       savedAt: clock.now().toISOString(),
       locale,
-      avatarInitial: avatarInitial(user),
       showScoreLabel: preferences.showScoreLabel,
       statusGroups,
       games,

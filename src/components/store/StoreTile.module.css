@@ -27,7 +27,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-surface-raised);
   font: 500 var(--text-11) / 1 var(--font-mono);
 }
@@ -85,7 +85,7 @@
   display: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .tile {
     flex-direction: column;
     flex-wrap: nowrap;

@@ -138,7 +138,7 @@
   cursor: pointer;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .grid {
     gap: var(--space-16);
   }

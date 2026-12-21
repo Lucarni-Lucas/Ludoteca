@@ -51,7 +51,7 @@ Una suscripción que no se renueva SHALL mostrar «Vence pronto» cuando faltan 
 
 #### Scenario: Faltan pocos días
 - **WHEN** el aviso de vencimiento es de 7 días y a Ubisoft+ le faltan 5 días
-- **THEN** Ubisoft+ muestra «Vence pronto» y su barra en ámbar
+- **THEN** Ubisoft+ muestra «Vence pronto» y su barra en naranja
 
 ### Requirement: Resumen de suscripciones
 Arriba de la pantalla, el sistema SHALL mostrar el total por mes de cada moneda, el próximo cobro y la próxima suscripción en vencer.

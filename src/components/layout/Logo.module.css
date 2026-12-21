@@ -1,21 +1,36 @@
 .logo {
   display: flex;
   align-items: center;
-  gap: var(--space-10);
-  color: var(--color-text);
+  gap: var(--space-8);
+  color: var(--text);
 }
 
 .mark {
-  display: grid;
-  place-items: center;
+  display: flex;
+}
+
+.mark svg {
   width: var(--logo-mark-size);
   height: var(--logo-mark-size);
-  border-radius: var(--radius-sm);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
 }
 
 .name {
-  font: 700 var(--text-21) / 1 var(--font-heading);
+  font: 700 var(--text-20) / 1.2 var(--font-display);
   letter-spacing: var(--tracking-brand);
+}
+
+@media (min-width: 1024px) {
+  .logo {
+    gap: var(--space-10);
+  }
+
+  .mark svg {
+    width: var(--logo-mark-size-wide);
+    height: var(--logo-mark-size-wide);
+  }
+
+  .name {
+    font-size: var(--text-22);
+    line-height: 1.27;
+  }
 }

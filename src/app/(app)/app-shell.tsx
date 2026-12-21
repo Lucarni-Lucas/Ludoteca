@@ -15,7 +15,6 @@ import { offlineScreenOf } from "@/model/device/offline-screen";
 import styles from "./app-shell.module.css";
 
 type ShellProps = Readonly<{
-  avatarInitial: string;
   children: ReactNode;
 }>;
 
@@ -23,7 +22,7 @@ type ShellProps = Readonly<{
  * Conecta la ruta actual con la navegación, que solo recibe datos por props, y pone el aviso de sin conexión.
  * Lo usan la página normal y la de sin conexión, cada una con su `ConnectivityProvider`.
  */
-export function ShellFrame({ avatarInitial, children }: ShellProps) {
+export function ShellFrame({ children }: ShellProps) {
   const { section, isSettings } = useActiveSection();
   const { mode, age } = useConnectivity();
   const pathname = usePathname();
@@ -32,8 +31,11 @@ export function ShellFrame({ avatarInitial, children }: ShellProps) {
 
   return (
     <>
-      {offlineMode ? <OfflineBanner mode={offlineMode} age={age} /> : null}
-      <TopNav activeSection={section} avatarInitial={avatarInitial} settingsActive={isSettings} />
+      {/* Fijo arriba al bajar: la franja sin conexión y la barra van juntas (10a design.md §5). */}
+      <div className={styles.top}>
+        {offlineMode ? <OfflineBanner mode={offlineMode} age={age} /> : null}
+        <TopNav activeSection={section} settingsActive={isSettings} />
+      </div>
       <main className={styles.main}>
         {offlineMode && needsConnection ? <NeedsConnection mode={offlineMode} /> : null}
         {/* Oculto y no desmontado: un corte breve no borra lo que se estaba escribiendo en Agregar (`08` design.md §9). */}
@@ -47,12 +49,12 @@ export function ShellFrame({ avatarInitial, children }: ShellProps) {
 }
 
 /** La página normal: mantiene al día la copia del dispositivo y toma la conexión del navegador. */
-export function AppShell({ avatarInitial, children }: ShellProps) {
+export function AppShell({ children }: ShellProps) {
   const { savedAt } = useOfflineSnapshot();
 
   return (
     <ConnectivityProvider savedAt={savedAt}>
-      <ShellFrame avatarInitial={avatarInitial}>{children}</ShellFrame>
+      <ShellFrame>{children}</ShellFrame>
     </ConnectivityProvider>
   );
 }

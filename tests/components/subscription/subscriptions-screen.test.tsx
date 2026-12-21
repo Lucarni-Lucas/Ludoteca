@@ -23,7 +23,7 @@ const ok = (data: unknown) => ({ ok: true, data });
 const ORI = { gameId: "juego-ori", title: "Ori" };
 
 function renderScreen(initial: Screen) {
-  renderWithIntl(<SubscriptionsScreen initial={initial} today={TODAY} avatarInitial="L" />);
+  renderWithIntl(<SubscriptionsScreen initial={initial} today={TODAY} />);
 }
 
 describe("SubscriptionsScreen", () => {

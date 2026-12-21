@@ -23,9 +23,9 @@
 }
 
 .card[aria-pressed="true"] {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
 }
 
 .details {
@@ -96,7 +96,7 @@
   letter-spacing: 0.06em;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .item {
     contain-intrinsic-size: auto 340px;
   }

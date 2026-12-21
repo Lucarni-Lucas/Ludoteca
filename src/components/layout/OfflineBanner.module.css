@@ -1,14 +1,25 @@
-/* Sin diseño propio: los colores de Notice (`08` design.md §15). Sticky y no fixed: empuja el contenido en lugar de taparlo. */
+/*
+ * Celu-SinConexion.html: arriba de la barra y fija con ella. El naranja del diseño es transparente, así que se pinta
+ * sobre el fondo: si no, se vería lo que pasa por debajo (10a design.md §13).
+ */
 .banner {
-  position: sticky;
-  top: 0;
-  z-index: 20;
   margin: 0;
-  padding: calc(var(--space-10) + env(safe-area-inset-top)) var(--space-20) var(--space-10);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  font-size: var(--text-14);
-  text-align: center;
+  padding: var(--space-10) var(--space-16);
+  display: flex;
+  gap: var(--space-10);
+  align-items: flex-start;
+  justify-content: center;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--warning-bg), var(--warning-bg));
+  color: var(--text);
+  font: 400 var(--text-13) / 1.38 var(--font-sans);
   overflow-wrap: anywhere;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  margin-top: 1px;
+  color: var(--warning);
 }

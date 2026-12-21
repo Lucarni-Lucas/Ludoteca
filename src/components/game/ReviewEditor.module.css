@@ -23,7 +23,7 @@
   align-self: flex-start;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .title {
     color: var(--color-text);
     font: 700 var(--text-22) / 1.2 var(--font-heading);

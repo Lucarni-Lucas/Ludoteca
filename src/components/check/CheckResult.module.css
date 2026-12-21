@@ -99,7 +99,7 @@
   gap: var(--space-10);
   min-height: var(--touch-target);
   padding: 0 var(--space-12);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--color-bg);
 }
 
@@ -144,7 +144,7 @@
 }
 
 /* Escritorio-LoTengo.dc.html: la portada, el veredicto con la nota, y las copias con dónde comprarlo. */
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .card {
     grid-template-columns: auto minmax(220px, 1fr) minmax(300px, 1fr);
     grid-template-areas:

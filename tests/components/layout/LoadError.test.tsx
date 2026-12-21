@@ -24,4 +24,12 @@ describe("LoadError", () => {
 
     expect(onRetry).toHaveBeenCalledOnce();
   });
+
+  it("muestra «Game over… por ahora» como título", () => {
+    const onRetry = vi.fn();
+
+    renderWithIntl(<LoadError onRetry={onRetry} />);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Game over… por ahora" })).toBeInTheDocument();
+  });
 });

@@ -83,7 +83,7 @@ describe("Nombre nuevo en todos lados", () => {
     const wishlist = RENAMED.find((status) => status.systemKey === "wishlist") as Status;
     const games = [buildGame({ status: wishlist })];
 
-    renderNamed(<LibraryScreen games={games} statusGroups={groupStatuses(RENAMED)} avatarInitial="L" initialSearch="" />);
+    renderNamed(<LibraryScreen games={games} statusGroups={groupStatuses(RENAMED)} initialSearch="" />);
 
     expect(screen.getByText(/ · 1 en «Lo próximo» · 0 que ya no tenés$/)).toBeInTheDocument();
   });

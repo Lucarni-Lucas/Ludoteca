@@ -37,7 +37,6 @@ export function buildSnapshot(overrides: Partial<OfflineSnapshot> = {}): Offline
     userId: "usuario-a",
     savedAt: SAVED_AT,
     locale: "es",
-    avatarInitial: "L",
     showScoreLabel: true,
     statusGroups: groupStatuses(STATUSES),
     games: [HADES, CIVILIZATION, GTA],

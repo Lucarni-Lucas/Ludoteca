@@ -19,6 +19,7 @@ const NARROW_WIDTH = 360;
 const NARROW_HEIGHT = 800;
 const MATCHING_TIMEOUT_MS = 30_000;
 
+const es = translator("es");
 const en = translator("en");
 
 function sourceCard(page: Page, name: string): Locator {
@@ -93,11 +94,22 @@ test.describe("importación", () => {
   test("Biblioteca vacía", async ({ page }) => {
     await signInAsNewAccount(page);
 
-    await page.getByRole("link", { name: "Importar tu biblioteca" }).click();
+    await expect(page.getByRole("link", { name: es("library.emptyAction") })).toBeVisible();
+    await page.getByRole("link", { name: es("library.emptyImport") }).click();
 
     await page.waitForURL("**/import");
-    await expect(page.getByRole("heading", { level: 1, name: "Importar" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Ajustes" }).filter({ visible: true }).first()).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("heading", { level: 1, name: es("import.title") })).toBeVisible();
+    await expect(page.getByRole("link", { name: es("nav.sections.import") }).filter({ visible: true }).first()).toHaveAttribute("aria-current", "page");
+  });
+
+  test("Desde la navegación", { tag: "@desktop" }, async ({ page }) => {
+    await signInAsNewAccount(page);
+    const menu = page.getByRole("navigation", { name: es("nav.main") });
+
+    await menu.getByRole("link", { name: es("nav.sections.import") }).click();
+
+    await expect(page.getByRole("heading", { level: 1, name: es("import.title") })).toBeVisible();
+    await expect(menu.getByRole("link", { name: es("nav.sections.import") })).toHaveAttribute("aria-current", "page");
   });
 
   test("importar las tres fuentes, decidir uno de cada grupo, confirmar y ver los juegos en la biblioteca", async ({ page }) => {

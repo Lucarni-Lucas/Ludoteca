@@ -62,7 +62,7 @@
   font: 500 var(--text-13) / 1.4 var(--font-mono);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .title {
     font-size: var(--text-page-title);
   }
@@ -83,7 +83,7 @@
   max-width: 720px;
   margin: 0;
   padding: var(--space-12) var(--space-14);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-warning-bg);
   color: var(--color-warning);
   font-size: var(--text-14);

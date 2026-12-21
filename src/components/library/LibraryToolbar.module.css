@@ -13,16 +13,16 @@
   width: 100%;
   height: var(--field-height-mobile);
   padding: 0 var(--space-14);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
   font-size: var(--text-15);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .searchInput {
     height: var(--touch-target);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
   }
 }

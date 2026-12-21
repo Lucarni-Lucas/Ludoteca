@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, request as playwrightRequest, test } from "@playwright/test";
 
+import { APP_NAME } from "../../src/shared/app-name.ts";
 import { APP_URL, FAKE_COVER_PATH, IGDB_URL } from "./support/constants.ts";
 import { resumeDatabase, stallDatabase } from "./support/database.ts";
 import { expectNoHorizontalScroll, switchToEnglish, translator } from "./support/i18n.ts";
@@ -20,7 +21,9 @@ test.use({ serviceWorkers: "allow" });
 const es = translator("es");
 const en = translator("en");
 
-const THEME_BACKGROUND = "#0e1014";
+const THEME_BACKGROUND = "#0f1213";
+/** `--warning`, el naranja de los avisos. */
+const WARNING_ORANGE = "rgb(255, 181, 77)";
 const HOURS_AGO = 2;
 const MIN_TOUCH_TARGET_PX = 44;
 const NARROW = { width: 360, height: 800 };
@@ -91,8 +94,8 @@ test.describe("App instalable", () => {
       icons: { src: string; sizes: string; purpose: string }[];
     };
     expect(manifest).toMatchObject({
-      name: "Ludoteca",
-      short_name: "Ludoteca",
+      name: APP_NAME,
+      short_name: APP_NAME,
       display: "standalone",
       start_url: "/library",
       background_color: THEME_BACKGROUND,
@@ -111,7 +114,7 @@ test.describe("App instalable", () => {
 
     const appleIcon = page.locator('link[rel="apple-touch-icon"]');
     await expect(appleIcon).toHaveAttribute("sizes", "180x180");
-    await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", "Ludoteca");
+    await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", APP_NAME);
     await expect(page.locator('meta[name="mobile-web-app-capable"]')).toHaveAttribute("content", "yes");
     const icon = await page.request.get((await appleIcon.getAttribute("href")) ?? "");
     expect(icon.ok()).toBe(true);
@@ -508,5 +511,36 @@ test.describe("sin conexión e instalar, en inglés", { tag: "@i18n" }, () => {
 
       await expect(page.getByText(en("settings.install.iosSteps"))).toBeVisible();
     });
+  });
+});
+
+test.describe("nombre e ícono", () => {
+  test("Pestaña del navegador", async ({ page }) => {
+    await signIn(page);
+
+    const iconHref = await page.locator('link[rel="icon"]').first().getAttribute("href");
+
+    await expect(page).toHaveTitle(APP_NAME);
+    const icon = await page.request.get(iconHref ?? "");
+    expect(icon.ok()).toBe(true);
+    expect(icon.headers()["content-type"]).toBe("image/png");
+  });
+});
+
+test.describe("franja sin conexión", () => {
+  test("Aviso sin conexión", async ({ page }) => {
+    await signInAsNewAccount(page);
+    await saveOfflineCopy(page);
+    await goOffline(page);
+
+    await page.goto("/library");
+
+    const banner = page.getByRole("status").filter({ hasText: es("offline.banner.offline").split(".")[0] });
+    await expect(banner).toBeVisible();
+    const iconColor = await banner.locator("svg").evaluate((icon) => getComputedStyle(icon).color);
+    expect(iconColor).toBe(WARNING_ORANGE);
+    const bannerBox = await banner.boundingBox();
+    const barBox = await page.getByRole("banner").boundingBox();
+    expect(bannerBox?.y ?? Infinity).toBeLessThan(barBox?.y ?? 0);
   });
 });
