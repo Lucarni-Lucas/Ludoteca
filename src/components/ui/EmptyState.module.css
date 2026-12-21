@@ -1,0 +1,72 @@
+/* PC-SinResultados.html, Celu-SinResultados.html y, con título, Celu-Vacio.html. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-48) var(--space-16);
+  text-align: center;
+}
+
+.art svg {
+  display: block;
+  width: var(--empty-art-size);
+  height: var(--empty-art-size);
+}
+
+.title {
+  margin: 0;
+  font: 700 var(--text-24) / 1.25 var(--font-heading);
+  letter-spacing: -0.01em;
+}
+
+.text {
+  margin: 0;
+  text-wrap: balance;
+  font: 600 var(--text-16) / 1.4 var(--font-body);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+.titled .art svg {
+  width: var(--empty-art-size-titled);
+  height: var(--empty-art-size-titled);
+}
+
+.titled .text {
+  color: var(--text-soft);
+  font: 400 var(--text-15) / 1.47 var(--font-body);
+}
+
+.titled .actions {
+  flex-direction: column;
+  align-self: stretch;
+  width: 100%;
+  max-width: var(--empty-actions-width);
+  margin: var(--space-8) auto 0;
+}
+
+@media (min-width: 1024px) {
+  .empty {
+    padding-block: var(--space-64);
+  }
+
+  .art svg,
+  .titled .art svg {
+    width: var(--empty-art-size-wide);
+    height: var(--empty-art-size-wide);
+  }
+
+  .text {
+    font-size: var(--text-17);
+  }
+
+  .titled .text {
+    font-size: var(--text-15);
+  }
+}

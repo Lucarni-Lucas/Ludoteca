@@ -206,6 +206,7 @@
   --text-40: 40px;
   --text-44: 44px;
   --text-52: 52px;
+  --text-56: 56px;
   --text-104: 104px;
   --text-page-title: clamp(32px, 4vw, 44px);
   --text-game-title: clamp(36px, 5vw, 60px);
@@ -262,6 +263,9 @@
   --score-thumb-size: 16px;
   --help-popover-max-width: 320px;
   --status-badge-height: 24px;
+  --status-badge-height-small: 22px;
+  --badge-dot-size: 6px;
+  --score-pill-height: 24px;
   --bottom-nav-item-height: 52px;
   /* La barra de abajo: 76 px, con 64 de secciones y 12 del indicador de inicio (Celu-MisJuegos.html) */
   --bottom-nav-height: 76px;
@@ -305,6 +309,9 @@
   --score-button-size: 48px;
   --search-height: 60px;
   --search-height-mobile: 56px;
+  /* La fila del celu (sistema/componentes/GameRow) */
+  --cover-row-width: 60px;
+  --cover-row-height: 80px;
   --cover-small-width: 48px;
   --cover-small-height: 64px;
   --cover-form-width: 96px;
@@ -327,7 +334,16 @@
   --currency-list-max-height: 264px;
   --filter-column-width: 230px;
   --detail-column-max: 340px;
+  /* El dibujo de una pantalla vacía (sistema/componentes/EmptyState) */
+  --empty-art-size: 120px;
+  --empty-art-size-titled: 160px;
+  --empty-art-size-wide: 150px;
+  --empty-actions-width: 280px;
   --dialog-width: 560px;
+  --dialog-width-list: 620px;
+  --sheet-handle-width: 40px;
+  --sheet-handle-height: 4px;
+  --sheet-handle-area: 14px;
   --dialog-width-wide: 880px;
   --grid-card-min: 170px;
   --status-dot-size: 12px;
