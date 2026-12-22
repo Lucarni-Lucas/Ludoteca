@@ -343,7 +343,46 @@ La meta es que lo tocado responda en menos de 100 ms, y en menos de 200 con la C
 
 **Cómo se mide:** build de producción, 405 juegos con portada, con los estados, las copias, los puntajes y las etiquetas repartidos; con la CPU normal y 4 veces más lenta; en `main`, en esta etapa antes de tocar nada y en la versión final. Se mide desde el toque hasta que la pantalla muestra el cambio.
 
-La tabla con el antes y el después, y qué era lo que tardaba, se completan al medir (tarea 12). No se agregan al CI tests que midan milisegundos.
+**Qué tardaba.** Casi todo era React; el estilo y el armado de la página son una parte chica:
+
+- **Elegir un juego en «Seleccionar» volvía a armar las 405 tarjetas para cambiar una:** 61 de los 65 ms.
+- **Volver a «Todos», borrar el título, ordenar, entrar a «Seleccionar» o cancelar** arma cientos de tarjetas en un solo tirón. El botón tocado se marcaba recién al terminar.
+- **Esta etapa lo había empeorado:** con la CPU normal, casi todo tardaba más que en `main`. Cada tarjeta tiene más partes (las ventanitas de las copias y del precio).
+
+**Qué se cambió:**
+
+- `LibraryGrid` dibuja cada tarjeta con `memo`: solo se vuelve a armar la que cambia.
+- La lista usa `useDeferredValue`: lo tocado se marca primero y la lista llega después, en partes que el navegador puede interrumpir si se toca otra cosa.
+- Al tocar «Seleccionar», las tarjetas son links hasta que llega la lista. Si en ese instante se toca una, se elige y no se abre.
+
+**Desde el toque hasta que se marca**, en milisegundos (PC, mediana; el navegador no informa menos de 16):
+
+| Qué se toca | CPU normal: `main` | Antes | Después | CPU 4× más lenta: `main` | Antes | Después |
+|---|---|---|---|---|---|---|
+| Un grupo | 48 | 64 | **32** | 200 | 224 | **112** |
+| Elegir un estado | 40 | 40 | **< 16** | 160 | 144 | **32** |
+| Sacar un estado | 120 ¹ | 56 | **< 16** | 632 ¹ | 224 | **32** |
+| Volver a «Todos» | 128 | 144 | **24** | 696 | 840 | **48** |
+| La primera letra del título | 56 | 64 | **16** | 144 | 240 | **40** |
+| Borrar la última letra | 112 | 144 | **< 16** | 536 | 632 | **32** |
+| Cambiar el orden | 73 ² | 104 | **24** | 379 ² | 560 | **64** |
+| Abrir un menú | — | < 16 | **< 16** | — | 40 | **24** |
+| Entrar a «Seleccionar» | 128 | 152 | **24** | 760 | 824 | **64** |
+| Elegir un juego | 48 | 72 | **24** | 232 | 368 | **80** |
+| Cancelar la selección | 136 | 176 | **32** | 960 | 1096 | **88** |
+
+¹ En `main` se vuelve a la lista entera; en esta etapa, al grupo abierto.
+² En `main` es un `<select>` del navegador, que no informa este tiempo: es lo que tarda la lista.
+
+**Desde el toque hasta que la lista termina de cambiar:** antes era casi lo mismo que la tabla de arriba. Ahora, con la CPU normal tarda 211 ms como mucho; con la CPU 4 veces más lenta, 1 segundo como mucho, al entrar o salir de «Seleccionar».
+
+**En el celu, con la CPU 4 veces más lenta:** en la hoja, elegir un estado pasó de 200 a 64 ms y sacarlo, de 800 a 40; elegir un juego, de 256 a 56.
+
+**Bajar por la lista:** con la CPU normal no se traba en ninguna versión (el peor cuadro dura 24 ms en `main` y 30 acá). Con la CPU lenta, 95 de cada 100 cuadros duran menos de 82 ms en `main` y de 123 acá. No es un adorno nuestro: se probó sin la línea de la barra, sin la barra fija, sin el renglón de las copias y sin las ventanitas, y da lo mismo. Entran más juegos por pantalla, y al bajar lo mismo pasan un 16 % más.
+
+**El zoom** lo redibuja el navegador en unos 30 ms, y nuestro código no hace casi nada (1 ms). Queda como está.
+
+No se agregan al CI tests que midan milisegundos.
 
 ### §16. La primera visita sin service worker
 

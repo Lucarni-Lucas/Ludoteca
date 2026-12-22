@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useDeferredValue, useMemo, useState } from "react";
 
 import { LibraryBar } from "@/components/library/LibraryBar";
 import { LibraryEmpty } from "@/components/library/LibraryEmpty";
@@ -54,6 +54,10 @@ export function LibraryScreen({
   const filterGroups = useMemo(() => filterableStatuses(statusGroups, games), [statusGroups, games]);
 
   const results = useMemo(() => sortLibrary(filterLibrary(games, filters), sort), [games, filters, sort]);
+  // Armar cientos de tarjetas tarda: lo que se tocó se marca enseguida y la lista llega después (`10b1` design.md §15).
+  const list = useDeferredValue(
+    useMemo(() => ({ games: results, selecting: selection.active }), [results, selection.active]),
+  );
   const counts = useMemo(
     () => countLibraryOptions(games, filters.hidden),
     [games, filters.hidden],
@@ -119,12 +123,13 @@ export function LibraryScreen({
         }
       >
         {notice}
-        {results.length > 0 ? (
+        {list.games.length > 0 ? (
           <LibraryGrid
-            games={results}
+            games={list.games}
             showScoreLabel={showScoreLabel}
-            selectedIds={selection.active ? selection.selectedIds : undefined}
-            onToggleSelected={selection.active ? selection.toggle : undefined}
+            selectedIds={list.selecting ? selection.selectedIds : undefined}
+            onToggleSelected={list.selecting ? selection.toggle : undefined}
+            onChooseEarly={selection.active && !list.selecting ? selection.toggle : undefined}
           />
         ) : (
           <NoResults onClear={clearFilters} />

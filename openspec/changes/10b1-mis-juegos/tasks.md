@@ -157,9 +157,9 @@ Los grupos 8 a 14 son los cambios que el usuario pidió el 22 de diciembre de 20
 
 ## 12. La velocidad
 
-- [ ] 12.1 Medir sin cambiar nada (§15): tocar un grupo, elegir y sacar un estado, escribir en el título, cambiar el orden, abrir un menú, elegir juegos en «Seleccionar», bajar por la lista y hacer zoom, con la CPU normal y 4 veces más lenta. Lo que existe también en `main`, comparado con `main`.
-- [ ] 12.2 Arreglar lo que la medición muestra, y nada más. Sin dependencias nuevas y sin cambiar lo que se ve ni cómo funciona. Si no se llega a la meta sin eso, se frena y se muestran las opciones.
-- [ ] 12.3 Volver a medir y dejar en §15 la tabla con el antes y el después. Sin tests que midan milisegundos.
+- [x] 12.1 Medir sin cambiar nada (§15): tocar un grupo, elegir y sacar un estado, escribir en el título, cambiar el orden, abrir un menú, elegir juegos en «Seleccionar», bajar por la lista y hacer zoom, con la CPU normal y 4 veces más lenta. Lo que existe también en `main`, comparado con `main`.
+- [x] 12.2 Arreglar lo que la medición muestra, y nada más. Sin dependencias nuevas y sin cambiar lo que se ve ni cómo funciona. Si no se llega a la meta sin eso, se frena y se muestran las opciones.
+- [x] 12.3 Volver a medir y dejar en §15 la tabla con el antes y el después. Sin tests que midan milisegundos.
 
 ## 13. La primera visita sin service worker
 
