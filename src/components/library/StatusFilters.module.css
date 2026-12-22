@@ -34,6 +34,14 @@
 .more {
   gap: var(--space-6);
   padding: 0 var(--space-8) 0 var(--space-12);
+  font-weight: 600;
+}
+
+.more[aria-expanded="true"] {
+  border-color: transparent;
+  background: var(--selected);
+  color: var(--on-selected);
+  box-shadow: var(--shadow-selected);
 }
 
 /* Lugar para dos cifras: así el botón mide lo mismo con 9 que con 10, y lo que entra no baila. */

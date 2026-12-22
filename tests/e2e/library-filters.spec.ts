@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { resumeDatabase, stallDatabase } from "./support/database.ts";
-import { expectNoHorizontalScroll, translator } from "./support/i18n.ts";
+import { expectNoHorizontalScroll, expectNoSpanish, switchToEnglish, translator } from "./support/i18n.ts";
 import {
   addCopy,
   addFromIgdb,
@@ -19,6 +19,8 @@ import { signInAsNewAccount } from "./support/session.ts";
 
 const MANY_GAMES = 214;
 const es = translator("es");
+const en = translator("en");
+const NARROWEST_PHONE = { width: 360, height: 800 };
 const PLAYING = es("status.defaults.playing");
 const PAUSED = es("status.defaults.paused");
 const TRIED = es("status.defaults.tried");
@@ -372,6 +374,57 @@ test("en una ventana de 1024 px entra todo, y lo que falta en la barra está en 
     const section = more.getByRole("heading", { name: es(`filters.questions.${filter}`) });
     await expect(pill.or(section)).toBeVisible();
   }
+});
+
+test.describe("Mis juegos en inglés", { tag: "@i18n" }, () => {
+  // Ingresa con el navegador en español: así lo que se ve en inglés sale de la elección en Ajustes.
+  test.use({ locale: "es-AR" });
+
+  test.beforeEach(async ({ page }) => {
+    await signInAsNewAccount(page);
+    const gamePath = await addFromIgdb(page, "hades", "Hades");
+    await addCopy(page, gamePath, "Steam", es("copy.kinds.purchased"));
+    await switchToEnglish(page);
+  });
+
+  test("la barra y sus menús, en inglés", { tag: "@desktop" }, async ({ page }) => {
+    await page.goto("/library");
+    await page
+      .getByRole("group", { name: en("filters.statusGroups") })
+      .getByRole("button", { name: en("status.groups.not_started") })
+      .click();
+    await expect(page.getByRole("group", { name: en("filters.statusesOf", { group: en("status.groups.not_started") }) })).toBeVisible();
+
+    for (const filter of ["store", "kind", "duration", "played", "score", "more"] as const) {
+      const name = en(`filters.names.${filter}`);
+      await page.getByRole("button", { name, exact: true }).click();
+      await expect(page.getByRole("dialog", { name })).toBeVisible();
+      await expectNoSpanish(page, `el filtro «${name}»`);
+      await page.keyboard.press("Escape");
+    }
+
+    await page.getByRole("button", { name: en("library.sort.button", { option: en("library.sort.options.recent") }) }).click();
+    await expect(page.getByRole("radio", { name: en("library.sort.options.score") })).toBeVisible();
+    await expectNoSpanish(page, "el orden");
+    await expectNoHorizontalScroll(page, "Mis juegos en inglés");
+  });
+
+  test("la hoja de filtros y la del orden, en inglés y a 360 px", { tag: "@mobile" }, async ({ page }) => {
+    await page.setViewportSize(NARROWEST_PHONE);
+    await page.goto("/library");
+    await page.getByRole("button", { name: en("filters.title") }).click();
+    const sheet = page.getByRole("dialog", { name: en("filters.title") });
+    await expect(sheet.getByRole("heading", { name: en("filters.questions.status") })).toBeVisible();
+    await expectNoSpanish(page, "la hoja de filtros");
+    await expectNoHorizontalScroll(page, "la hoja de filtros");
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("button", { name: en("library.sort.button", { option: en("library.sort.options.recent") }) }).click();
+
+    await expect(page.getByRole("radio", { name: en("library.sort.options.score") })).toBeVisible();
+    await expectNoSpanish(page, "la hoja del orden");
+    await expectNoHorizontalScroll(page, "la hoja del orden");
+  });
 });
 
 test("eligiendo juegos en el celu, la acción ocupa el lugar de la barra de secciones", { tag: "@mobile" }, async ({ page }) => {
