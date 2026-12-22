@@ -124,9 +124,9 @@
 
   .title {
     display: block;
-    /* Se achica hasta 140 px antes de bajar de renglón: es lo que deja una ventana de 1024. */
-    flex: 1 0 8.75rem;
-    width: 8.75rem;
+    /* Lo que mide «Filtrar por título…» con el dibujo: antes de cortarlo, baja de renglón con el orden. */
+    flex: 1 0 10.25rem;
+    width: 10.25rem;
     max-width: 15rem;
   }
 

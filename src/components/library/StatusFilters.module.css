@@ -100,3 +100,11 @@
     display: flex;
   }
 }
+
+/* Con cientos de juegos los grupos ocupan 674 px: más juntos, al lado entran el campo del título y el orden. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .control {
+    --segment-gap: var(--space-6);
+    --segment-padding: var(--space-10);
+  }
+}

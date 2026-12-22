@@ -14,9 +14,10 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-8);
+  /* Quien lo usa puede juntar los botones donde hay menos lugar. */
+  gap: var(--segment-gap, var(--space-8));
   height: var(--chip-height);
-  padding: 0 var(--space-14);
+  padding: 0 var(--segment-padding, var(--space-14));
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;

@@ -45,14 +45,18 @@
 
 @media (min-width: 1024px) {
   .button {
-    gap: var(--space-8);
+    padding: 0 var(--space-8) 0 var(--space-10);
     border-radius: var(--radius-sm);
   }
-
 }
 
 /* Hasta 1280 px el nombre corto: el lugar es para los grupos y el campo del título. */
 @media (min-width: 1280px) {
+  .button {
+    gap: var(--space-8);
+    padding: 0 var(--space-10) 0 var(--space-12);
+  }
+
   .wide {
     display: inline;
   }

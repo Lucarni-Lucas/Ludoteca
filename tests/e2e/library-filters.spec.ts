@@ -18,6 +18,7 @@ import { goOffline } from "./support/offline.ts";
 import { signInAsNewAccount } from "./support/session.ts";
 
 const MANY_GAMES = 214;
+const HUNDREDS_OF_GAMES = 405;
 const es = translator("es");
 const en = translator("en");
 const NARROWEST_PHONE = { width: 360, height: 800 };
@@ -446,6 +447,53 @@ test.describe("los elegidos que no entran en el renglón", { tag: "@desktop" }, 
   });
 });
 
+/** Si el texto de adentro de un campo vacío entra sin cortarse. */
+async function placeholderFits(field: Locator): Promise<boolean> {
+  return field.evaluate((input: HTMLInputElement) => {
+    const style = getComputedStyle(input);
+    const edges = [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth];
+    const room = edges.reduce((width, edge) => width - Number.parseFloat(edge), input.getBoundingClientRect().width);
+    const context = document.createElement("canvas").getContext("2d");
+
+    if (!context) {
+      return false;
+    }
+
+    context.font = style.font;
+    return context.measureText(input.placeholder).width <= room;
+  });
+}
+
+async function middleOf(area: Locator): Promise<number> {
+  const box = await area.boundingBox();
+  return (box?.y ?? 0) + (box?.height ?? 0) / 2;
+}
+
+/** Con cantidades de tres cifras en los grupos, el campo entra entero en su mismo renglón. */
+async function expectWholeTitleField(page: Page, t: typeof es): Promise<void> {
+  const field = page.getByRole("textbox", { name: t("library.search") });
+  const groups = page.getByRole("group", { name: t("filters.statusGroups") });
+  await expect(page.getByRole("article")).toHaveCount(HUNDREDS_OF_GAMES);
+
+  for (const width of [1024, 1032]) {
+    await page.setViewportSize({ width, height: 768 });
+
+    await expect.poll(() => placeholderFits(field), { message: `el texto entero a ${width} px` }).toBe(true);
+    await expect
+      .poll(async () => (await middleOf(field)) - (await middleOf(groups)), { message: `en el renglón de los grupos a ${width} px` })
+      .toBeCloseTo(0, 0);
+    await expectNoHorizontalScroll(page, `Mis juegos a ${width} px`);
+  }
+}
+
+test("El campo del título en una ventana mediana", { tag: "@desktop" }, async ({ page }) => {
+  const account = await signInAsNewAccount(page);
+
+  await seedLibrary(page, account, HUNDREDS_OF_GAMES, { droppedStatuses: 1, finishedStatuses: 1 });
+
+  await expectWholeTitleField(page, es);
+});
+
 test("en una ventana de 1024 px entra todo, y lo que falta en la barra está en «Más filtros»", { tag: "@desktop" }, async ({ page }) => {
   await signInAsNewAccount(page);
   const gamePath = await addFromIgdb(page, "hades", "Hades");
@@ -468,6 +516,19 @@ test("en una ventana de 1024 px entra todo, y lo que falta en la barra está en 
     const section = more.getByRole("heading", { name: es(`filters.questions.${filter}`) });
     await expect(pill.or(section)).toBeVisible();
   }
+});
+
+test.describe("una ventana mediana en inglés", { tag: ["@desktop", "@i18n"] }, () => {
+  test.use({ locale: "es-AR" });
+
+  test("El campo del título en una ventana mediana, en inglés", async ({ page }) => {
+    const account = await signInAsNewAccount(page);
+    await switchToEnglish(page);
+
+    await seedLibrary(page, account, HUNDREDS_OF_GAMES, { droppedStatuses: 1, finishedStatuses: 1 });
+
+    await expectWholeTitleField(page, en);
+  });
 });
 
 test.describe("Mis juegos en inglés", { tag: "@i18n" }, () => {
