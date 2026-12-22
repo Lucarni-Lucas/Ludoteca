@@ -114,7 +114,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
 
 ## 7. Cierre
 
-- [ ] 7.1 Verificar la definición de terminado de CLAUDE.md:
+- [x] 7.1 Verificar la definición de terminado de CLAUDE.md:
   - cada escenario de las cinco specs con cambios y de `catalogo` tiene su test con el mismo nombre;
   - `npm run lint`, `npm run typecheck` y `npm run build` sin errores;
   - los e2e de Mis juegos pasan en 390 y 1440 px, en español y en inglés;

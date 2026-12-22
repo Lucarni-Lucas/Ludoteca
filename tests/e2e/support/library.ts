@@ -84,7 +84,7 @@ export function openNote(page: Page): Locator {
 
 type FilterName = "store" | "kind" | "duration" | "played" | "score" | "tags" | "more";
 
-/** Un filtro de Mis juegos: su menú en la PC, o la hoja con todos en el celu. */
+/** Un filtro de Mis juegos, ya abierto y dibujado: su menú en la PC, o la hoja con todos en el celu. */
 export async function openFilter(page: Page, filter: FilterName): Promise<Locator> {
   if ((page.viewportSize()?.width ?? 0) < 1024) {
     const sheet = page.getByRole("dialog", { name: es("filters.title") });
@@ -93,12 +93,16 @@ export async function openFilter(page: Page, filter: FilterName): Promise<Locato
       await page.getByRole("button", { name: es("filters.title") }).click();
     }
 
+    await expect(sheet).toBeVisible();
     return sheet;
   }
 
   const name = es(`filters.names.${filter}`);
   await page.getByRole("button", { name: new RegExp(`^${name}`) }).click();
-  return page.getByRole("dialog", { name });
+  const menu = page.getByRole("dialog", { name });
+  // El contenido se dibuja después de abrirse: quien mide enseguida, sin esperar, no encontraría nada.
+  await expect(menu).toBeVisible();
+  return menu;
 }
 
 /** Una opción de un filtro: una fila en el menú de la PC, un chip en la hoja del celu. */
