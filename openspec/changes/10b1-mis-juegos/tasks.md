@@ -168,7 +168,7 @@ Los grupos 8 a 14 son los cambios que el usuario pidió el 22 de diciembre de 20
 
 ## 14. Cierre de lo que se suma
 
-- [ ] 14.1 Otra vez la 7.1, con las specs nuevas, en 390, 820, 1032, 1440 y 1920 px, y el CI en verde.
+- [x] 14.1 Otra vez la 7.1, con las specs nuevas, en 390, 820, 1032, 1440 y 1920 px, y el CI en verde.
 
 ## Workflow follow-up
 

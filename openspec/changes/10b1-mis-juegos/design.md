@@ -257,7 +257,7 @@ Las distingue el encabezado `Sec-Fetch-Dest`: vale `document` al abrir o recarga
 
 Si aparece otro, se suma acá si es de uno de los tres grupos, y si no, se pregunta.
 
-**Que tienen que pasar sin cambios:** `StatusBadge.test.tsx`, `status-names.test.tsx`, `status-edit.test.ts`, `sort-and-summary.test.ts`, `game-texts.test.tsx`, `popover-position.test.ts`, `offline-app.test.tsx`, `pwa.spec.ts`, `database.spec.ts`, `score-labels.spec.ts`, `journal.spec.ts`, `played-hours.spec.ts`, `accessibility.spec.ts`, `narrow-english.spec.ts` y los del «i» en `statuses.spec.ts`. Si alguno falla, se arregla el código o se pregunta.
+**Que tienen que pasar sin cambios:** `StatusBadge.test.tsx`, `status-names.test.tsx`, `status-edit.test.ts`, `sort-and-summary.test.ts`, `game-texts.test.tsx`, `popover-position.test.ts`, `offline-app.test.tsx`, `pwa.spec.ts` (solo suma «La primera visita»), `database.spec.ts`, `score-labels.spec.ts`, `journal.spec.ts`, `played-hours.spec.ts`, `accessibility.spec.ts`, `narrow-english.spec.ts` y los del «i» en `statuses.spec.ts`. Si alguno falla, se arregla el código o se pregunta.
 
 **Nuevos:** cada escenario de las specs tiene su test con el mismo nombre (reparto en `tasks.md`). Los e2e de la barra y de los filtros van en `library-filters.spec.ts`, y los de las tarjetas, en `library.spec.ts`. Para «Veinte estados en Dejado», la ruta de prueba que hoy carga N juegos (`tests/e2e/support/db-server.mts`) suma la opción de repartirlos en estados propios. Amplía el SQL de soporte que ya tiene; el código de la app no suma SQL.
 
