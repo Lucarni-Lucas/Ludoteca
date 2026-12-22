@@ -1,7 +1,9 @@
 ## MODIFIED Requirements
 
 ### Requirement: Vista de la biblioteca
-En pantallas de 1024 px o más, el sistema SHALL mostrar Mis juegos como grilla de portadas; en pantallas más angostas, como lista. Cada juego SHALL mostrar su portada, su título, sus horas jugadas, su estado, su puntaje si tiene y sus copias.
+En pantallas de 700 px o más, el sistema SHALL mostrar Mis juegos como grilla de portadas; en pantallas más angostas, como lista. Lo mismo vale mientras carga y al seleccionar juegos. Cada juego SHALL mostrar su portada, su título, sus horas jugadas, su estado, su puntaje si tiene y sus copias.
+
+De 700 a 1023 px, la grilla SHALL tener 3 o 4 columnas, y lo demás sigue como en el celu: la fila con «Filtros», el orden y «Seleccionar», las hojas y la barra de secciones de abajo.
 
 #### Scenario: Grilla en la PC
 - **WHEN** el usuario abre Mis juegos en 1440 px
@@ -10,6 +12,10 @@ En pantallas de 1024 px o más, el sistema SHALL mostrar Mis juegos como grilla 
 #### Scenario: Lista en el celu
 - **WHEN** el usuario abre Mis juegos en 390 px
 - **THEN** ve una lista con la portada chica y, al lado, el título con las horas, el estado con el puntaje y las copias de cada juego
+
+#### Scenario: Grilla en una tablet
+- **WHEN** el usuario abre Mis juegos en una ventana de 700 px y en una de 1023 px
+- **THEN** ve la grilla de portadas con 3 columnas en la primera y 4 en la segunda, «Filtros» arriba y la barra de secciones abajo
 
 ### Requirement: Copias en la tarjeta
 Cada juego SHALL decir en un solo renglón cómo lo tiene el usuario:
@@ -76,6 +82,10 @@ En pantallas de 1024 px o más, los filtros SHALL estar en una barra arriba de l
 - **WHEN** el usuario tiene elegidas la tienda «Steam» y la marca «Sin fin» y cierra la hoja
 - **THEN** el botón «Filtros» muestra un 2
 
+#### Scenario: El campo del título en una ventana mediana
+- **WHEN** el usuario abre Mis juegos en una ventana de 1024 px o de 1032 px con más de 400 juegos
+- **THEN** el texto «Filtrar por título…» se lee entero
+
 #### Scenario: Un filtro en la PC
 - **WHEN** el usuario abre «Duración» en 1440 px y toca «5–15 h»
 - **THEN** los campos quedan en 5 y 15 y la grilla se filtra sin cerrar el menú
@@ -90,7 +100,7 @@ Si ningún juego cumple los filtros, el sistema SHALL decirlo con el fantasma y 
 ## ADDED Requirements
 
 ### Requirement: Estados de varios grupos
-En la PC, con estados elegidos SHALL verse los juegos que están en cualquiera de ellos, sean del grupo que sean. Los elegidos de los grupos que no están abiertos SHALL quedar a la vista en el mismo renglón, después de «También», cada uno con su «×» para sacarlo. Abrir otro grupo MUST NOT cambiar la lista hasta elegir uno de sus estados; si no hay ninguno elegido, el grupo abierto se ve entero.
+En la PC, con estados elegidos SHALL verse los juegos que están en cualquiera de ellos, sean del grupo que sean. Los elegidos de los grupos que no están abiertos SHALL quedar en el mismo renglón, después de «También», cada uno con su «×» para sacarlo; los que no entran van a «y N más» (ver «El renglón repartido con «También»»). Abrir otro grupo MUST NOT cambiar la lista hasta elegir uno de sus estados; si no hay ninguno elegido, el grupo abierto se ve entero.
 
 #### Scenario: Estados de dos grupos
 - **WHEN** el usuario elige «Lo probé» en Dejado, abre En curso y elige «En pausa»
@@ -135,7 +145,7 @@ Al bajar por Mis juegos, los controles SHALL quedar fijos debajo de la barra de 
 - **THEN** sigue viendo «Filtros», el orden y «Seleccionar»
 
 ### Requirement: Un renglón de estados
-Los estados de un grupo SHALL ocupar un solo renglón en la PC, sin deslizarse. Los que no entran SHALL ir a «Más estados», con cuántos son. Un estado elegido MUST quedar siempre a la vista. Los estados sin juegos no aparecen.
+En la PC, los estados del grupo abierto SHALL ocupar un solo renglón, siempre, sin deslizarse ni bajar a otro. Entran primero los elegidos, y los que no entran SHALL ir a «Más estados», con cuántos son. Si uno de los que no entran está elegido, «Más estados» SHALL verse marcado y en su menú ese estado aparece elegido. Los estados sin juegos no aparecen.
 
 #### Scenario: Veinte estados en Dejado
 - **WHEN** el usuario tiene 20 estados con juegos en Dejado y abre ese grupo en 1440 px
@@ -143,7 +153,26 @@ Los estados de un grupo SHALL ocupar un solo renglón en la PC, sin deslizarse. 
 
 #### Scenario: Elegir uno de «Más estados»
 - **WHEN** el usuario elige en «Más estados» un estado que no entraba en el renglón
-- **THEN** ese estado pasa a verse elegido en el renglón
+- **THEN** ese estado pasa a verse elegido en el renglón, delante de los que no están elegidos
+
+#### Scenario: Muchos elegidos en el grupo abierto
+- **WHEN** el usuario elige 12 estados de Dejado, que no entran en un renglón de 1440 px
+- **THEN** ve los primeros en el renglón, y «Más estados» marcado, con los demás elegidos en su menú
+
+### Requirement: El renglón repartido con «También»
+Los estados del grupo abierto y los de «También» SHALL repartirse el mismo renglón: cada lado tiene asegurada la mitad y, si no la usa, el otro la aprovecha. Los de «También» que no entran SHALL ir a un botón «y N más», con un menú que los lista y deja sacarlos de a uno.
+
+#### Scenario: Muchos elegidos en otro grupo
+- **WHEN** el usuario tiene elegidos 12 estados de Dejado y abre En curso en 1440 px
+- **THEN** ve los estados de En curso y «También» en un solo renglón, y los que no entran están en «y N más»
+
+#### Scenario: Sacar uno de «y N más»
+- **WHEN** el usuario abre «y N más» y toca uno de sus estados
+- **THEN** ese estado deja de estar elegido, la lista se actualiza y el menú sigue abierto con los que quedan
+
+#### Scenario: Los dos lados llenos
+- **WHEN** ni los estados del grupo abierto ni los de «También» entran en su mitad del renglón
+- **THEN** cada lado usa su mitad, con «Más estados» en uno y «y N más» en el otro
 
 ### Requirement: Un filtro activo dice qué filtra
 En la PC, un filtro con una sola opción elegida SHALL decir cuál es, y con varias, cuántas. Un rango dice sus números. «Más filtros», que junta varios, SHALL decir cuántos de los suyos están activos. Con algún filtro activo SHALL aparecer «Limpiar filtros», que los quita todos, también los de estado y el del título.
@@ -181,7 +210,7 @@ El filtro por etiqueta SHALL ofrecer las etiquetas en orden alfabético, sin dis
 - **THEN** el filtro las ofrece así: «cooperativo», «Índice», «Indie» y «Narrativo»
 
 ### Requirement: Mientras carga
-Al llegar a Mis juegos desde otra pantalla de la app, mientras llegan los juegos, el sistema SHALL mostrar las barras de la app, bloques con la forma de los juegos y a Tuki dormido con un consejo. Con «reducir movimiento», los bloques MUST quedar quietos.
+Al llegar a Mis juegos desde otra pantalla de la app, mientras llegan los juegos, el sistema SHALL mostrar las barras de la app, bloques con la forma de los juegos en ese ancho (tarjetas o filas) y a Tuki dormido con un consejo. Con «reducir movimiento», los bloques MUST quedar quietos.
 
 Al abrir la app o al recargar vale «Página lenta» (`pwa`): se espera a que lleguen los juegos y, pasado el tiempo máximo, se muestra la copia guardada.
 

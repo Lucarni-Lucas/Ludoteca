@@ -8,6 +8,7 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
 
 - **Al tocarlos:** los e2e pasan a leer sus textos del catálogo con `t()`.
 - **Al borrar uno:** se reemplaza por un test del comportamiento nuevo.
+- **Desde el 22 de diciembre de 2026:** el sí incluye los que describen el paso a dos renglones, las medidas en px que pasan a rem y la lista entre 700 y 1023 px.
 - **Cualquier otro:** si una tarea necesita cambiar un test que no está en §11, se frena y se pregunta.
 - **La excepción a `t()`:** la frase con «Agregá» de los dos «Llamado a la acción» va escrita en el test (§11).
 
@@ -123,8 +124,54 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
   - `grep` de lo borrado (`GroupTabs`, `LibraryToolbar`, `CopyChips`, `BuyNote`, `fullScreen`, `filter-column-width`) sin resultados en `src`;
   - ningún issue nuevo en SonarQube y todas las tareas marcadas.
 
+## 8. Los documentos de lo que se suma
+
+Los grupos 8 a 14 son los cambios que el usuario pidió el 22 de diciembre de 2026, después de probar la vista previa. Cada punto lleva al menos un commit propio.
+
+- [x] 8.1 Las specs, `design.md`, estas tareas y `docs/decisiones.md`, antes que el código.
+
+## 9. Un solo renglón de estados
+
+- [ ] 9.1 `fitInTwoSides` y `useFittingItems` con dos lados, «y N más» con su menú, y «Más estados» marcado cuando deja afuera un elegido (§4). Se borra el paso a dos renglones.
+  - Tests que cambian: los de §11 en `fit-in-row.test.ts`.
+  - Tests nuevos: del reparto (entra todo; un lado no usa su mitad; los dos llenos; lo que sobra lo usa el otro; los elegidos primero); en componentes, «Sacar uno de «y N más»», el último cierra el menú y deja el foco en el renglón, y «Más estados» marcado con su estado elegido; en e2e, «Muchos elegidos en el grupo abierto», «Muchos elegidos en otro grupo» y «Los dos lados llenos».
+  - Verificar: `npx vitest related src/components/library/StatusFilters.tsx src/hooks/use-fitting-items.ts --run` y `npx playwright test tests/e2e/library-filters.spec.ts`.
+
+## 10. El tamaño según la pantalla
+
+- [ ] 10.1 Los tokens, los módulos y los dibujos en `rem`, y el tamaño de `html` (§13). Hasta 1536 px nada cambia a la vista.
+  - Tests nuevos: ningún CSS de `src/` con medidas en px que no sean las excepciones de §13; `iconSize`.
+  - Verificar: toda la suite de Vitest, y comparar píxel por píxel cada pantalla antes y después en 390 y 1440 px.
+- [ ] 10.2 Lo que JavaScript calcula en px: menús, ventanitas, renglones que miden y barra fija.
+  - Tests nuevos: los márgenes de `placePopover` con otro tamaño, y en e2e «Notebook de 1440 px», «Monitor de 1920 px», «Monitor ultraancho» y «Zoom del navegador».
+  - Verificar: todas las pantallas en 1440, 1920, 2560 y 3440 × 1440, y con zoom de 150 % y 200 %.
+
+## 11. La grilla de 700 a 1023 px y el campo del título
+
+- [ ] 11.1 La grilla desde 700 px, también en la carga y en la selección (§14).
+  - Tests nuevos en e2e: «Grilla en una tablet», con la selección, y sigue la lista en 699 px.
+  - Verificar: `npx playwright test tests/e2e/library.spec.ts tests/e2e/library-filters.spec.ts tests/e2e/accessibility.spec.ts`.
+- [ ] 11.2 «Filtrar por título…» entero en 1024 y 1032 px (§4).
+  - Test nuevo en e2e: «El campo del título en una ventana mediana», en español y en inglés.
+  - Verificar: `npx playwright test tests/e2e/library-filters.spec.ts`.
+
+## 12. La velocidad
+
+- [ ] 12.1 Medir sin cambiar nada (§15): tocar un grupo, elegir y sacar un estado, escribir en el título, cambiar el orden, abrir un menú, elegir juegos en «Seleccionar», bajar por la lista y hacer zoom, con la CPU normal y 4 veces más lenta. Lo que existe también en `main`, comparado con `main`.
+- [ ] 12.2 Arreglar lo que la medición muestra, y nada más. Sin dependencias nuevas y sin cambiar lo que se ve ni cómo funciona. Si no se llega a la meta sin eso, se frena y se muestran las opciones.
+- [ ] 12.3 Volver a medir y dejar en §15 la tabla con el antes y el después. Sin tests que midan milisegundos.
+
+## 13. La primera visita sin service worker
+
+- [ ] 13.1 Encontrar la causa y contarla (§16). Si el arreglo es chico, hacerlo en su propio commit; si no, pasa a `10b2`.
+  - Verificar: unas 30 primeras visitas sin ninguna que quede sin service worker, y `npx playwright test tests/e2e/pwa.spec.ts`.
+
+## 14. Cierre de lo que se suma
+
+- [ ] 14.1 Otra vez la 7.1, con las specs nuevas, en 390, 820, 1032, 1440 y 1920 px, y el CI en verde.
+
 ## Workflow follow-up
 
 - La suite completa corre en el CI del PR. Si falla, se arregla antes de archivar.
-- `/opsx:archive 10b1-mis-juegos` va en el mismo PR, y fusiona el usuario con el CI en verde.
+- No se archiva hasta que el usuario vuelva a probar la vista previa y lo diga. `/opsx:archive 10b1-mis-juegos` va en el mismo PR, y fusiona el usuario con el CI en verde.
 - Después sigue `10b2-seleccionar-varios`.

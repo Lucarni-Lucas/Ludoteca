@@ -22,6 +22,7 @@ El porqué está en `proposal.md`. Acá va cómo está hoy la pantalla y qué co
   - la carga con Tuki dormido aparece solo al llegar desde otra pantalla de la app (§9);
   - los documentos que decían «Sin comprar» y «aviso plegado» se actualizan (delta de `catalogo` y `docs/decisiones.md`);
   - los tests de §11, y la excepción de «Agregar juego» (§8).
+- El 22 de diciembre de 2026, después de probar la vista previa, pidió seis cambios en este mismo PR: el renglón de estados (§4), el tamaño según la pantalla (§13), la grilla desde 700 px (§14), el campo del título en ventanas medianas (§4), la velocidad con su biblioteca (§15) y la primera visita sin service worker (§16).
 
 ## Goals / Non-Goals
 
@@ -48,7 +49,7 @@ Todas de `design/tukiteca/pantallas/`.
 | `PC-MisJuegos.html` | La grilla, la barra de controles y el aviso de repetidos. | Las tiendas van en orden alfabético, como hoy; el diseño las ordena por cantidad. |
 | `PC-AlBajar.html` | Las barras fijas y la etiqueta del puntaje prendida. | Ninguna. |
 | `PC-Filtro.html`, `PC-Rango.html` | Los menús de los filtros. | Los «?» de Familia, Otro, Ya no lo tengo, Sin fin y Oculto siguen al lado de su opción: los pide la spec de `navegacion` y no están dibujados. Los tipos de copia sin juegos se siguen ofreciendo, con 0: la guía solo saca estados y tiendas. |
-| `PC-Estado.html`, `PC-DosGrupos.html`, `PC-MuchosEstados.html` | Los grupos, el renglón de estados, «También» y «Más estados». | Si lo elegido no entra ni con «Más estados», el renglón pasa a dos (§4). El punto de Sin empezar es naranja, como en el dibujo, aunque sus estados propios sigan en gris. |
+| `PC-Estado.html`, `PC-DosGrupos.html`, `PC-MuchosEstados.html` | Los grupos, el renglón de estados, «También» y «Más estados». | Es siempre un solo renglón: lo de «También» que no entra va a «y N más», que no está dibujado (§4). En «Más estados», un estado elegido lleva el fondo de fila elegida y un tilde. El punto de Sin empezar es naranja, como en el dibujo, aunque sus estados propios sigan en gris. |
 | `PC-Orden.html`, `PC-Ocultos.html` | El orden y «Más filtros». | El orden aplica y cierra; los ocultos aplican y no cierran, como los demás filtros. |
 | `PC-Copias.html` | La ventanita de las copias. | Las copias perdidas van tachadas (spec, no dibujado). |
 | `PC-Seleccion.html` | La barra en el lugar de los filtros, las casillas y el marco. | Solo «N seleccionados», «Ocultar» o «Volver a mostrar» y «Cancelar». Lo demás es de `10b2`. |
@@ -61,7 +62,9 @@ Todas de `design/tukiteca/pantallas/`.
 | `Celu-Seleccion.html` | «× 2 seleccionados» arriba y la acción abajo. | Solo Ocultar o Volver a mostrar, a todo el ancho. |
 | `Celu-Vacio.html` | El cofre. | Ninguna. En la PC no está dibujado: mismo armado, con el dibujo de 150 px que pide `EmptyState`. |
 | `Celu-SinConexion.html` | Ya está desde `10a`. | Seleccionar queda deshabilitado, como hoy. |
-| Sin dibujo: 1024 a 1279 px | La barra de la PC con menos lugar. | El campo del título se achica hasta 140 px, y los filtros que no entran pasan a «Más filtros» (§4). |
+| Sin dibujo: 1024 a 1279 px | La barra de la PC con menos lugar. | Los grupos y el orden van más juntos para que entre el campo del título, y los filtros que no entran pasan a «Más filtros» (§4). |
+| Sin dibujo: 700 a 1023 px | La grilla de la PC con las barras del celu (§14). | Las tarjetas son las de `PC-MisJuegos.html`, y lo demás, lo de `Celu-MisJuegos.html`. |
+| Sin dibujo: más de 1536 px | Las mismas pantallas, más grandes (§13). | Ninguna: crece todo junto. |
 
 Son de `10b2` y no se tocan: `PC-CambiarEstado`, `PC-Etiquetas`, `PC-Quitar`, `PC-QuitarMuchos`, `PC-Aviso`, `Celu-CambiarEstado`, `Celu-Etiquetas`, `Celu-EtiquetasQuitar`, `Celu-Quitar` y `Celu-Aviso`.
 
@@ -122,12 +125,15 @@ De ahí sale una sola regla que se cumple siempre: con un grupo abierto y nada e
 
 - **Dónde.** `LibraryBar` es `position: sticky` debajo del bloque de arriba de `10a`, con fondo `--bg` y la línea de abajo a todo el ancho. El título y el resumen quedan afuera y se van al bajar. En el celu, la pantalla usa 16 px de costado, como el dibujo y las barras de `10a`.
 - **El alto de arriba** cambia si aparece la franja sin conexión, que puede ocupar uno o dos renglones. `ShellFrame` lo mide con `ResizeObserver` y lo deja en `--shell-top-height`. El valor inicial sale de `tokens.css`, así el primer dibujo ya está bien. La hoja de filtros usa la misma variable para llegar hasta debajo de la barra.
-- **Un renglón sin deslizar.** `useFittingItems` mide los chips y el lugar, y `fitInRow` (función pura) decide cuáles entran:
-  - en los estados, los elegidos y «También» entran primero; los que faltan van a «Más estados», con cuántos son;
-  - en los filtros, los últimos pasan a ser secciones de «Más filtros»;
-  - si lo elegido no entra ni así, el renglón baja a dos: manda «siempre a la vista».
+- **Un renglón sin deslizar.** `useFittingItems` mide lo que hay y el lugar, y una función pura decide qué entra. En los filtros (`fitInRow`), los últimos pasan a ser secciones de «Más filtros».
+- **El renglón de estados es siempre uno** (`fitInTwoSides`). Tiene dos lados: el grupo abierto y «También».
+  - Si los dos entran enteros, se ve todo. Si no, cada lado tiene asegurada la mitad, y lo que un lado no usa lo aprovecha el otro. También se aprovecha lo que sobra después de sacar uno que no entraba.
+  - En el grupo abierto entran primero los elegidos, y se ven en el orden de siempre. Los demás van a «Más estados», con cuántos son. Si queda afuera un elegido, el botón se ve marcado y en su menú el estado aparece elegido.
+  - En «También», los que no entran van a «y N más». Su menú los lista con una «×» cada uno: tocar uno lo saca y el menú sigue abierto con los que quedan. Al sacar el último se cierra, y el foco pasa al primer botón del renglón.
+  - Reemplaza la regla anterior, «un estado elegido queda siempre a la vista», y el paso a dos renglones.
 - **Con un menú abierto no se vuelve a medir.** El texto de un chip cambia mientras se elige («Tienda: Steam»), y si el chip se mudara, se llevaría el menú. Se mide al cerrarlo.
 - **«Más estados»** aplica y cierra, porque la fila elegida pasa al renglón. Para elegir otro, se vuelve a abrir.
+- **El campo del título de 1024 a 1279 px.** «Filtrar por título…» necesita 163 px, y el campo se achicaba hasta 140. Ahora reserva lo que mide su texto. Con 405 juegos los grupos ocupan 674 px y no alcanzaba el lugar ni así: en esas ventanas los botones de los grupos y el orden van más juntos. Si con cantidades más largas tampoco entrara, el título y el orden bajan de renglón, con el texto entero.
 
 *Alternativa descartada:* una cantidad fija de estados a la vista. Los nombres los escribe el usuario y no miden lo mismo.
 
@@ -201,6 +207,7 @@ Las distingue el encabezado `Sec-Fetch-Dest`: vale `document` al abrir o recarga
 - **Espacios** (pregunta abierta de `10a`): `src` se queda con los nombres en px. Las pantallas rediseñadas usan solo los ocho pasos del sistema (4, 8, 12, 16, 24, 32, 48 y 64), más los 20 px de costado que la guía pide para las hojas. Renombrarlos tocaría casi 100 archivos sin cambiar nada a la vista.
 - **`StatusBadge` sigue con `--color-status-*`.** `10a` preveía pasarlo a `--status-*` acá, pero los valores son los mismos y cambiar los nombres rompería `StatusBadge.test.tsx`. Pasa a `10d`, donde el tema claro lo necesita.
 - **Medidas nuevas:** el alto inicial del bloque de arriba, la columna mínima de 188 px y el ancho de los menús. Se borra `--filter-column-width`.
+- **Las medidas pasan de px a rem** (§13). Los nombres no cambian: `--space-16` son 16 px del diseño, que hasta 1536 px de ancho son 16 px de la pantalla.
 
 ### §11. Tests
 
@@ -244,6 +251,12 @@ Las distingue el encabezado `Sec-Fetch-Dest`: vale `document` al abrir o recarga
 - `tests/components/layout/nav-texts.test.tsx`: el link «Agregar juego» lleva a `/add`.
 - `tests/e2e/navigation.spec.ts`: el link se ve, y no aparecen «Agrega» ni «Añade».
 
+**Con un sí nuevo (22 de diciembre de 2026):** los que describen el paso a dos renglones, las medidas en px que pasan a rem y la lista entre 700 y 1023 px. Son estos:
+
+- `tests/components/library/fit-in-row.test.ts`: el resultado deja de decir `wraps`, y «lo elegido que no entra baja a otro renglón, y los demás van al menú» se reemplaza por los casos del reparto.
+
+Si aparece otro, se suma acá si es de uno de los tres grupos, y si no, se pregunta.
+
 **Que tienen que pasar sin cambios:** `StatusBadge.test.tsx`, `status-names.test.tsx`, `status-edit.test.ts`, `sort-and-summary.test.ts`, `game-texts.test.tsx`, `popover-position.test.ts`, `offline-app.test.tsx`, `pwa.spec.ts`, `database.spec.ts`, `score-labels.spec.ts`, `journal.spec.ts`, `played-hours.spec.ts`, `accessibility.spec.ts`, `narrow-english.spec.ts` y los del «i» en `statuses.spec.ts`. Si alguno falla, se arregla el código o se pregunta.
 
 **Nuevos:** cada escenario de las specs tiene su test con el mismo nombre (reparto en `tasks.md`). Los e2e de la barra y de los filtros van en `library-filters.spec.ts`, y los de las tarjetas, en `library.spec.ts`. Para «Veinte estados en Dejado», la ruta de prueba que hoy carga N juegos (`tests/e2e/support/db-server.mts`) suma la opción de repartirlos en estados propios. Amplía el SQL de soporte que ya tiene; el código de la app no suma SQL.
@@ -274,15 +287,74 @@ Las distingue el encabezado `Sec-Fetch-Dest`: vale `document` al abrir o recarga
 | `filters.wholeGroup` / `also` | Todo «{group}» / También | All “{group}” / Also |
 | `filters.remove` | Quitar el filtro {name} | Remove the {name} filter |
 | `filters.moreStatuses` | Más estados | More statuses |
+| `filters.moreSelected` | y {count} más | and {count} more |
+| `filters.moreSelectedLabel` | Más estados elegidos | More selected statuses |
 | `filters.find.*` | Buscar estado… · Buscar tienda… · Buscar etiqueta… | Find a status… · Find a store… · Find a tag… |
 
 **Se borran:** `copy.notBought`, `library.duplicates.hideList`, `filters.durationSource` y los títulos viejos de los filtros (`filters.duration`, `played`, `score`, `store` y `kind`).
+
+### §13. El tamaño según la pantalla
+
+Todo crece junto porque todo se mide en `rem`, y `html` cambia cuánto vale un `rem`:
+
+```css
+html {
+  font-size: max(100%, min(1.0417vw, 2.2vh));
+}
+```
+
+| Ventana | Un `rem` | Cuánto crece |
+|---|---|---|
+| hasta 1536 px de ancho | 16 px | igual que hoy |
+| 1920 × 912 (un monitor de 1080 con las barras del navegador) | 20 px | 1,25 |
+| 2560 × 1300 | 26,7 px | 1,67 |
+| 3440 × 1300 | 28,6 px, por el alto | 1,79 |
+
+- **`100%` y no `16px`**, para respetar el tamaño de letra que cada uno tenga en su navegador.
+- **El tope por alto** es para los ultraanchos: sin él, en 3440 px todo mediría 2,24 veces y los controles taparían los juegos.
+- **Pasan a `rem`** los tokens, las medidas sueltas de los módulos y los dibujos con tamaño por prop: `iconSize(18)` deja `18` de respaldo y pone el valor en `rem`. Se hace con una variable que lee una regla de `globals.css` sin peso, así el CSS de cada módulo sigue pudiendo cambiar el tamaño de un dibujo. Un `width="1.1rem"` en el SVG no sirve: no todos los navegadores entienden `rem` ahí.
+- **Siguen en px** las líneas de 1 a 3 px (bordes, contornos y subrayados) y los `@media`. Un `@media` compara contra la ventana, y el corte más grande (1280) está por debajo de 1536: los cortes caen siempre en los mismos anchos. `999px`, el radio de píldora, no es una medida.
+- **Desde JavaScript:** la separación y los márgenes de menús y ventanitas se multiplican por lo que vale un `rem`. Los renglones que miden y la barra fija no tienen ningún número escrito: leen lo que mide cada cosa, y se vuelven a medir porque su ancho cambia con el tamaño. Arrastrar la manija de una hoja sigue en px, porque es el recorrido del dedo y solo está en el celu.
+- **Un test** lee los CSS de `src/` y no deja entrar medidas en px que no sean esas excepciones.
+
+**El zoom del navegador.** Con el zoom, la ventana mide menos px, así que en un monitor de 1920 el tamaño de arriba baja a medida que el zoom sube:
+
+| Zoom en 1920 px | Un `rem`, contado en px del monitor | Contra 100 % |
+|---|---|---|
+| 110 % y 125 % | 20 px | igual |
+| 150 % | 24 px | 1,2 veces |
+| 200 % | 32 px | 1,6 veces |
+
+Es el precio de crecer en proporción al ancho, y pasa con cualquier fórmula que cumpla «1 hasta 1536 y 1,25 en 1920»: los dos puntos están en la misma recta que pasa por cero. Alejar el zoom por debajo de 100 % tampoco achica nada en pantallas de más de 1536 px. Se acepta: agrandar sigue siendo posible, y hasta 1536 px el zoom anda como siempre.
+
+*Alternativas descartadas:* `zoom` de CSS, que agranda todo con una línea, pero también agranda `100vw` y `100dvh`, y cada navegador devuelve otra cosa al ubicar los menús; y cortes con `@media`, que saltan de un tamaño a otro y tienen el mismo problema con el zoom.
+
+### §14. La grilla desde 700 px
+
+- **Qué cambia a los 700:** la grilla, la tarjeta, la portada y los bloques de la carga. El corte de 1024 sigue siendo el único para las barras, los filtros, las hojas, las zonas táctiles y las demás pantallas.
+- **Las columnas** salen del mismo mínimo de 188 px que en la PC: 3 en 700 px y 4 en 1023.
+- **La selección:** la casilla y el marco sobre la portada, como en la PC, y «× 2 seleccionados» arriba y la acción abajo, como en el celu.
+- **Las zonas táctiles** del renglón de las copias siguen en 44 px: con el dedo no cambia nada por tener tarjetas.
+
+### §15. La velocidad con una biblioteca grande
+
+La meta es que lo tocado responda en menos de 100 ms, y en menos de 200 con la CPU 4 veces más lenta. Si la lista tarda más, el botón se marca enseguida y la lista llega después.
+
+**Cómo se mide:** build de producción, 405 juegos con portada, con los estados, las copias, los puntajes y las etiquetas repartidos; con la CPU normal y 4 veces más lenta; en `main`, en esta etapa antes de tocar nada y en la versión final. Se mide desde el toque hasta que la pantalla muestra el cambio.
+
+La tabla con el antes y el después, y qué era lo que tardaba, se completan al medir (tarea 12). No se agregan al CI tests que midan milisegundos.
+
+### §16. La primera visita sin service worker
+
+En algunas primeras visitas, el service worker queda activo pero la página no pasa a usarlo hasta la próxima navegación. La causa y el arreglo se completan al encontrarla (tarea 13). Si el arreglo es grande o cambia cómo funciona la PWA, pasa a `10b2`.
 
 ## Risks / Trade-offs
 
 - [El service worker podría pedir la página sin `Sec-Fetch-Dest: document`] → «Página lenta» y «Base que no responde al abrir la Biblioteca» fallarían. Se verifica al empezar la tarea 6.3, antes de escribir la pantalla de carga.
 - [Con el armado de §9, actualizar los datos podría volver a crear la pantalla] → Un e2e nuevo toca «No avisar más» con la ventana abierta y verifica que sigue abierta.
 - [Un `overflow` en un contenedor rompe el `sticky`] → Los e2e «Al bajar con muchos juegos» y «Al bajar en la lista del celu».
+- [En un monitor grande, el zoom del navegador se nota menos] → Está medido en §13. A 200 % todo sigue siendo más grande que a 100 %.
+- [Pasar a `rem` toca casi todos los CSS] → Hasta 1536 px nada cambia de tamaño. Se compara cada pantalla antes y después en 390 y 1440 px, y se miran todas en 1920, 2560 y 3440.
 - [Antes de que corra el JavaScript no se sabe cuántos estados entran] → El renglón nace cortado en el borde y se acomoda al medir. Se nota solo con muchos estados y una conexión lenta.
 - [Las zonas de 44 px del tercer renglón pisan parte del link] → Es lo que pide la guía; el resto de la fila sigue abriendo la ficha.
 - [Una ventanita o dos por tarjeta son más nodos en una biblioteca grande] → Están ocultas y son cortas, y `content-visibility` sigue. Se mira con los 214 juegos de prueba.
