@@ -1,4 +1,4 @@
-/* sistema/componentes/GameRow (celu) y GameCard (PC), sobre un solo DOM. */
+/* sistema/componentes/GameRow (celu) y GameCard (la grilla, desde 700 px), sobre un solo DOM. */
 .item {
   --row-title: 1.25rem;
   --row-status: 1.375rem;
@@ -163,7 +163,7 @@
   margin-left: auto;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 700px) {
   .item {
     --row-title: 1.375rem;
     --row-status: 1.5rem;

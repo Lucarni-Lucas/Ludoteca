@@ -148,7 +148,7 @@ Los grupos 8 a 14 son los cambios que el usuario pidió el 22 de diciembre de 20
 
 ## 11. La grilla de 700 a 1023 px y el campo del título
 
-- [ ] 11.1 La grilla desde 700 px, también en la carga y en la selección (§14).
+- [x] 11.1 La grilla desde 700 px, también en la carga y en la selección (§14).
   - Tests nuevos en e2e: «Grilla en una tablet», con la selección, y sigue la lista en 699 px.
   - Verificar: `npx playwright test tests/e2e/library.spec.ts tests/e2e/library-filters.spec.ts tests/e2e/accessibility.spec.ts`.
 - [ ] 11.2 «Filtrar por título…» entero en 1024 y 1032 px (§4).

@@ -3,10 +3,18 @@
   flex-direction: column;
 }
 
-@media (min-width: 1024px) {
+/* Desde 700 px entran 3 columnas. La barra, la hoja y la navegación siguen siendo las del celu hasta 1023 px. */
+@media (min-width: 700px) {
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-card-min), 100%), 1fr));
     gap: var(--space-32) var(--space-24);
+    padding-top: var(--space-20);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    padding-top: 0;
   }
 }

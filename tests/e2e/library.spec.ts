@@ -9,6 +9,7 @@ import {
   closeFilter,
   filterOption,
   gameCard,
+  gridColumns,
   openFilter,
   openIgdbForm,
   openManualForm,
@@ -16,12 +17,15 @@ import {
   resultRow,
   saveIgdbForm,
   searchBox,
+  seedLibrary,
 } from "./support/library.ts";
-import { translator } from "./support/i18n.ts";
+import { expectNoHorizontalScroll, translator } from "./support/i18n.ts";
 import { signInAsNewAccount } from "./support/session.ts";
 
 const MIN_TOUCH_TARGET_PX = 44;
 const NARROW_VIEWPORT = { width: 360, height: 740 };
+const TABLET_HEIGHT = 900;
+const GAMES_ON_TABLET = 14;
 const SLIDER = ['[role="slider"]'];
 const LONG_TITLE = "The Legend of the Very Long Title: Definitive Anniversary Edition";
 const es = translator("es");
@@ -550,5 +554,49 @@ test.describe("agregar con copias y puntaje", () => {
 
     expect(tooSmall).toEqual([]);
     expect(outside).toEqual([]);
+  });
+});
+
+test.describe("la grilla en una ventana mediana", { tag: "@desktop" }, () => {
+  test.beforeEach(async ({ page }) => {
+    const account = await signInAsNewAccount(page);
+    await seedLibrary(page, account, GAMES_ON_TABLET);
+  });
+
+  [
+    { width: 700, columns: 3 },
+    { width: 1023, columns: 4 },
+  ].forEach(({ width, columns }) => {
+    test(`Grilla en una tablet: ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: TABLET_HEIGHT });
+
+      await expect.poll(() => gridColumns(page)).toBe(columns);
+      await expect(page.getByRole("button", { name: es("filters.title"), exact: true })).toBeVisible();
+      await expect(page.getByRole("navigation", { name: es("nav.bar") })).toBeInViewport({ ratio: 1 });
+      await expectNoHorizontalScroll(page, `Mis juegos a ${width} px`);
+      const boxes = await measureInteractive(page);
+      const tooSmall = boxes.filter((box) => box.width < MIN_TOUCH_TARGET_PX || box.height < MIN_TOUCH_TARGET_PX);
+      expect(tooSmall).toEqual([]);
+    });
+  });
+
+  test("al elegir juegos en una tablet, sigue la grilla y «Ocultar» está abajo, como en el celu", async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: TABLET_HEIGHT });
+    await page.getByRole("button", { name: es("library.select"), exact: true }).click();
+    const card = page.getByRole("button", { name: es("library.card.select", { title: "Juego 001" }) });
+
+    await card.click();
+
+    await expect(card).toHaveAttribute("aria-pressed", "true");
+    expect(await gridColumns(page)).toBe(3);
+    const hide = page.getByRole("button", { name: es("library.selection.mark") });
+    const box = await hide.boundingBox();
+    expect(box?.y ?? 0).toBeGreaterThan(TABLET_HEIGHT * 0.85);
+  });
+
+  test("en 699 px sigue la lista del celu", async ({ page }) => {
+    await page.setViewportSize({ width: 699, height: TABLET_HEIGHT });
+
+    await expect.poll(() => gridColumns(page)).toBe(1);
   });
 });

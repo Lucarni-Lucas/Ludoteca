@@ -116,6 +116,12 @@ export async function closeFilter(page: Page, filter: Locator): Promise<void> {
   await expect(filter).toBeHidden();
 }
 
+/** Cuántas tarjetas de Mis juegos entran en la primera fila. */
+export async function gridColumns(page: Page): Promise<number> {
+  const tops = await page.getByRole("article").evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().top));
+  return tops.filter((top) => top === tops[0]).length;
+}
+
 /** Carga un juego a mano, abre su ficha desde la biblioteca y devuelve su ruta. */
 export async function addManualGame(page: Page, title: string): Promise<string> {
   await openManualForm(page);

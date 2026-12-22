@@ -47,7 +47,7 @@
   font-size: var(--text-17);
 }
 
-/* sistema/componentes/GameCover: las filas del celu y la grilla de la PC. */
+/* sistema/componentes/GameCover: las filas del celu y la grilla, que va desde 700 px. */
 .card {
   flex: none;
   width: var(--cover-row-width);
@@ -117,6 +117,19 @@
   font-size: var(--text-22);
 }
 
+@media (min-width: 700px) {
+  .card {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    border-radius: var(--radius-md);
+  }
+
+  .card .initials {
+    font-size: var(--text-56);
+  }
+}
+
 @media (min-width: 1024px) {
   .check {
     width: var(--cover-check-width);
@@ -128,17 +141,6 @@
   .check .initials {
     font-size: var(--text-40);
     letter-spacing: -0.04em;
-  }
-
-  .card {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 3 / 4;
-    border-radius: var(--radius-md);
-  }
-
-  .card .initials {
-    font-size: var(--text-56);
   }
 
   .detail {

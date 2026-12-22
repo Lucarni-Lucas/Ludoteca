@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { APP_NAME } from "../../src/shared/app-name.ts";
 import { expectNoHorizontalScroll, expectNoSpanish, switchToEnglish, translator } from "./support/i18n.ts";
-import { addFromIgdb, seedLibrary } from "./support/library.ts";
+import { addFromIgdb, gridColumns, seedLibrary } from "./support/library.ts";
 import { signIn, signInAsNewAccount, signInButton } from "./support/session.ts";
 
 const es = translator("es");
@@ -31,12 +31,6 @@ const WIDE_SECTIONS = [
 async function filterButtonHeight(page: Page): Promise<number> {
   const box = await page.getByRole("button", { name: es("filters.names.store"), exact: true }).boundingBox();
   return box?.height ?? 0;
-}
-
-/** Cuántas tarjetas de Mis juegos entran en la primera fila. */
-async function gridColumns(page: Page): Promise<number> {
-  const tops = await page.getByRole("article").evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().top));
-  return tops.filter((top) => top === tops[0]).length;
 }
 
 /** Qué parte del alto de la ventana ocupan el título y los filtros, arriba de los juegos. */

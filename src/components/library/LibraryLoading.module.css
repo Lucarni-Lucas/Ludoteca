@@ -108,19 +108,8 @@
   height: 0.875rem;
 }
 
-/* PC-Cargando.html. */
-@media (min-width: 1024px) {
-  .summary {
-    width: 23.75rem;
-    height: 1rem;
-    margin-block: 0.1875rem;
-  }
-
-  .tip {
-    padding: 0 var(--space-16) var(--space-24);
-    font-size: var(--text-14);
-  }
-
+/* La grilla de PC-Cargando.html, desde los mismos 700 px que la de los juegos. */
+@media (min-width: 700px) {
   .card {
     flex-direction: column;
     align-items: stretch;
@@ -148,5 +137,19 @@
   .copies {
     width: 55%;
     height: 1rem;
+  }
+}
+
+/* PC-Cargando.html. */
+@media (min-width: 1024px) {
+  .summary {
+    width: 23.75rem;
+    height: 1rem;
+    margin-block: 0.1875rem;
+  }
+
+  .tip {
+    padding: 0 var(--space-16) var(--space-24);
+    font-size: var(--text-14);
   }
 }
