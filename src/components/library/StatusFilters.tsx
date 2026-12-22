@@ -37,12 +37,14 @@ type StatusFiltersProps = Readonly<{
   groups: readonly StatusGroupView[];
   selection: StatusSelection;
   counts: LibraryCounts;
+  /** Mientras llegan los juegos todavía no se sabe cuántos son. */
+  hideCounts?: boolean;
   onChange: (selection: StatusSelection) => void;
   /** Lo que va a la derecha de los grupos: el título y el orden. */
   aside?: ReactNode;
 }>;
 
-type StatusRowProps = Omit<StatusFiltersProps, "aside"> & Readonly<{ open: StatusGroup }>;
+type StatusRowProps = Omit<StatusFiltersProps, "aside" | "hideCounts"> & Readonly<{ open: StatusGroup }>;
 
 function keyOf(selected: SelectedStatus): string {
   return selected.kind === "group" ? selected.group : selected.status.id;
@@ -188,17 +190,18 @@ function StatusRow({ groups, selection, counts, onChange, open }: StatusRowProps
 }
 
 /** Los estados en la PC: los grupos y, con uno abierto, el renglón de sus estados (`10b1` design.md §3). */
-export function StatusFilters({ aside, ...props }: StatusFiltersProps) {
+export function StatusFilters({ aside, hideCounts = false, ...props }: StatusFiltersProps) {
   const { groups, selection, counts, onChange } = props;
   const t = useTranslations("filters");
   const statusText = useStatusText();
   const open = openGroupOf(selection, groups);
+  const shown = (count: number) => (hideCounts ? undefined : count);
   const options = [
-    { value: ALL, label: t("all"), count: counts.total },
+    { value: ALL, label: t("all"), count: shown(counts.total) },
     ...groups.map(({ group }) => ({
       value: group,
       label: statusText.group(group),
-      count: counts.groups[group] ?? 0,
+      count: shown(counts.groups[group] ?? 0),
       dot: GROUP_DOTS[group],
     })),
   ] as const;

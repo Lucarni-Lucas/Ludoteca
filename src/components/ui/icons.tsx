@@ -93,6 +93,15 @@ export function PlusIcon({ size }: IconProps) {
   );
 }
 
+export function ImportIcon({ size }: IconProps) {
+  return (
+    <svg width={size} height={size} {...STROKE_PROPS}>
+      <path d="M12 3v12M7 10l5 5 5-5" />
+      <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+    </svg>
+  );
+}
+
 export function ArrowUpRightIcon({ size }: IconProps) {
   return (
     <svg width={size} height={size} {...STROKE_PROPS}>

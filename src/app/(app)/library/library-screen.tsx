@@ -3,10 +3,10 @@
 import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
 
-import { PageHeader } from "@/components/layout/PageHeader";
 import { LibraryBar } from "@/components/library/LibraryBar";
 import { LibraryEmpty } from "@/components/library/LibraryEmpty";
 import { LibraryGrid } from "@/components/library/LibraryGrid";
+import { LibraryLayout } from "@/components/library/LibraryLayout";
 import { MobileFilters } from "@/components/library/MobileFilters";
 import { NoResults } from "@/components/library/NoResults";
 import { SelectionBar } from "@/components/library/SelectionBar";
@@ -23,7 +23,6 @@ import type { StatusGroupView } from "@/model/status/status";
 import { filterableStatuses } from "@/model/status/status-edit";
 
 import { setHiddenAction } from "./actions";
-import styles from "./page.module.css";
 
 type LibraryScreenProps = Readonly<{
   games: readonly LibraryGame[];
@@ -34,17 +33,6 @@ type LibraryScreenProps = Readonly<{
   /** El aviso de juegos repetidos (`06` design.md §10), arriba de la grilla. */
   notice?: ReactNode;
 }>;
-
-function Header({ summary }: Readonly<{ summary?: string }>) {
-  const t = useTranslations("library");
-
-  return (
-    <div className={styles.heading}>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} />
-      {summary ? <p className={styles.summary}>{summary}</p> : null}
-    </div>
-  );
-}
 
 export function LibraryScreen({
   games,
@@ -77,10 +65,9 @@ export function LibraryScreen({
 
   if (games.length === 0) {
     return (
-      <div className={styles.page}>
-        <Header />
+      <LibraryLayout>
         <LibraryEmpty />
-      </div>
+      </LibraryLayout>
     );
   }
 
@@ -98,38 +85,39 @@ export function LibraryScreen({
   }
 
   return (
-    <div className={styles.page}>
-      <Header summary={t("summary", { ...summary, wishlistStatus: names.wishlist })} />
-
-      <LibraryBar
-        {...panel}
-        groups={filterGroups}
-        statusSelection={statusSelection}
-        onStatusChange={setStatusSelection}
-        sort={sort}
-        onSortChange={setSort}
-        // Sin resultados ya hay un «Limpiar filtros», debajo del fantasma.
-        onClear={hasActiveFilters(filters) && results.length > 0 ? clearFilters : undefined}
-        onOpenFilters={() => setFiltersOpen(true)}
-        onStartSelection={selection.start}
-        selectionDisabled={!canSave}
-        selectionBar={
-          selection.active ? (
-            <SelectionBar
-              count={selection.selectedIds.size}
-              markLabel={unmark ? t("selection.unmark") : t("selection.mark")}
-              unmark={unmark}
-              pending={hidden.pending}
-              errorMessage={hidden.errorMessage}
-              onMark={() => void applyMark()}
-              onCancel={selection.stop}
-              disabled={!canSave}
-            />
-          ) : undefined
+    <>
+      <LibraryLayout
+        summary={t("summary", { ...summary, wishlistStatus: names.wishlist })}
+        bar={
+          <LibraryBar
+            {...panel}
+            groups={filterGroups}
+            statusSelection={statusSelection}
+            onStatusChange={setStatusSelection}
+            sort={sort}
+            onSortChange={setSort}
+            // Sin resultados ya hay un «Limpiar filtros», debajo del fantasma.
+            onClear={hasActiveFilters(filters) && results.length > 0 ? clearFilters : undefined}
+            onOpenFilters={() => setFiltersOpen(true)}
+            onStartSelection={selection.start}
+            selectionDisabled={!canSave}
+            selectionBar={
+              selection.active ? (
+                <SelectionBar
+                  count={selection.selectedIds.size}
+                  markLabel={unmark ? t("selection.unmark") : t("selection.mark")}
+                  unmark={unmark}
+                  pending={hidden.pending}
+                  errorMessage={hidden.errorMessage}
+                  onMark={() => void applyMark()}
+                  onCancel={selection.stop}
+                  disabled={!canSave}
+                />
+              ) : undefined
+            }
+          />
         }
-      />
-
-      <div className={styles.results}>
+      >
         {notice}
         {results.length > 0 ? (
           <LibraryGrid
@@ -141,7 +129,7 @@ export function LibraryScreen({
         ) : (
           <NoResults onClear={clearFilters} />
         )}
-      </div>
+      </LibraryLayout>
 
       <MobileFilters
         {...panel}
@@ -151,6 +139,6 @@ export function LibraryScreen({
         resultCount={results.length}
         onClear={clearFilters}
       />
-    </div>
+    </>
   );
 }

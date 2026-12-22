@@ -16,7 +16,7 @@ const MORE_ATTRIBUTE = "data-fit-more";
 
 function outerWidth(element: Element): number {
   const { marginLeft, marginRight } = getComputedStyle(element);
-  return element.getBoundingClientRect().width + (parseFloat(marginLeft) || 0) + (parseFloat(marginRight) || 0);
+  return element.getBoundingClientRect().width + (Number.parseFloat(marginLeft) || 0) + (Number.parseFloat(marginRight) || 0);
 }
 
 function measure(row: HTMLElement): RowFit {
@@ -37,7 +37,7 @@ function measure(row: HTMLElement): RowFit {
     })),
     {
       available: row.clientWidth,
-      gap: parseFloat(getComputedStyle(row).columnGap) || 0,
+      gap: Number.parseFloat(getComputedStyle(row).columnGap) || 0,
       fixed: children.filter((child) => child !== more && !items.includes(child)).map(outerWidth),
       more: more ? outerWidth(more) : 0,
     },

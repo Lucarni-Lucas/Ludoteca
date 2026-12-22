@@ -33,6 +33,8 @@ type LibraryBarProps = FilterValues &
     onStartSelection: () => void;
     /** Elegir juegos es para ocultarlos o mostrarlos: sin conexión no se puede. */
     selectionDisabled?: boolean;
+    /** Mientras llegan los juegos, los controles se ven pero no se pueden tocar. */
+    loading?: boolean;
     /** Mientras se eligen juegos: en la PC ocupa el lugar de los filtros y en el celu, toda la fila. */
     selectionBar?: ReactNode;
   }>;
@@ -66,6 +68,7 @@ export function LibraryBar({
   onOpenFilters,
   onStartSelection,
   selectionDisabled = false,
+  loading = false,
   selectionBar,
   ...values
 }: LibraryBarProps) {
@@ -84,12 +87,13 @@ export function LibraryBar({
   }, [selecting]);
 
   return (
-    <div className={styles.bar} data-selecting={selecting ? "" : undefined}>
+    <div className={styles.bar} data-selecting={selecting ? "" : undefined} inert={loading}>
       <FiltersButton count={countActiveFilters(values.filters)} onClick={onOpenFilters} />
       <StatusFilters
         groups={groups}
         selection={statusSelection}
         counts={values.counts}
+        hideCounts={loading}
         onChange={onStatusChange}
         aside={
           <div className={styles.aside}>

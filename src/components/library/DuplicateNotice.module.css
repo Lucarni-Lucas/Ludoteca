@@ -119,8 +119,13 @@
   grid-row: span 2;
 }
 
+/* Lisa y con las iniciales al medio, como las de la biblioteca. */
 .cover [data-cover] {
+  align-items: center;
+  justify-content: center;
+  border: 0;
   border-radius: var(--radius-option-mark);
+  background-image: none;
 }
 
 .details {

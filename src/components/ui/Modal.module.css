@@ -149,6 +149,15 @@
   background: transparent;
 }
 
+/* Una hoja del alto de su lista termina en el botón, sin otra línea (Celu-Repetidos.html). */
+.sheet:not(.tall) .footer {
+  border-top: 0;
+}
+
+.sheet:not(.tall) .body:has(+ .footer) {
+  padding-bottom: 0;
+}
+
 @media (min-width: 1024px) {
   .content {
     top: 50%;

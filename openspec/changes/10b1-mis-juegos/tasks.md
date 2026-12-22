@@ -101,14 +101,14 @@ Cada texto nuevo o cambiado de la interfaz entra en `es.json` y en `en.json` den
 
 ## 6. Sin juegos, sin resultados y carga
 
-- [ ] 6.1 Sin juegos (§8): `LibraryEmpty` con el cofre.
+- [x] 6.1 Sin juegos (§8): `LibraryEmpty` con el cofre.
   - Tests que cambian: «Biblioteca vacía» de `LibraryEmpty.test.tsx`, el último de `LibraryGrid.test.tsx`, el primero de `library-screen.test.tsx`, los tres de `import.spec.ts`, «Encabezado en la PC» de `navigation.spec.ts` y los dos «Llamado a la acción».
   - Tests nuevos: «Cuenta nueva» (sin barra, filtros ni orden) y «Biblioteca vacía». «Desde la navegación» ya existe y no cambia.
   - Verificar: `npx vitest related src/components/library/LibraryEmpty.tsx --run` y `npx playwright test tests/e2e/navigation.spec.ts tests/e2e/import.spec.ts tests/e2e/accessibility.spec.ts`, más `npx playwright test tests/e2e/add.spec.ts --project=desktop-en`; comparar con `Celu-Vacio.html`.
-- [ ] 6.2 Sin resultados (§8): `NoResults` con el fantasma, y un solo «Limpiar filtros» a la vista.
+- [x] 6.2 Sin resultados (§8): `NoResults` con el fantasma, y un solo «Limpiar filtros» a la vista.
   - Test: «Combinación vacía», en `filters.test.tsx` y en e2e, que verifica que hay un solo botón.
   - Verificar: `npx playwright test tests/e2e/library-filters.spec.ts`; comparar con `PC-SinResultados.html` y `Celu-SinResultados.html`.
-- [ ] 6.3 La carga (§9). Antes de escribirla, verificar con el service worker activo que al abrir y al recargar llega `Sec-Fetch-Dest: document`, y al navegar, `empty`; si no es así, se frena y se pregunta. Después, el `Suspense` de `page.tsx` y `LibraryLoading`.
+- [x] 6.3 La carga (§9). Antes de escribirla, verificar con el service worker activo que al abrir y al recargar llega `Sec-Fetch-Dest: document`, y al navegar, `empty`; si no es así, se frena y se pregunta. Después, el `Suspense` de `page.tsx` y `LibraryLoading`.
   - Tests nuevos: «Conexión lenta» (e2e, desde Suscripciones con la base trabada), los bloques quietos con «reducir movimiento», y `page.tsx` con cada valor del encabezado.
   - Verificar: `npx playwright test tests/e2e/library-filters.spec.ts tests/e2e/pwa.spec.ts tests/e2e/database.spec.ts tests/e2e/duplicates.spec.ts`, con `pwa` y `database` sin cambios; comparar con `PC-Cargando.html` y `Celu-Cargando.html`.
 

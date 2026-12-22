@@ -24,6 +24,7 @@ describe("LibraryEmpty", () => {
   it("conserva la invitación a agregar el primer juego", () => {
     renderWithIntl(<LibraryEmpty />);
 
-    expect(screen.getByRole("link", { name: "Agregá tu primer juego" })).toHaveAttribute("href", "/add");
+    expect(screen.getByText(/^Agregá tu primer juego/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Agregar juego" })).toHaveAttribute("href", "/add");
   });
 });

@@ -1,3 +1,5 @@
+import { ImportIcon } from "@/components/ui/icons";
+
 const OUTLINE = {
   viewBox: "0 0 24 24",
   fill: "none",
@@ -63,12 +65,7 @@ export function SubscriptionsNavIcon() {
 }
 
 export function ImportNavIcon() {
-  return (
-    <svg {...OUTLINE} width={NAV_ICON_SIZE} height={NAV_ICON_SIZE} strokeWidth={NAV_STROKE}>
-      <path d="M12 3v12M7 10l5 5 5-5" />
-      <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
-    </svg>
-  );
+  return <ImportIcon size={NAV_ICON_SIZE} />;
 }
 
 export function GearIcon({ size = 20 }: IconProps) {

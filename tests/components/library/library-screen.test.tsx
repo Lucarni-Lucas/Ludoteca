@@ -34,13 +34,18 @@ describe("LibraryScreen", () => {
     setHiddenAction.mockClear();
   });
 
-  it("muestra la invitación cuando la biblioteca está vacía", () => {
+  it("Cuenta nueva", () => {
     const games: readonly LibraryGame[] = [];
 
     renderScreen(games);
 
-    expect(screen.getByRole("link", { name: "Agregá tu primer juego" })).toBeInTheDocument();
-    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Tu cofre está vacío" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Agregar juego" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Importar tu biblioteca" })).toBeInTheDocument();
+    // Sin estados, filtros, orden ni «Seleccionar».
+    expect(screen.queryByRole("group")).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("muestra el resumen de la biblioteca", () => {

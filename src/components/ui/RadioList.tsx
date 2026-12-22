@@ -22,6 +22,8 @@ export function RadioList<Value extends string>({ label, options, value, onChang
     <div
       role="radiogroup"
       aria-label={label}
+      // Recibe el foco solo al tocar entre dos opciones: desde ahí las flechas también andan.
+      tabIndex={-1}
       className={styles.list}
       onKeyDown={(event) => moveFocusWithArrows(event, { wrap: false })}
     >

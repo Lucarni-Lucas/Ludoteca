@@ -497,11 +497,15 @@
       "mark": "Ocultar",
       "unmark": "Volver a mostrar"
     },
-    "empty": "Todavía no cargaste ningún juego.",
-    "emptyAction": "Agregá tu primer juego",
+    "empty": "Tu cofre está vacío",
+    "emptyHint": "Agregá tu primer juego, o traé los que ya tenés en otra tienda.",
+    "emptyAction": "Agregar juego",
     "noResults": "No hay juegos con esta combinación de filtros.",
     "clearFilters": "Limpiar filtros",
     "emptyImport": "Importar tu biblioteca",
+    "loading": {
+      "tip": "Consejo: podés traer tu biblioteca de Steam desde Importar."
+    },
     "duplicates": {
       "label": "Juegos repetidos",
       "summary": "{count, plural, one {# juego está dos veces en tu biblioteca} other {# juegos están dos veces en tu biblioteca}}",

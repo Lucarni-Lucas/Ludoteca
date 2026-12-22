@@ -497,11 +497,15 @@
       "mark": "Hide",
       "unmark": "Show again"
     },
-    "empty": "You haven’t added any games yet.",
+    "empty": "Your chest is empty",
+    "emptyHint": "Add your first game, or bring the ones you already have in another store.",
     "emptyAction": "Add a game",
     "noResults": "No games match this combination of filters.",
     "clearFilters": "Clear filters",
     "emptyImport": "Import your library",
+    "loading": {
+      "tip": "Tip: you can bring in your Steam library from Import."
+    },
     "duplicates": {
       "label": "Duplicate games",
       "summary": "{count, plural, one {# game is in your library twice} other {# games are in your library twice}}",

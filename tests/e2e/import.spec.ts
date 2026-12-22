@@ -94,7 +94,8 @@ test.describe("importación", () => {
   test("Biblioteca vacía", async ({ page }) => {
     await signInAsNewAccount(page);
 
-    await expect(page.getByRole("link", { name: es("library.emptyAction") })).toBeVisible();
+    await expect(page.getByRole("heading", { name: es("library.empty") })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: es("library.emptyAction") })).toBeVisible();
     await page.getByRole("link", { name: es("library.emptyImport") }).click();
 
     await page.waitForURL("**/import");
@@ -354,7 +355,7 @@ test.describe("importación", () => {
     await expect(gameRow(page, "Among Us")).toBeVisible();
     await expect(groupButton(page, "¿Es sin fin?")).toContainText("0");
     await page.goto("/library");
-    await expect(page.getByText("Todavía no cargaste ningún juego.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: es("library.empty") })).toBeVisible();
   });
 
   test("Descartar la revisión", async ({ page }) => {
@@ -374,7 +375,7 @@ test.describe("importación", () => {
     await page.reload();
     await expect(sourceCard(page, "IGN").getByRole("button", { name: "Subir archivo", exact: true })).toBeVisible();
     await page.goto("/library");
-    await expect(page.getByText("Todavía no cargaste ningún juego.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: es("library.empty") })).toBeVisible();
   });
 
   test("el aviso de cada acción queda a la vista aunque la lista sea larga", async ({ page }) => {

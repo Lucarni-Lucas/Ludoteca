@@ -213,6 +213,7 @@
   .card[aria-pressed="true"]::after {
     content: "";
     grid-area: 1 / 1;
+    place-self: stretch;
     margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) calc(var(--space-4) - var(--space-6));
     border: 3px solid var(--focus);
     border-radius: calc(var(--radius-md) + var(--space-6));

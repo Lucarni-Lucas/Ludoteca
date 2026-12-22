@@ -61,7 +61,7 @@ Todas de `design/tukiteca/pantallas/`.
 | `Celu-Seleccion.html` | «× 2 seleccionados» arriba y la acción abajo. | Solo Ocultar o Volver a mostrar, a todo el ancho. |
 | `Celu-Vacio.html` | El cofre. | Ninguna. En la PC no está dibujado: mismo armado, con el dibujo de 150 px que pide `EmptyState`. |
 | `Celu-SinConexion.html` | Ya está desde `10a`. | Seleccionar queda deshabilitado, como hoy. |
-| Sin dibujo: 1024 a 1279 px | La barra de la PC con menos lugar. | El campo del título se achica hasta 160 px, y los filtros que no entran pasan a «Más filtros» (§4). |
+| Sin dibujo: 1024 a 1279 px | La barra de la PC con menos lugar. | El campo del título se achica hasta 140 px, y los filtros que no entran pasan a «Más filtros» (§4). |
 
 Son de `10b2` y no se tocan: `PC-CambiarEstado`, `PC-Etiquetas`, `PC-Quitar`, `PC-QuitarMuchos`, `PC-Aviso`, `Celu-CambiarEstado`, `Celu-Etiquetas`, `Celu-EtiquetasQuitar`, `Celu-Quitar` y `Celu-Aviso`.
 
@@ -81,9 +81,9 @@ Son de `10b2` y no se tocan: `PC-CambiarEstado`, `PC-Etiquetas`, `PC-Quitar`, `P
 | `LibraryToolbar` | Se borra. Lo reemplaza `LibraryBar`, la barra fija con todos los controles. |
 | `GroupTabs` | Se borra. En el celu los estados se eligen en la hoja. |
 
-**Nuevos en `components/library/`:** `LibraryBar`, `FilterBar` (los filtros de la PC), `TitleFilter` (el campo, en la barra y en la hoja) y `LibraryLoading`.
+**Nuevos en `components/library/`:** `LibraryLayout` (el armado de la pantalla, el mismo con los juegos y mientras cargan), `LibraryBar`, `FilterBar` (los filtros de la PC), `FilterSection` (cada filtro con su pregunta), `TitleFilter` (el campo, en la barra y en la hoja) y `LibraryLoading`.
 
-**Nuevos en `components/ui/`:** `Menu`, `Chip`, `SegmentedControl`, `RadioList`, `InfoNote` (la ventanita de la tarjeta) y `EmptyState`. **En `components/art/`:** `Chest` y `SleepingTuki`, copiados de `design/tukiteca/assets/`.
+**Nuevos en `components/ui/`:** `Menu`, `MenuSearch`, `Chip`, `SegmentedControl`, `RadioList`, `OptionRow` (la fila con casilla o radio), `IconField` (el campo con dibujo), `InfoNote` (la ventanita de la tarjeta) y `EmptyState`. **En `components/art/`:** `Chest` y `SleepingTuki`, copiados de `design/tukiteca/assets/`.
 
 **Fuera de `library/`:** `GameCard` se reescribe; `CopyChips` y `BuyNote` se borran, y su contenido pasa a ventanitas; `AbandonNote` queda como un `InfoNote` con su texto; `StatusBadge`, que solo usa la tarjeta, suma el punto y el tamaño chico.
 

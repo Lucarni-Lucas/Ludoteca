@@ -33,7 +33,8 @@ test.describe("navegación", () => {
 
       await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
       await expect(menu.getByRole("link", { name: label })).toHaveAttribute("aria-current", "page");
-      await expect(page.getByRole("link", { name: es("nav.addGame") })).toBeVisible();
+      // En la biblioteca sin juegos, «Agregar juego» está también debajo del cofre.
+      await expect(page.getByRole("banner").getByRole("link", { name: es("nav.addGame") })).toBeVisible();
       await expect(page.getByRole("link", { name: es("nav.settings") })).toBeVisible();
       await expect(page.getByRole("searchbox")).toBeVisible();
     }
@@ -75,8 +76,9 @@ test.describe("navegación", () => {
   test("Llamado a la acción", async ({ page }) => {
     await signIn(page);
 
-    const invitation = page.getByRole("link", { name: /^Agregá/ });
+    const invitation = page.getByRole("main").getByRole("link", { name: es("library.emptyAction") });
 
+    await expect(page.getByText("Agregá tu primer juego, o traé los que ya tenés en otra tienda.")).toBeVisible();
     await expect(invitation).toBeVisible();
     await expect(page.locator("body")).not.toContainText(/\b(Agrega|Añade)\b/);
   });

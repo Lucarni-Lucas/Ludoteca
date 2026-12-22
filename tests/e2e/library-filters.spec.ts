@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import { resumeDatabase, stallDatabase } from "./support/database.ts";
 import { expectNoHorizontalScroll, translator } from "./support/i18n.ts";
 import {
   addCopy,
@@ -389,4 +390,61 @@ test("eligiendo juegos en el celu, la acción ocupa el lugar de la barra de secc
   expect((await hide.boundingBox())?.width).toBe(page.viewportSize()?.width);
   await page.getByRole("button", { name: es("common.cancel") }).click();
   await expect(sections).toBeVisible();
+});
+
+test("Combinación vacía", async ({ page }) => {
+  await signInAsNewAccount(page);
+  await addFromIgdb(page, "hades", "Hades");
+  await page.goto("/library?q=no-existe");
+  await expect(page.getByText(es("library.noResults"))).toBeVisible();
+  // El de la barra se va: en la pantalla no hay dos controles que hagan lo mismo.
+  const clear = page.getByRole("button", { name: es("library.clearFilters") });
+  await expect(clear).toHaveCount(1);
+
+  await clear.click();
+
+  await expect(page.getByRole("article")).toHaveCount(1);
+});
+
+test.describe("mientras cargan los juegos", () => {
+  // Con la base trabada los pedidos tardan en vencer.
+  test.describe.configure({ timeout: 90_000 });
+
+  test.afterEach(async () => {
+    await resumeDatabase();
+  });
+
+  /** Va a Mis juegos desde Suscripciones, con la base sin responder. */
+  async function openLibraryWhileStuck(page: Page): Promise<Locator> {
+    await signInAsNewAccount(page);
+    await page.goto("/subscriptions");
+    await stallDatabase(page);
+    await page.getByRole("link", { name: es("nav.sections.library"), exact: true }).filter({ visible: true }).click();
+    const loading = page.locator('[aria-busy="true"]');
+    await expect(loading).toBeVisible();
+    return loading;
+  }
+
+  test("Conexión lenta", async ({ page }) => {
+    const loading = await openLibraryWhileStuck(page);
+
+    await expect(loading.getByRole("status")).toHaveText(es("library.loading.tip"));
+    await expect(loading.getByRole("status").locator("svg")).toBeVisible();
+    await expect(loading.locator("[data-placeholder]").first()).toBeVisible();
+    await expect(page.getByRole("banner")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: es("library.title") })).toBeVisible();
+    await expectNoHorizontalScroll(page, "la carga de Mis juegos");
+  });
+
+  test("con «reducir movimiento», los bloques quedan quietos", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const loading = await openLibraryWhileStuck(page);
+
+    const running = await loading.evaluate((element) => element.getAnimations({ subtree: true }).length);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const withMotion = await loading.evaluate((element) => element.getAnimations({ subtree: true }).length);
+
+    expect(running).toBe(0);
+    expect(withMotion).toBeGreaterThan(0);
+  });
 });

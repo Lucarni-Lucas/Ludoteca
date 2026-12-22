@@ -33,6 +33,19 @@
   gap: var(--space-8);
 }
 
+/* Los botones de una pantalla vacía son más grandes que los de siempre. */
+.empty .actions > * {
+  min-height: var(--field-height-mobile);
+  padding-inline: var(--space-18);
+  font-size: var(--text-15);
+  font-weight: 600;
+}
+
+/* Es lo único que hay en la pantalla: en el celu va cerca del medio (Celu-Vacio.html). */
+.titled {
+  padding-block: max(var(--space-48), 14dvh);
+}
+
 .titled .art svg {
   width: var(--empty-art-size-titled);
   height: var(--empty-art-size-titled);
@@ -46,6 +59,7 @@
 .titled .actions {
   flex-direction: column;
   align-self: stretch;
+  gap: var(--space-10);
   width: 100%;
   max-width: var(--empty-actions-width);
   margin: var(--space-8) auto 0;
@@ -64,6 +78,14 @@
 
   .text {
     font-size: var(--text-17);
+  }
+
+  .empty .actions > * {
+    min-height: var(--touch-target);
+  }
+
+  .empty.titled .actions > * {
+    min-height: var(--field-height-mobile);
   }
 
   .titled .text {

@@ -1,3 +1,7 @@
+import { headers } from "next/headers";
+import { Suspense } from "react";
+
+import { LibraryLoading } from "@/components/library/LibraryLoading";
 import { StatusNamesProvider } from "@/components/status/status-names";
 import { listDuplicates } from "@/model/copy/duplicate";
 import { requireSessionUser } from "@/security/session";
@@ -29,7 +33,11 @@ function toSearch(params: Awaited<LibraryPageProps["searchParams"]>): string {
   return query ? `?${query}` : "";
 }
 
-export default async function LibraryPage({ searchParams }: LibraryPageProps) {
+/** Lo que el navegador dice que va a hacer con la respuesta: `document` al abrir o recargar, `empty` al navegar en la app. */
+const FETCH_DEST_HEADER = "sec-fetch-dest";
+const IN_APP_NAVIGATION = "empty";
+
+async function LibraryContents({ searchParams }: LibraryPageProps) {
   const user = await requireSessionUser();
   const [games, statusGroups, params, preferences] = await Promise.all([
     getLibraryService().listLibrary(user.id),
@@ -49,5 +57,21 @@ export default async function LibraryPage({ searchParams }: LibraryPageProps) {
         notice={<DuplicateNoticeSection duplicates={listDuplicates(games)} />}
       />
     </StatusNamesProvider>
+  );
+}
+
+/**
+ * Navegando desde otra pantalla se ve la carga mientras llegan los juegos. Al abrir o recargar se los espera: el
+ * service worker da por lenta la página, y muestra la copia guardada, solo si todavía no llegó nada (`10b1` design.md
+ * §9). El armado es el mismo en los dos casos, para que actualizar los datos no vuelva a crear la pantalla.
+ */
+export default async function LibraryPage(props: LibraryPageProps) {
+  await requireSessionUser();
+  const inApp = (await headers()).get(FETCH_DEST_HEADER) === IN_APP_NAVIGATION;
+
+  return (
+    <Suspense fallback={<LibraryLoading />}>
+      {inApp ? <LibraryContents {...props} /> : await LibraryContents(props)}
+    </Suspense>
   );
 }
