@@ -17,7 +17,8 @@
   font: 500 var(--text-16) / 1.4 var(--font-body);
 }
 
-.row[aria-checked="true"] {
+.row[aria-checked="true"],
+.row[aria-pressed="true"] {
   background: var(--track);
   font-weight: 600;
 }

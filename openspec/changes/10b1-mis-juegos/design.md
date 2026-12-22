@@ -288,7 +288,8 @@ Si aparece otro, se suma acá si es de uno de los tres grupos, y si no, se pregu
 | `filters.remove` | Quitar el filtro {name} | Remove the {name} filter |
 | `filters.moreStatuses` | Más estados | More statuses |
 | `filters.moreSelected` | y {count} más | and {count} more |
-| `filters.moreSelectedLabel` | Más estados elegidos | More selected statuses |
+| `filters.moreSelectedLabel` | Otros estados elegidos | Other selected statuses |
+| `filters.moreStatusesChosen` | Más estados {count}, {chosen} elegidos | More statuses {count}, {chosen} selected |
 | `filters.find.*` | Buscar estado… · Buscar tienda… · Buscar etiqueta… | Find a status… · Find a store… · Find a tag… |
 
 **Se borran:** `copy.notBought`, `library.duplicates.hideList`, `filters.durationSource` y los títulos viejos de los filtros (`filters.duration`, `played`, `score`, `store` y `kind`).

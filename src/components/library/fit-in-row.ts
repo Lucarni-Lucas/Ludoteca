@@ -1,46 +1,72 @@
-/** Algo de un renglón: cuánto mide y si tiene que quedar a la vista, porque está elegido. */
+/** Algo de un renglón: cuánto mide y si entra antes que los demás, porque está elegido. */
 export type RowItem = Readonly<{ id: string; width: number; pinned: boolean }>;
 
-export type RowSpace = Readonly<{
-  /** Lo que mide el renglón. */
-  available: number;
-  gap: number;
+/** Lo que se acomoda junto: un renglón entero o uno de sus dos lados. */
+export type RowSide = Readonly<{
+  items: readonly RowItem[];
   /** Lo que se ve siempre, además de los que se acomodan: cada uno con su ancho. */
   fixed: readonly number[];
   /** El botón de los que faltan, que ocupa lugar solo si falta alguno. */
   more: number;
 }>;
 
+export type RowSpace = Readonly<{ available: number; gap: number }>;
+
 export type RowFit = Readonly<{
   /** Los que no entran, en su orden. */
   overflow: readonly string[];
-  /** Ni lo que tiene que quedar a la vista entra en un renglón. */
-  wraps: boolean;
 }>;
 
-/** Cuáles entran en un renglón: primero los elegidos y después los demás, en su orden (`10b1` design.md §4). */
-export function fitInRow(items: readonly RowItem[], { available, gap, fixed, more }: RowSpace): RowFit {
-  const widthOf = (widths: readonly number[]) => widths.reduce((total, width) => total + width + gap, -gap);
-  const everything = [...fixed, ...items.map(({ width }) => width)];
+type SideFit = RowFit & Readonly<{ width: number }>;
 
-  if (widthOf(everything) <= available) {
-    return { overflow: [], wraps: false };
+function widthOf(widths: readonly number[], gap: number): number {
+  return widths.reduce((total, width) => total + width + gap, -gap);
+}
+
+function fullWidth({ items, fixed }: RowSide, gap: number): number {
+  return widthOf([...fixed, ...items.map(({ width }) => width)], gap);
+}
+
+function fitSide(side: RowSide, { available, gap }: RowSpace): SideFit {
+  const { items, fixed, more } = side;
+
+  if (fullWidth(side, gap) <= available) {
+    return { overflow: [], width: fullWidth(side, gap) };
   }
 
-  const pinned = items.filter((item) => item.pinned);
-  let used = widthOf([...fixed, more, ...pinned.map(({ width }) => width)]);
-  const wraps = used > available;
-  const overflow: string[] = [];
+  const byPriority = [...items.filter(({ pinned }) => pinned), ...items.filter(({ pinned }) => !pinned)];
+  const shown = new Set<string>();
+  let width = widthOf([...fixed, more], gap);
 
-  for (const item of items.filter(({ pinned: isPinned }) => !isPinned)) {
+  for (const item of byPriority) {
     // Desde el primero que no entra, los demás también van al menú: así el orden no salta.
-    if (overflow.length > 0 || used + gap + item.width > available) {
-      overflow.push(item.id);
-    } else {
-      used += gap + item.width;
+    if (width + gap + item.width > available) {
+      break;
     }
+
+    width += gap + item.width;
+    shown.add(item.id);
   }
 
-  // Si lo único que sobraba eran elegidos, no falta ninguno: el botón de los que faltan no va.
-  return { overflow, wraps };
+  return { overflow: items.map(({ id }) => id).filter((id) => !shown.has(id)), width };
+}
+
+/** Cuáles entran en un renglón: primero los elegidos y después los demás, en su orden (`10b1` design.md §4). */
+export function fitInRow(items: readonly RowItem[], { fixed, more, ...space }: RowSpace & Omit<RowSide, "items">): RowFit {
+  return { overflow: fitSide({ items, fixed, more }, space).overflow };
+}
+
+/**
+ * El mismo renglón para dos lados: cada uno tiene asegurada la mitad, y lo que uno no usa lo aprovecha el otro
+ * (`10b1` design.md §4).
+ */
+export function fitInTwoSides(first: RowSide, second: RowSide, { available, gap }: RowSpace): RowFit {
+  const room = available - gap;
+  const guaranteed = Math.max(room / 2, room - fullWidth(second, gap));
+  const start = fitSide(first, { available: guaranteed, gap });
+  const end = fitSide(second, { available: room - start.width, gap });
+  // Al segundo le puede sobrar lo que medía el que no le entró: el primero lo prueba de nuevo.
+  const { overflow } = fitSide(first, { available: room - end.width, gap });
+
+  return { overflow: [...overflow, ...end.overflow] };
 }

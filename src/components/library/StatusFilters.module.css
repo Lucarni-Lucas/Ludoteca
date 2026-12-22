@@ -20,9 +20,9 @@
   overflow-x: clip;
 }
 
-/* Lo elegido queda siempre a la vista, aunque haga falta otro renglón. */
-.row[data-wraps] {
-  flex-wrap: wrap;
+/* Cada lado agrupa lo suyo para medirlo, y sus partes se acomodan en el renglón. */
+.side {
+  display: contents;
 }
 
 .item {

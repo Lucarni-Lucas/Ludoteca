@@ -1,10 +1,11 @@
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 import { chipClassName } from "@/components/ui/Chip";
 import { ChevronDownIcon } from "@/components/ui/icons";
 import { Menu, type MenuWidth } from "@/components/ui/Menu";
 import { useFittingItems } from "@/hooks/use-fitting-items";
+import { useOpenMenu } from "@/hooks/use-open-menu";
 import { countMoreFilters, type NumberRange, rangeKind } from "@/model/game/filters";
 
 import { FilterContent, type FilterId, type FilterValues, offeredFilters, useKindLabel } from "./filter-sections";
@@ -100,7 +101,7 @@ function useFilterTexts({ filters, stores }: Pick<FilterValues, "filters" | "sto
 export function FilterBar({ onClear, children, ...values }: FilterBarProps) {
   const t = useTranslations();
   const texts = useFilterTexts(values);
-  const [openMenu, setOpenMenu] = useState<MenuId | null>(null);
+  const { openMenu, track } = useOpenMenu<MenuId>();
   const { rowProps, overflow, itemProps } = useFittingItems<HTMLDivElement>({ paused: openMenu !== null });
 
   const barFilters = offeredFilters(values.tags).filter(isBarFilter);
@@ -110,12 +111,6 @@ export function FilterBar({ onClear, children, ...values }: FilterBarProps) {
   const overflowing = barFilters.filter((filter) => overflow.includes(filter));
   const moreCount = countMoreFilters(values.filters) + overflowing.filter(isActive).length;
   const more = t("filters.names.more");
-
-  function track(menu: MenuId): (open: boolean) => void {
-    // Al pasar de un menú a otro, el aviso del que se cierra puede llegar después del que se abre.
-    const withoutIt = (current: MenuId | null) => (current === menu ? null : current);
-    return (open) => setOpenMenu((current) => (open ? menu : withoutIt(current)));
-  }
 
   return (
     <div className={styles.bar}>

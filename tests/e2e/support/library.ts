@@ -129,16 +129,21 @@ export async function addManualGame(page: Page, title: string): Promise<string> 
 
 /**
  * Carga `count` juegos a mano en Backlog para la cuenta, que ya tiene que haber entrado, y recarga Mis juegos. Con
- * `droppedStatuses`, los reparte en esa cantidad de estados propios de Dejado.
+ * `droppedStatuses` o `finishedStatuses`, los reparte en esa cantidad de estados propios de Dejado y de Terminado.
  */
 export async function seedLibrary(
   page: Page,
   account: Readonly<{ email: string }>,
   count: number,
-  { droppedStatuses = 0 }: Readonly<{ droppedStatuses?: number }> = {},
+  { droppedStatuses = 0, finishedStatuses = 0 }: Readonly<{ droppedStatuses?: number; finishedStatuses?: number }> = {},
 ): Promise<void> {
   const context = await playwrightRequest.newContext();
-  const query = `email=${encodeURIComponent(account.email)}&count=${count}&droppedStatuses=${droppedStatuses}`;
+  const query = new URLSearchParams({
+    email: account.email,
+    count: String(count),
+    droppedStatuses: String(droppedStatuses),
+    finishedStatuses: String(finishedStatuses),
+  }).toString();
   const response = await context.post(`${DB_CONTROL_URL}${SEED_LIBRARY_PATH}?${query}`);
   expect(response.ok()).toBe(true);
   await context.dispose();

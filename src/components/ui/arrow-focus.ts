@@ -4,6 +4,16 @@ import type { KeyboardEvent } from "react";
 export const OPTION_PROPS = { "data-option": "" } as const;
 export const OPTION_SELECTOR = "[data-option]";
 
+/** Una opción que desaparece al tocarla le pasa el foco a la de al lado o, si era la única, al buscador. */
+export function passFocusOn(option: HTMLElement): void {
+  const siblings = [option.nextElementSibling, option.previousElementSibling];
+  const next = siblings.find((sibling) => sibling?.matches(OPTION_SELECTOR)) ?? option.parentElement?.querySelector("input");
+
+  if (next instanceof HTMLElement) {
+    next.focus();
+  }
+}
+
 const STEPS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
 
 function isNumberField(target: EventTarget): boolean {

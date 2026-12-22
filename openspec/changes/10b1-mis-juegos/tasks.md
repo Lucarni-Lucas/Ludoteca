@@ -132,7 +132,7 @@ Los grupos 8 a 14 son los cambios que el usuario pidió el 22 de diciembre de 20
 
 ## 9. Un solo renglón de estados
 
-- [ ] 9.1 `fitInTwoSides` y `useFittingItems` con dos lados, «y N más» con su menú, y «Más estados» marcado cuando deja afuera un elegido (§4). Se borra el paso a dos renglones.
+- [x] 9.1 `fitInTwoSides` y `useFittingItems` con dos lados, «y N más» con su menú, y «Más estados» marcado cuando deja afuera un elegido (§4). Se borra el paso a dos renglones.
   - Tests que cambian: los de §11 en `fit-in-row.test.ts`.
   - Tests nuevos: del reparto (entra todo; un lado no usa su mitad; los dos llenos; lo que sobra lo usa el otro; los elegidos primero); en componentes, «Sacar uno de «y N más»», el último cierra el menú y deja el foco en el renglón, y «Más estados» marcado con su estado elegido; en e2e, «Muchos elegidos en el grupo abierto», «Muchos elegidos en otro grupo» y «Los dos lados llenos».
   - Verificar: `npx vitest related src/components/library/StatusFilters.tsx src/hooks/use-fitting-items.ts --run` y `npx playwright test tests/e2e/library-filters.spec.ts`.

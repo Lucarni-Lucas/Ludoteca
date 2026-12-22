@@ -352,6 +352,100 @@ test.describe("un renglón de estados", { tag: "@desktop" }, () => {
   });
 });
 
+test.describe("los elegidos que no entran en el renglón", { tag: "@desktop" }, () => {
+  const STATUSES_PER_GROUP = 20;
+  const CHOSEN = 12;
+  const FINISHED = es("status.groups.finished");
+  const MORE_STATUSES = es("filters.moreStatuses");
+
+  /** Elige los estados propios `1` a `count` del grupo `name`, y después abre `open`. */
+  async function openWithChosen(page: Page, name: string, count: number, open: string): Promise<void> {
+    await page.goto("/library");
+    await statusGroup(page, name).click();
+    const row = statusRow(page, name);
+
+    for (let number = 1; number <= count; number += 1) {
+      const status = row.getByRole("button", { name: new RegExp(`propio ${String(number).padStart(2, "0")}`) });
+
+      if ((await status.count()) === 0) {
+        await row.getByRole("button", { name: MORE_STATUSES }).click();
+        const menu = page.getByRole("dialog", { name: es("filters.moreStatusesOf", { group: name }) });
+        await menu.getByRole("button", { name: new RegExp(`propio ${String(number).padStart(2, "0")}`) }).click();
+        await expect(menu).toBeHidden();
+      } else {
+        await status.click();
+      }
+    }
+
+    if (open !== name) {
+      await statusGroup(page, open).click();
+    }
+  }
+
+  function andMore(page: Page): Locator {
+    return page.getByRole("button", { name: /^y \d+ más$/ });
+  }
+
+  /** Todo lo que se ve del renglón está a la misma altura. */
+  async function expectOneRow(row: Locator): Promise<void> {
+    const boxes = await Promise.all((await row.getByRole("button").all()).map((button) => button.boundingBox()));
+    expect(new Set(boxes.map((box) => box?.y)).size).toBe(1);
+  }
+
+  test.beforeEach(async ({ page }) => {
+    const account = await signInAsNewAccount(page);
+    await seedLibrary(page, account, 2 * STATUSES_PER_GROUP, {
+      droppedStatuses: STATUSES_PER_GROUP,
+      finishedStatuses: STATUSES_PER_GROUP,
+    });
+  });
+
+  test("Muchos elegidos en el grupo abierto", async ({ page }) => {
+    await openWithChosen(page, DROPPED, CHOSEN, DROPPED);
+
+    const row = statusRow(page, DROPPED);
+    const shown = await row.getByRole("button", { name: /propio/, pressed: true }).count();
+    const more = row.getByRole("button", { name: MORE_STATUSES });
+    expect(shown).toBeGreaterThan(0);
+    expect(shown).toBeLessThan(CHOSEN);
+    await expect(more).toHaveAttribute("data-active", "true");
+    await expectOneRow(row);
+    await more.click();
+    const menu = page.getByRole("dialog", { name: es("filters.moreStatusesOf", { group: DROPPED }) });
+    await expect(menu.getByRole("button", { pressed: true })).toHaveCount(CHOSEN - shown);
+    await expect(page.getByRole("article")).toHaveCount(CHOSEN);
+  });
+
+  test("Muchos elegidos en otro grupo", async ({ page }) => {
+    await openWithChosen(page, DROPPED, CHOSEN, IN_PROGRESS);
+
+    const row = statusRow(page, IN_PROGRESS);
+    const shown = await row.getByRole("button", { name: /^Quitar el filtro/ }).count();
+    expect(shown).toBeGreaterThan(0);
+    await expect(andMore(page)).toHaveText(es("filters.moreSelected", { count: CHOSEN - shown }));
+    await expectOneRow(row);
+    await andMore(page).click();
+    const menu = page.getByRole("dialog", { name: es("filters.moreSelectedLabel") });
+    await menu.getByRole("button").first().click();
+    await expect(menu.getByRole("button")).toHaveCount(CHOSEN - shown - 1);
+    await expect(page.getByRole("article")).toHaveCount(CHOSEN - 1);
+  });
+
+  test("Los dos lados llenos", async ({ page }) => {
+    await openWithChosen(page, DROPPED, CHOSEN, FINISHED);
+
+    const row = statusRow(page, FINISHED);
+    const [box, also] = await Promise.all([row.boundingBox(), row.getByText(es("filters.also"), { exact: true }).boundingBox()]);
+    await expect(row.getByRole("button", { name: MORE_STATUSES })).toBeVisible();
+    await expect(andMore(page)).toBeVisible();
+    await expectOneRow(row);
+    // Cada lado llega hasta cerca de la mitad: le puede faltar, como mucho, lo que mide el estado que no entró.
+    const middle = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+    expect(Math.abs((also?.x ?? 0) - middle)).toBeLessThan(170);
+    await expectNoHorizontalScroll(page, "Mis juegos con los dos lados llenos");
+  });
+});
+
 test("en una ventana de 1024 px entra todo, y lo que falta en la barra está en «Más filtros»", { tag: "@desktop" }, async ({ page }) => {
   await signInAsNewAccount(page);
   const gamePath = await addFromIgdb(page, "hades", "Hades");
