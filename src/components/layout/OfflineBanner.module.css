@@ -20,6 +20,6 @@
 .icon {
   display: inline-flex;
   flex: none;
-  margin-top: 1px;
+  margin-top: 0.0625rem;
   color: var(--warning);
 }

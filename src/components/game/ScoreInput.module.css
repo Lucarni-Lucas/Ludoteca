@@ -34,7 +34,7 @@
 
 .number {
   width: 100%;
-  max-width: 160px;
+  max-width: 10rem;
   /* Con alto automático, un input usa el interlineado normal de la fuente y queda más alto que el número. */
   height: var(--text-52);
   padding: 0;
@@ -144,7 +144,7 @@
   }
 
   .number {
-    width: 170px;
+    width: 10.625rem;
   }
 
   .label {

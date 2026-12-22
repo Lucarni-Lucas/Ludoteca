@@ -3,12 +3,13 @@
 import { type ToggleEvent, useEffect, useRef, useState } from "react";
 
 import { placePopover, type PopoverOptions } from "@/components/ui/popover-position";
+import { screenScale } from "@/components/ui/screen-scale";
 
 function placeNear(anchor: HTMLElement, popover: HTMLElement, options: PopoverOptions): void {
   const where = placePopover(
     anchor.getBoundingClientRect(),
     popover.getBoundingClientRect(),
-    { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
+    { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight, scale: screenScale() },
     options,
   );
 

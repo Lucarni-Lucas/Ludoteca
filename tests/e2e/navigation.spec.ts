@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { APP_NAME } from "../../src/shared/app-name.ts";
 import { expectNoHorizontalScroll, expectNoSpanish, switchToEnglish, translator } from "./support/i18n.ts";
@@ -15,6 +15,10 @@ const WIDE_BAR_MAX_HEIGHT_PX = 73;
 const MIN_PC_SECTION_HEIGHT_PX = 36;
 const MEDIUM_WINDOW = { width: 1100, height: 800 };
 const TABLET_WINDOW = { width: 900, height: 1200 };
+// Lo que queda de la pantalla para la página, con las barras del navegador y del sistema.
+const FULL_HD_WINDOW = { width: 1920, height: 912 };
+const ULTRAWIDE_WINDOW = { width: 3440, height: 1300 };
+const GAMES_ON_SCREEN = 14;
 
 const WIDE_SECTIONS = [
   { label: es("nav.sections.library"), heading: es("library.title") },
@@ -22,6 +26,79 @@ const WIDE_SECTIONS = [
   { label: es("nav.sections.import"), heading: es("import.title") },
   { label: es("nav.sections.subscriptions"), heading: es("subscriptions.title") },
 ];
+
+/** El botón de un filtro de Mis juegos, que en el diseño mide 36 px. */
+async function filterButtonHeight(page: Page): Promise<number> {
+  const box = await page.getByRole("button", { name: es("filters.names.store"), exact: true }).boundingBox();
+  return box?.height ?? 0;
+}
+
+/** Cuántas tarjetas de Mis juegos entran en la primera fila. */
+async function gridColumns(page: Page): Promise<number> {
+  const tops = await page.getByRole("article").evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().top));
+  return tops.filter((top) => top === tops[0]).length;
+}
+
+/** Qué parte del alto de la ventana ocupan el título y los filtros, arriba de los juegos. */
+async function shareAboveGames(page: Page): Promise<number> {
+  const firstCard = await page.getByRole("article").first().boundingBox();
+  return (firstCard?.y ?? 0) / (page.viewportSize()?.height ?? 1);
+}
+
+test.describe("el tamaño según la pantalla", { tag: "@desktop" }, () => {
+  test.beforeEach(async ({ page }) => {
+    const account = await signInAsNewAccount(page);
+    await seedLibrary(page, account, GAMES_ON_SCREEN);
+  });
+
+  test("Notebook de 1440 px", async ({ page }) => {
+    const height = await filterButtonHeight(page);
+
+    expect(height).toBe(36);
+  });
+
+  test("Monitor de 1920 px", async ({ page }) => {
+    const columns = await gridColumns(page);
+
+    await page.setViewportSize(FULL_HD_WINDOW);
+
+    await expect.poll(() => filterButtonHeight(page)).toBeCloseTo(45, 1);
+    expect(columns).toBe(6);
+    expect(await gridColumns(page)).toBe(columns);
+  });
+
+  test("Monitor ultraancho", async ({ page }) => {
+    await page.setViewportSize(FULL_HD_WINDOW);
+    await expect.poll(() => filterButtonHeight(page)).toBeCloseTo(45, 1);
+    const fullHdShare = await shareAboveGames(page);
+
+    await page.setViewportSize(ULTRAWIDE_WINDOW);
+
+    // 2,2 % del alto, y no 1,0417 % del ancho: 28,6 px de letra en vez de 35,8.
+    await expect.poll(() => filterButtonHeight(page)).toBeCloseTo((36 * 28.6) / 16, 0);
+    expect(await shareAboveGames(page)).toBeLessThanOrEqual(fullHdShare + 0.01);
+    await expectNoHorizontalScroll(page, "Mis juegos en un monitor ultraancho");
+  });
+
+  // Con zoom, el navegador le da a la página una ventana más chica y agranda cada píxel.
+  [1.5, 2].forEach((zoom) => {
+    test(`Zoom del navegador: ${zoom * 100} %`, async ({ page }) => {
+      await page.setViewportSize({
+        width: Math.round(FULL_HD_WINDOW.width / zoom),
+        height: Math.round(FULL_HD_WINDOW.height / zoom),
+      });
+
+      const title = await page.getByRole("heading", { level: 1 }).evaluate((h1) => Number.parseFloat(getComputedStyle(h1).fontSize));
+      expect(title * zoom).toBeGreaterThan(55);
+
+      for (const path of ["/library", "/add", "/check", "/import", "/subscriptions", "/stores", "/settings/statuses"]) {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await expectNoHorizontalScroll(page, `${path} con zoom de ${zoom * 100} %`);
+      }
+    });
+  });
+});
 
 test.describe("navegación", () => {
   test("Encabezado en la PC", { tag: "@desktop" }, async ({ page }) => {

@@ -2,6 +2,7 @@
 
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 
+import { iconSize } from "@/components/ui/icon-size";
 import styles from "./BookmarkletLink.module.css";
 
 type BookmarkletLinkProps = Readonly<{
@@ -33,7 +34,7 @@ export function BookmarkletLink({ code, label, dragHint }: BookmarkletLinkProps)
     <>
       {/* Con «#» ya es un link nativo, con foco y teclado, antes de que el efecto ponga el marcador (`05` §19). */}
       <a ref={link} href="#" className={styles.bookmarklet} draggable onClick={onClick}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg {...iconSize(16)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6 3h12v18l-6-4-6 4z" />
         </svg>
         {label}

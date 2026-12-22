@@ -1,24 +1,24 @@
 /* sistema/componentes/GameRow (celu) y GameCard (PC), sobre un solo DOM. */
 .item {
-  --row-title: 20px;
-  --row-status: 22px;
+  --row-title: 1.25rem;
+  --row-status: 1.375rem;
   /* También la usan los botones del renglón, para llegar a 44 px sin sumar alto. */
-  --row-copies: 22px;
+  --row-copies: 1.375rem;
   --text-height: calc(var(--row-title) + var(--row-status) + var(--row-copies) + 2 * var(--space-6));
   --item-bleed: var(--space-12);
-  --check-room: 0px;
+  --check-room: 0rem;
 
   position: relative;
   /* `content-visibility` recorta lo que sale de la tarjeta: el relleno deja entrar lo que asoma, y el margen lo compensa. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 105px;
+  contain-intrinsic-size: auto 6.5625rem;
   min-width: 0;
   margin-inline: calc(-1 * var(--item-bleed));
   padding-inline: var(--item-bleed);
 }
 
 .item[data-selecting] {
-  --check-room: calc(24px + var(--space-12));
+  --check-room: calc(1.5rem + var(--space-12));
 }
 
 .card {
@@ -40,7 +40,7 @@
 
 /* Celu-Seleccion.html: la casilla, a la izquierda de la portada. */
 .check {
-  --option-mark-size: 24px;
+  --option-mark-size: 1.5rem;
 
   flex: none;
   display: flex;
@@ -148,7 +148,7 @@
 /* sistema/componentes/Mark: sin color, porque el color es de los estados. */
 .mark {
   flex: none;
-  padding: 1px var(--space-6);
+  padding: 0.0625rem var(--space-6);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-mark);
   color: var(--text-muted);
@@ -165,14 +165,14 @@
 
 @media (min-width: 1024px) {
   .item {
-    --row-title: 22px;
-    --row-status: 24px;
-    --row-copies: 24px;
+    --row-title: 1.375rem;
+    --row-status: 1.5rem;
+    --row-copies: 1.5rem;
 
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
-    contain-intrinsic-size: auto 340px;
+    contain-intrinsic-size: auto 21.25rem;
     margin-block: calc(-1 * var(--item-bleed));
     padding-block: var(--item-bleed);
   }
@@ -199,7 +199,7 @@
 
   /* PC-Seleccion.html: la casilla sobre la portada, y el marco a 3 px de ella. */
   .check {
-    --option-mark-size: 28px;
+    --option-mark-size: 1.75rem;
     --check-rest-border: var(--on-cover);
     --check-rest-bg: var(--cover-check-bg);
 

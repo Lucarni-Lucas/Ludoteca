@@ -60,9 +60,9 @@
 /* La «L» que une el renglón con los grupos. */
 .connector {
   flex: none;
-  width: 14px;
-  height: 18px;
-  margin: calc(-1 * var(--space-12)) var(--space-4) 0 18px;
+  width: 0.875rem;
+  height: 1.125rem;
+  margin: calc(-1 * var(--space-12)) var(--space-4) 0 1.125rem;
   border-bottom: 2px solid var(--border-strong);
   border-left: 2px solid var(--border-strong);
   border-bottom-left-radius: var(--radius-sm);
@@ -71,7 +71,7 @@
 .divider {
   flex: none;
   width: 1px;
-  height: 20px;
+  height: 1.25rem;
   margin: 0 var(--space-4);
   background: var(--border-strong);
 }

@@ -139,10 +139,10 @@ Los grupos 8 a 14 son los cambios que el usuario pidió el 22 de diciembre de 20
 
 ## 10. El tamaño según la pantalla
 
-- [ ] 10.1 Los tokens, los módulos y los dibujos en `rem`, y el tamaño de `html` (§13). Hasta 1536 px nada cambia a la vista.
+- [x] 10.1 Los tokens, los módulos y los dibujos en `rem`, y el tamaño de `html` (§13). Hasta 1536 px nada cambia a la vista.
   - Tests nuevos: ningún CSS de `src/` con medidas en px que no sean las excepciones de §13; `iconSize`.
   - Verificar: toda la suite de Vitest, y comparar píxel por píxel cada pantalla antes y después en 390 y 1440 px.
-- [ ] 10.2 Lo que JavaScript calcula en px: menús, ventanitas, renglones que miden y barra fija.
+- [x] 10.2 Lo que JavaScript calcula en px: menús, ventanitas, renglones que miden y barra fija.
   - Tests nuevos: los márgenes de `placePopover` con otro tamaño, y en e2e «Notebook de 1440 px», «Monitor de 1920 px», «Monitor ultraancho» y «Zoom del navegador».
   - Verificar: todas las pantallas en 1440, 1920, 2560 y 3440 × 1440, y con zoom de 150 % y 200 %.
 

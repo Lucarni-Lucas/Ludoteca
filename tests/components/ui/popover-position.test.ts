@@ -109,4 +109,14 @@ describe("placePopover de un menú", () => {
     expect(withRoom.top).toBe(500 - 8 - MENU.height);
     expect(withoutRoom.top).toBe(287 + 36 + 8);
   });
+
+  it("en una pantalla más grande, la separación y los márgenes crecen igual que lo demás", () => {
+    const screen = { width: 1920, height: 1000, scale: 1.25 };
+
+    const below = placePopover(button(100, 60), MENU, screen, OPTIONS);
+    const cornered = placePopover(button(0, 60), { width: 1900, height: 200 }, screen, OPTIONS);
+
+    expect(below.top).toBe(287 + 36 + 8 * 1.25);
+    expect(cornered.left).toBe(SCREEN_MARGIN * 1.25);
+  });
 });

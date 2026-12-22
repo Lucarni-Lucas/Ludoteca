@@ -17,7 +17,6 @@ import styles from "./LibraryLoading.module.css";
 /** Dos filas de la grilla en la PC, y más que el alto de la pantalla en el celu. */
 const PLACEHOLDER_COUNT = 12;
 const PLACEHOLDERS = Array.from({ length: PLACEHOLDER_COUNT }, (_, index) => index);
-const TUKI_SIZE = 72;
 
 const NO_COUNTS = countLibraryOptions([], NO_FILTERS.hidden);
 const GROUPS = STATUS_GROUPS.map((group) => ({ group, statuses: [] }));
@@ -69,7 +68,7 @@ export function LibraryLoading() {
     >
       <div aria-busy="true">
         <p role="status" className={styles.tip}>
-          <SleepingTuki size={TUKI_SIZE} />
+          <SleepingTuki />
           <span className={styles.spinner} aria-hidden="true" />
           {t("tip")}
         </p>

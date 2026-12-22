@@ -55,8 +55,8 @@
 
 .radio[data-checked="true"]::after {
   content: "";
-  width: 8px;
-  height: 8px;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: var(--radius-pill);
   background: var(--on-check);
 }

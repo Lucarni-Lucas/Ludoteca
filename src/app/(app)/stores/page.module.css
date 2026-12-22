@@ -43,7 +43,7 @@
   }
 
   .groups {
-    flex: 999 1 620px;
+    flex: 999 1 38.75rem;
     display: flex;
     flex-direction: column;
     gap: var(--space-28);
@@ -55,7 +55,7 @@
   }
 
   .aside {
-    flex: 1 1 320px;
+    flex: 1 1 20rem;
     order: 0;
   }
 }

@@ -9,7 +9,7 @@
   align-items: center;
   gap: var(--space-10);
   width: max-content;
-  max-width: min(640px, calc(100vw - 2 * var(--space-16)));
+  max-width: min(40rem, calc(100vw - 2 * var(--space-16)));
   box-sizing: border-box;
   padding: var(--space-12) var(--space-16);
   border-radius: var(--radius-field-search);

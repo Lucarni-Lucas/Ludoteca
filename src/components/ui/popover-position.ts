@@ -3,11 +3,16 @@ export type ScreenBox = Readonly<{ top: number; left: number; width: number; hei
 
 export type PopoverSize = Readonly<{ width: number; height: number }>;
 
-export type ScreenSize = Readonly<{ width: number; height: number }>;
+export type ScreenSize = Readonly<{
+  width: number;
+  height: number;
+  /** Cuántas veces más grande que en el diseño se ve todo (`screen-scale.ts`). */
+  scale?: number;
+}>;
 
 export type PopoverPlace = Readonly<{ top: number; left: number }>;
 
-/** La distancia entre el ícono y la ventanita. */
+/** La distancia entre el ícono y la ventanita. Las tres medidas son las del diseño: crecen con la pantalla. */
 export const POPOVER_GAP = 6;
 
 /** Lo mínimo que la ventanita deja libre hasta el borde de la pantalla. */
@@ -23,6 +28,11 @@ export type PopoverOptions = Readonly<{
   /** De qué lado va si entra en los dos. */
   side?: "below" | "above";
 }>;
+
+/** Lo que mide en esta pantalla una medida del diseño. */
+function scaled(size: number, { scale = 1 }: ScreenSize): number {
+  return size * scale;
+}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), Math.max(min, max));
@@ -41,18 +51,19 @@ function goesAbove(height: number, roomAbove: number, roomBelow: number, side: "
 }
 
 function topOf(anchor: ScreenBox, popover: PopoverSize, screen: ScreenSize, gap: number, side: "below" | "above"): number {
+  const margin = scaled(SCREEN_MARGIN, screen);
   const below = anchor.top + anchor.height + gap;
   const above = anchor.top - gap - popover.height;
-  const roomBelow = screen.height - SCREEN_MARGIN - below;
-  const roomAbove = anchor.top - gap - SCREEN_MARGIN;
-  const lowest = screen.height - SCREEN_MARGIN - popover.height;
+  const roomBelow = screen.height - margin - below;
+  const roomAbove = anchor.top - gap - margin;
+  const lowest = screen.height - margin - popover.height;
 
   if (goesAbove(popover.height, roomAbove, roomBelow, side)) {
-    return clamp(above, SCREEN_MARGIN, lowest);
+    return clamp(above, margin, lowest);
   }
 
   // Si entra abajo no se ajusta: al desplazar la página se va con su ícono.
-  return popover.height <= roomBelow ? below : clamp(below, SCREEN_MARGIN, lowest);
+  return popover.height <= roomBelow ? below : clamp(below, margin, lowest);
 }
 
 function endLeft(anchor: ScreenBox, popover: PopoverSize): number {
@@ -61,7 +72,7 @@ function endLeft(anchor: ScreenBox, popover: PopoverSize): number {
 
 /** Al borde izquierdo del botón; si así se sale de la página, al derecho. */
 function edgeLeft(anchor: ScreenBox, popover: PopoverSize, screen: ScreenSize): number {
-  const fits = anchor.left + popover.width <= screen.width - EDGE_MARGIN;
+  const fits = anchor.left + popover.width <= screen.width - scaled(EDGE_MARGIN, screen);
   return fits ? anchor.left : endLeft(anchor, popover);
 }
 
@@ -90,10 +101,11 @@ export function placePopover(
   screen: ScreenSize,
   { gap = POPOVER_GAP, align, side = "below" }: PopoverOptions = {},
 ): PopoverPlace {
+  const margin = scaled(SCREEN_MARGIN, screen);
   const left = leftOf(anchor, popover, screen, align);
 
   return {
-    top: topOf(anchor, popover, screen, gap, side),
-    left: clamp(left, SCREEN_MARGIN, screen.width - SCREEN_MARGIN - popover.width),
+    top: topOf(anchor, popover, screen, scaled(gap, screen), side),
+    left: clamp(left, margin, screen.width - margin - popover.width),
   };
 }

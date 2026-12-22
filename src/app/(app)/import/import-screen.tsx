@@ -14,6 +14,7 @@ import { useStatusText } from "@/components/status/status-text";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import controls from "@/components/ui/controls.module.css";
 import { Toast } from "@/components/ui/Toast";
+import { iconSize } from "@/components/ui/icon-size";
 import { useImportMatching } from "@/hooks/use-import-matching";
 import { useImportReview } from "@/hooks/use-import-review";
 import { useToast } from "@/hooks/use-toast";
@@ -112,7 +113,7 @@ export function ImportScreen({ initial, expired, statuses, focusSource }: Import
 
       {expired ? (
         <p role="status" className={styles.expired}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg {...iconSize(18)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7v5l3 2" />
           </svg>
@@ -151,7 +152,7 @@ export function ImportScreen({ initial, expired, statuses, focusSource }: Import
               {t("import.review.title")}
             </h2>
             <button type="button" className={controls.secondary} disabled={review.busy !== null} onClick={() => setRestartOpen(true)}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg {...iconSize(16)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
                 <path d="M3 3v5h5" />
               </svg>

@@ -18,7 +18,7 @@ export default defineConfig({
           // Cada test de persistencia levanta su propio Postgres en memoria.
           hookTimeout: 30_000,
           include: [
-            "tests/{adapter,app,config,model,persistence,security,service,shared}/**/*.test.{ts,tsx}",
+            "tests/{adapter,app,config,model,persistence,security,service,shared,styles}/**/*.test.{ts,tsx}",
             "tests/i18n/**/*.test.ts",
           ],
         },

@@ -62,8 +62,8 @@
 
 @media (min-width: 1024px) {
   .wrapper {
-    flex: 1 1 240px;
-    max-width: 300px;
+    flex: 1 1 15rem;
+    max-width: 18.75rem;
     gap: var(--space-10);
   }
 
@@ -75,7 +75,7 @@
 
   .item {
     gap: var(--space-10);
-    min-height: 52px;
+    min-height: 3.25rem;
     padding: var(--space-6) var(--space-12);
     border: 0;
     border-radius: var(--radius-sm);

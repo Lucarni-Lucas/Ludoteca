@@ -9,6 +9,7 @@ import { keptCopies } from "@/model/import/copies";
 import type { ImportCandidate } from "@/model/import/import-entry";
 import { canGoBack, isQuestionGroup, type ReviewChoice, type ReviewGame, type StatusRef } from "@/model/import/review";
 import { EndlessConfirm } from "@/components/status/EndlessConfirm";
+import { iconSize } from "@/components/ui/icon-size";
 import { endlessChangeOf } from "@/model/status/status";
 
 import { useImportText } from "./import-text";
@@ -43,7 +44,7 @@ function Check({ checked }: Readonly<{ checked: boolean }>) {
   return (
     <span className={checked ? `${styles.box} ${styles.boxChecked}` : styles.box}>
       {checked ? (
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg {...iconSize(12)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="m5 12 5 5 9-10" />
         </svg>
       ) : null}
@@ -386,7 +387,7 @@ function QuestionRow(props: RowProps) {
 function NonGameCover() {
   return (
     <span aria-hidden="true" className={styles.nonGameCover}>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg {...iconSize(18)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="9" />
         <path d="m5.6 5.6 12.8 12.8" />
       </svg>

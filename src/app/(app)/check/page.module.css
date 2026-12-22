@@ -170,7 +170,7 @@
   }
 
   .results {
-    flex: 999 1 560px;
+    flex: 999 1 35rem;
     gap: var(--space-16);
   }
 
@@ -184,7 +184,7 @@
 
   .aside,
   .aside[data-searching="true"] {
-    flex: 1 1 260px;
+    flex: 1 1 16.25rem;
     display: flex;
     flex-direction: column;
   }

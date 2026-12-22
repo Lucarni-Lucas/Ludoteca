@@ -21,3 +21,9 @@
   cursor: pointer;
   font-size: var(--text-14);
 }
+
+/* Los 13 px que mide por defecto en los navegadores, para que crezca con la pantalla. */
+.option input {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}

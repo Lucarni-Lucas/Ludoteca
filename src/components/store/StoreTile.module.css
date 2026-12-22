@@ -25,8 +25,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: var(--radius-sm);
   background: var(--color-surface-raised);
   font: 500 var(--text-11) / 1 var(--font-mono);
@@ -53,8 +53,8 @@
 
 .dot {
   flex: none;
-  width: 7px;
-  height: 7px;
+  width: 0.4375rem;
+  height: 0.4375rem;
   border-radius: var(--radius-pill);
   background: var(--color-accent);
 }

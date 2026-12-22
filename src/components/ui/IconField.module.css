@@ -19,7 +19,7 @@
   min-width: 0;
   height: var(--field-height);
   /* El dibujo, de 18 px, y 8 px de aire. */
-  padding: 0 var(--space-12) 0 calc(var(--space-14) + 18px + var(--space-8));
+  padding: 0 var(--space-12) 0 calc(var(--space-14) + 1.125rem + var(--space-8));
   border: 1px solid var(--field-border);
   border-radius: var(--radius-sm);
   background: var(--bg);

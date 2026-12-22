@@ -125,9 +125,9 @@
   .title {
     display: block;
     /* Se achica hasta 140 px antes de bajar de renglón: es lo que deja una ventana de 1024. */
-    flex: 1 0 140px;
-    width: 140px;
-    max-width: 240px;
+    flex: 1 0 8.75rem;
+    width: 8.75rem;
+    max-width: 15rem;
   }
 
   .select {

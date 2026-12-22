@@ -15,16 +15,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: var(--radius-option-mark);
   background: var(--warning-bg);
   color: var(--warning);
 }
 
 .icon svg {
-  width: 16px;
-  height: 16px;
+  width: 1rem;
+  height: 1rem;
 }
 
 .summary {
@@ -113,8 +113,8 @@
 }
 
 .cover {
-  --cover-small-width: 44px;
-  --cover-small-height: 59px;
+  --cover-small-width: 2.75rem;
+  --cover-small-height: 3.6875rem;
 
   grid-row: span 2;
 }
@@ -183,14 +183,14 @@
   }
 
   .icon {
-    width: 36px;
-    height: 36px;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: var(--radius-sm);
   }
 
   .icon svg {
-    width: 20px;
-    height: 20px;
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
   .summary {

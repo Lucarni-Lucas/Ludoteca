@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import controls from "@/components/ui/controls.module.css";
+import { iconSize } from "@/components/ui/icon-size";
 import type { MissingCopy, SteamCardView, SyncNotices } from "@/model/store/steam-sync";
 import type { SteamSyncFailure } from "@/model/store/store-connection";
 import type { StoreCard } from "@/model/store/stores-overview";
@@ -24,7 +25,7 @@ type SteamTileProps = Readonly<{
 
 function SyncIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg {...iconSize(16)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M20 11a8 8 0 0 0-14.9-3.9L4 8" />
       <path d="M4 4v4h4" />
       <path d="M4 13a8 8 0 0 0 14.9 3.9L20 16" />

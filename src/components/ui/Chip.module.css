@@ -21,7 +21,7 @@
 .chip::after {
   content: "";
   position: absolute;
-  inset: calc((var(--chip-height) - var(--touch-target)) / 2 - 1px) -5px;
+  inset: calc((var(--chip-height) - var(--touch-target)) / 2 - 1px) -0.3125rem;
 }
 
 .small {
@@ -56,8 +56,8 @@
 
 .dot {
   flex: none;
-  width: 8px;
-  height: 8px;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: var(--radius-pill);
   background: var(--dot-color);
 }
