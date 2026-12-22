@@ -386,7 +386,11 @@ No se agregan al CI tests que midan milisegundos.
 
 ### §16. La primera visita sin service worker
 
-En algunas primeras visitas, el service worker queda activo pero la página no pasa a usarlo hasta la próxima navegación. La causa y el arreglo se completan al encontrarla (tarea 13). Si el arreglo es grande o cambia cómo funciona la PWA, pasa a `10b2`.
+**La causa.** Serwist toma las páginas abiertas una sola vez, en el instante en que el service worker se activa (`clients.claim()`). En la primera visita eso cae mientras se carga la página siguiente al ingreso: se pidió antes de que hubiera service worker y todavía no terminó de abrirse, así que queda afuera. Nadie la vuelve a tomar hasta la próxima carga completa, y pasar de una pantalla a otra dentro de la app no lo es. Mientras tanto no se guarda la copia para usar sin conexión.
+
+Ya pasaba en `main`: 7 de 18 primeras visitas, contra 6 de 18 en esta etapa. En las 13, el service worker figuraba activo cuando la página arrancó, y pedirle que la tomara alcanzó.
+
+**El arreglo.** Al abrirse, si la página no tiene service worker, espera a que haya uno activo y le manda un mensaje; `sw.ts` contesta con otro `clients.claim()`. Tomarla dispara el `controllerchange` que ya se escuchaba, y con él la primera copia. No cambia qué se guarda, ni cuándo se actualiza, ni qué se ve. Con el arreglo, 34 de 34 primeras visitas quedaron con service worker.
 
 ## Risks / Trade-offs
 

@@ -39,6 +39,7 @@ Ninguna.
 - `puntaje`: con la etiqueta prendida, la tarjeta dice «9.8 · Excelente», sin «/10».
 - `importacion`: el texto del acceso con la biblioteca vacía.
 - `catalogo`: la tarjeta de un juego recién agregado sin copias dice «Sin copias», y no «Sin comprar».
+- `pwa`: la copia para usar sin conexión se guarda también cuando la primera visita coincide con la activación del service worker.
 
 ## Fuera de alcance
 

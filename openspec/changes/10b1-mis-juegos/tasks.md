@@ -163,7 +163,7 @@ Los grupos 8 a 14 son los cambios que el usuario pidió el 22 de diciembre de 20
 
 ## 13. La primera visita sin service worker
 
-- [ ] 13.1 Encontrar la causa y contarla (§16). Si el arreglo es chico, hacerlo en su propio commit; si no, pasa a `10b2`.
+- [x] 13.1 Encontrar la causa y contarla (§16). Si el arreglo es chico, hacerlo en su propio commit; si no, pasa a `10b2`.
   - Verificar: unas 30 primeras visitas sin ninguna que quede sin service worker, y `npx playwright test tests/e2e/pwa.spec.ts`.
 
 ## 14. Cierre de lo que se suma

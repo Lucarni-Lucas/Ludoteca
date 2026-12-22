@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { isServiceWorkerControlled, isStandaloneDisplay } from "@/device/display-mode";
 import { createOfflineStore, type OfflineStore } from "@/device/offline-store";
 import { requestPersistentStorage } from "@/device/persistent-storage";
+import { requestServiceWorkerControl } from "@/device/service-worker";
 import type { OfflineSnapshot } from "@/model/device/snapshot";
 import type { ActionResult } from "@/shared/action-result";
 import { logger } from "@/shared/logger";
@@ -24,6 +25,7 @@ export type OfflineSnapshotDeps = Readonly<{
   store: OfflineStore;
   fetchSnapshot: () => Promise<ActionResult<OfflineSnapshot>>;
   isControlled: () => boolean;
+  requestControl: () => Promise<void>;
   isStandalone: () => boolean;
   requestPersistent: () => Promise<void>;
 }>;
@@ -38,6 +40,7 @@ function defaultDeps(): OfflineSnapshotDeps {
     store: createOfflineStore(),
     fetchSnapshot: fetchOfflineSnapshot,
     isControlled: isServiceWorkerControlled,
+    requestControl: () => requestServiceWorkerControl(),
     isStandalone: isStandaloneDisplay,
     requestPersistent: requestPersistentStorage,
   };
@@ -147,6 +150,10 @@ export function useOfflineSnapshot(overrides: Partial<OfflineSnapshotDeps> = {})
     current.schedule();
     window.addEventListener("online", current.schedule);
     navigator.serviceWorker?.addEventListener("controllerchange", onControllerChange);
+    // Con «controllerchange» ya escuchado: si la página quedó afuera, tomarla es lo que dispara la primera copia.
+    deps
+      .requestControl()
+      .catch((error: unknown) => logger.info("La página quedó sin service worker", { error }));
     const stopListening = onActionSaved(current.schedule);
 
     return () => {

@@ -70,6 +70,24 @@ describe("useOfflineSnapshot", () => {
     expect(options.store.readSnapshot).not.toHaveBeenCalled();
   });
 
+  it("si la página quedó sin service worker, pide que la tome", () => {
+    const options = deps({ isControlled: () => false, requestControl: vi.fn(() => Promise.resolve()) });
+
+    renderHook(() => useOfflineSnapshot(options));
+
+    expect(options.requestControl).toHaveBeenCalledOnce();
+  });
+
+  it("si el service worker no contesta, lo anota en el logger y la pantalla sigue", async () => {
+    const error = new Error("sin registro");
+    const options = deps({ isControlled: () => false, requestControl: () => Promise.reject(error) });
+    renderHook(() => useOfflineSnapshot(options));
+
+    await act(() => vi.advanceTimersByTimeAsync(0));
+
+    expect(logger.info).toHaveBeenCalledWith("La página quedó sin service worker", { error });
+  });
+
   it("descarga y guarda la copia al montar", async () => {
     const options = deps();
     const { result } = renderHook(() => useOfflineSnapshot(options));
