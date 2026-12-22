@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { addCopy, openManualForm } from "./support/library.ts";
+import { addCopy, closeFilter, openFilter, openManualForm } from "./support/library.ts";
 import { signInAsNewAccount } from "./support/session.ts";
 
 // design.md §18: el círculo del «?» queda pegado al término y centrado en altura con él.
@@ -79,9 +79,10 @@ test.describe("«?» pegado a su término", () => {
     await page.keyboard.press("Escape");
 
     await page.goto("/library");
-    if ((page.viewportSize()?.width ?? 0) < 1024) {
-      await page.getByRole("button", { name: "Filtros" }).click();
-    }
-    await expectAttached(page, "los filtros", 4);
+    const kind = await openFilter(page, "kind");
+    await expectAttached(page, "«Cómo lo tenés»", 3);
+    await closeFilter(page, kind);
+    await openFilter(page, "more");
+    await expectAttached(page, "«Más filtros»", 2);
   });
 });

@@ -38,7 +38,9 @@ export function useLibraryFilters(initialSearch: string) {
 
   const setFilters = useCallback(
     (changes: Partial<LibraryFilters>) => {
-      writeView({ ...view, filters: { ...view.filters, ...changes } });
+      // La hoja del celu elige estados sin abrir ningún grupo: el que hubiera quedado abierto ya no vale.
+      const openGroup = changes.statusIds || changes.groups ? undefined : view.openGroup;
+      writeView({ ...view, filters: { ...view.filters, ...changes }, openGroup });
     },
     [view],
   );

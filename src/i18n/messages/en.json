@@ -313,14 +313,49 @@
     "weekdayDayMonth": "{weekday}, {month} {day}"
   },
   "filters": {
-    "duration": "Estimated length",
-    "durationSource": "IGDB or yours",
+    "questions": {
+      "status": "What status is it in?",
+      "store": "Where do you have it?",
+      "kind": "How do you have it?",
+      "duration": "How long is it?",
+      "played": "How much have you played?",
+      "score": "What score did you give it?"
+    },
+    "names": {
+      "store": "Store",
+      "kind": "How you have it",
+      "duration": "Length",
+      "played": "Hours played",
+      "score": "Score",
+      "tags": "Tags",
+      "more": "More filters"
+    },
+    "active": {
+      "one": "{name}: {value}",
+      "many": "{name} · {count}"
+    },
+    "range": {
+      "hours": {
+        "between": "{min}–{max} h",
+        "from": "{min} h or more",
+        "upTo": "up to {max} h",
+        "exact": "{max} h"
+      },
+      "score": {
+        "between": "{min}–{max}",
+        "from": "{min} or more",
+        "upTo": "up to {max}",
+        "exact": "{max}"
+      }
+    },
+    "find": {
+      "status": "Find a status",
+      "store": "Find a store",
+      "tag": "Find a tag",
+      "nothing": "Nothing with that name."
+    },
     "noTop": "no limit",
-    "endlessHint": "“Endless” games have no length and are left out of this filter.",
-    "played": "Hours you played",
-    "score": "Your score",
-    "store": "Store",
-    "kind": "How you have it",
+    "endlessHint": "Endless games have no length, so they’re left out.",
     "lost": "I no longer have it",
     "from": "From",
     "to": "To",
@@ -335,6 +370,13 @@
       "from2to20": "2–20 h",
       "over20": "20 h +"
     },
+    "statusGroups": "Status group",
+    "statusesOf": "Statuses in “{group}”",
+    "wholeGroup": "All “{group}”",
+    "moreStatuses": "More statuses",
+    "moreStatusesOf": "More statuses in “{group}”",
+    "also": "Also",
+    "remove": "Remove the {name} filter",
     "all": "All",
     "title": "Filters",
     "clear": "Clear",
@@ -349,8 +391,7 @@
       "title": "Marks",
       "endless": "Endless",
       "hundred_percent": "100%"
-    },
-    "tags": "Tags"
+    }
   },
   "status": {
     "groups": {
@@ -431,16 +472,24 @@
     "summary": "{games, plural, one {# game} other {# games}} in {stores, plural, one {# store} other {# stores}} · {wishlist} in “{wishlistStatus}” · {lost} you no longer have",
     "sort": {
       "label": "Sort by",
+      "button": "Sort by: {option}",
       "options": {
         "recent": "Recently added",
         "score": "My score",
         "played": "Hours played",
         "duration": "Estimated length",
         "title": "Title (A–Z)"
+      },
+      "short": {
+        "recent": "Recent",
+        "score": "Score",
+        "played": "Hours",
+        "duration": "Length",
+        "title": "Title"
       }
     },
-    "search": "Search by title",
-    "searchPlaceholder": "Search by title…",
+    "search": "Filter by title",
+    "searchPlaceholder": "Filter by title…",
     "select": "Select",
     "selection": {
       "label": "Selection",
@@ -456,8 +505,9 @@
     "duplicates": {
       "label": "Duplicate games",
       "summary": "{count, plural, one {# game is in your library twice} other {# games are in your library twice}}",
+      "short": "{count, plural, one {# duplicate game} other {# duplicate games}}",
+      "hint": "You have more than one copy of these games. If that’s on purpose, choose “Stop warning”.",
       "showList": "See which",
-      "hideList": "Hide the list",
       "copies": "Copies of {title}",
       "view": "See the game",
       "viewLabel": "See the game {title}",

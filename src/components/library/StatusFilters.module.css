@@ -1,42 +1,94 @@
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-12) var(--space-20);
+/* En el celu los estados se eligen en la hoja de filtros: de acá se ve solo lo que va a la derecha. */
+.groups {
+  display: contents;
 }
 
-.group {
-  display: flex;
-  flex-wrap: wrap;
+.control,
+.row {
+  display: none;
+}
+
+.row {
+  /* Los que no entran se ubican contra el renglón para medirlos. */
+  position: relative;
   align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.row:not([data-measured]) {
+  overflow-x: clip;
+}
+
+/* Lo elegido queda siempre a la vista, aunque haga falta otro renglón. */
+.row[data-wraps] {
+  flex-wrap: wrap;
+}
+
+.item {
+  flex: none;
+  display: flex;
+  max-width: 100%;
+}
+
+.more {
   gap: var(--space-6);
+  padding: 0 var(--space-8) 0 var(--space-12);
 }
 
-.count {
-  color: var(--color-count);
+/* Lugar para dos cifras: así el botón mide lo mismo con 9 que con 10, y lo que entra no baila. */
+.moreCount {
+  min-width: 2ch;
+  text-align: center;
+  opacity: 0.7;
   font: 500 var(--text-12) / 1 var(--font-mono);
 }
 
-.pill[aria-pressed="true"] .count {
-  color: var(--color-count-on-accent);
+/* PC-MuchosEstados.html: filas más juntas que en los demás menús. */
+.moreList {
+  --menu-row-height: var(--space-36);
 }
 
-.groupButton {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  padding: 0 var(--space-4);
-  border: 0;
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  font: 500 var(--text-11) / 1 var(--font-mono);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+/* La «L» que une el renglón con los grupos. */
+.connector {
+  flex: none;
+  width: 14px;
+  height: 18px;
+  margin: calc(-1 * var(--space-12)) var(--space-4) 0 18px;
+  border-bottom: 2px solid var(--border-strong);
+  border-left: 2px solid var(--border-strong);
+  border-bottom-left-radius: var(--radius-sm);
 }
 
-.groupButton[aria-pressed="true"] {
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-underline-offset: 6px;
+.divider {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--space-4);
+  background: var(--border-strong);
+}
+
+.also {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--text-13);
+}
+
+@media (min-width: 1024px) {
+  .groups {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12);
+    min-width: 0;
+  }
+
+  .control {
+    display: block;
+    flex: none;
+  }
+
+  .row {
+    display: flex;
+  }
 }

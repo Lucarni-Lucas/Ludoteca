@@ -38,6 +38,13 @@ export async function addFromIgdb(page: Page, query: string, title: string): Pro
   return saveIgdbForm(page, await openIgdbForm(page, query, title), title);
 }
 
+/** Agrega un juego del IGDB falso con el estado elegido y devuelve la ruta de su ficha. */
+export async function addWithStatus(page: Page, query: string, title: string, status: string): Promise<string> {
+  const dialog = await openIgdbForm(page, query, title);
+  await dialog.getByRole("combobox", { name: "Estado" }).selectOption({ label: status });
+  return saveIgdbForm(page, dialog, title);
+}
+
 /** `acquiredOn` es opcional, como en el diálogo: `AAAA-MM-DD`. */
 export async function addCopy(page: Page, gamePath: string, store: string, kind: string, acquiredOn?: string): Promise<void> {
   await page.goto(gamePath);
@@ -75,6 +82,36 @@ export function openNote(page: Page): Locator {
   return page.locator("[popover]:popover-open");
 }
 
+type FilterName = "store" | "kind" | "duration" | "played" | "score" | "tags" | "more";
+
+/** Un filtro de Mis juegos: su menú en la PC, o la hoja con todos en el celu. */
+export async function openFilter(page: Page, filter: FilterName): Promise<Locator> {
+  if ((page.viewportSize()?.width ?? 0) < 1024) {
+    const sheet = page.getByRole("dialog", { name: es("filters.title") });
+
+    if (!(await sheet.isVisible())) {
+      await page.getByRole("button", { name: es("filters.title") }).click();
+    }
+
+    return sheet;
+  }
+
+  const name = es(`filters.names.${filter}`);
+  await page.getByRole("button", { name: new RegExp(`^${name}`) }).click();
+  return page.getByRole("dialog", { name });
+}
+
+/** Una opción de un filtro: una fila en el menú de la PC, un chip en la hoja del celu. */
+export function filterOption(filter: Locator, name: string | RegExp): Locator {
+  return filter.getByRole("checkbox", { name }).or(filter.getByRole("button", { name }));
+}
+
+/** Escape cierra las dos: el menú y la hoja. */
+export async function closeFilter(page: Page, filter: Locator): Promise<void> {
+  await page.keyboard.press("Escape");
+  await expect(filter).toBeHidden();
+}
+
 /** Carga un juego a mano, abre su ficha desde la biblioteca y devuelve su ruta. */
 export async function addManualGame(page: Page, title: string): Promise<string> {
   await openManualForm(page);
@@ -86,10 +123,18 @@ export async function addManualGame(page: Page, title: string): Promise<string> 
   return new URL(page.url()).pathname;
 }
 
-/** Carga `count` juegos a mano en Backlog para la cuenta, que ya tiene que haber entrado, y recarga Mis juegos. */
-export async function seedLibrary(page: Page, account: Readonly<{ email: string }>, count: number): Promise<void> {
+/**
+ * Carga `count` juegos a mano en Backlog para la cuenta, que ya tiene que haber entrado, y recarga Mis juegos. Con
+ * `droppedStatuses`, los reparte en esa cantidad de estados propios de Dejado.
+ */
+export async function seedLibrary(
+  page: Page,
+  account: Readonly<{ email: string }>,
+  count: number,
+  { droppedStatuses = 0 }: Readonly<{ droppedStatuses?: number }> = {},
+): Promise<void> {
   const context = await playwrightRequest.newContext();
-  const query = `email=${encodeURIComponent(account.email)}&count=${count}`;
+  const query = `email=${encodeURIComponent(account.email)}&count=${count}&droppedStatuses=${droppedStatuses}`;
   const response = await context.post(`${DB_CONTROL_URL}${SEED_LIBRARY_PATH}?${query}`);
   expect(response.ok()).toBe(true);
   await context.dispose();

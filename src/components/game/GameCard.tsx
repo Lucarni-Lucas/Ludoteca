@@ -6,6 +6,7 @@ import { CardCopies } from "@/components/copy/CardCopies";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { useStatusText } from "@/components/status/status-text";
 import { ClockIcon, StarIcon } from "@/components/ui/icons";
+import { CheckMark } from "@/components/ui/OptionRow";
 import { effectiveCover, formatCardHours, hasPlayedHours, type LibraryGame, playedHours } from "@/model/game/library-game";
 import { useScoreText } from "@/hooks/use-score-text";
 import { showsWhereToBuy } from "@/model/game/price-seen";
@@ -116,6 +117,9 @@ function Wrapper({ game, selection, children }: GameCardProps & Readonly<{ child
         aria-label={t("select", { title: game.title })}
         onClick={selection.onToggle}
       >
+        <span className={styles.check}>
+          <CheckMark checked={selection.selected} />
+        </span>
         {children}
       </button>
     );
@@ -131,7 +135,7 @@ function Wrapper({ game, selection, children }: GameCardProps & Readonly<{ child
 /** Un solo DOM para los dos anchos: el CSS la pasa de fila de lista a tarjeta de grilla. */
 export function GameCard({ game, selection, showScoreLabel }: GameCardProps) {
   return (
-    <article className={styles.item}>
+    <article className={styles.item} data-selecting={selection ? "" : undefined}>
       <Wrapper game={game} selection={selection}>
         <CardContents game={game} showScoreLabel={showScoreLabel} />
       </Wrapper>

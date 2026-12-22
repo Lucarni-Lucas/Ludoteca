@@ -1,40 +1,36 @@
 import { useTranslations } from "next-intl";
 
-import controls from "@/components/ui/controls.module.css";
 import { HELP } from "@/components/ui/help-texts";
-import { HelpTip } from "@/components/ui/HelpTip";
+import { RadioList } from "@/components/ui/RadioList";
 import { HIDDEN_FILTERS, type HiddenFilter as HiddenFilterValue } from "@/model/game/filters";
 
-import styles from "./OptionFilter.module.css";
+import { type FilterAspect, FilterSection } from "./FilterSection";
 
 type HiddenFilterProps = Readonly<{
+  aspect: FilterAspect;
   value: HiddenFilterValue;
+  /** Cuántos ocultos hay en toda la biblioteca. */
+  count: number;
   onChange: (value: HiddenFilterValue) => void;
 }>;
 
 /** «No mostrar», «Mostrar ocultos» o «Solo ocultos»: una sola a la vez (`04` design.md §22). */
-export function HiddenFilter({ value, onChange }: HiddenFilterProps) {
-  const t = useTranslations("filters");
+export function HiddenFilter({ aspect, value, count, onChange }: HiddenFilterProps) {
+  const t = useTranslations("filters.hidden");
 
   return (
-    <section className={styles.section}>
-      <span className={`${controls.labelWithHelp} ${styles.title}`}>
-        <h2 className={controls.sectionLabel}>{t("hidden.title")}</h2>
-        <HelpTip help={HELP.hidden} />
-      </span>
-      <div role="group" aria-label={t("hidden.title")} className={styles.options}>
-        {HIDDEN_FILTERS.map((option) => (
-          <button
-            key={option}
-            type="button"
-            className={styles.option}
-            aria-pressed={value === option}
-            onClick={() => onChange(option)}
-          >
-            {t(`hidden.${option}`)}
-          </button>
-        ))}
-      </div>
-    </section>
+    <FilterSection aspect={aspect} title={t("title")} help={HELP.hidden}>
+      <RadioList
+        label={t("title")}
+        options={HIDDEN_FILTERS.map((option) => ({
+          value: option,
+          label: t(option),
+          // «No mostrar» no muestra ninguno: su cantidad confundiría.
+          count: option === "exclude" ? undefined : count,
+        }))}
+        value={value}
+        onChange={onChange}
+      />
+    </FilterSection>
   );
 }

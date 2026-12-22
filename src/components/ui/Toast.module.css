@@ -2,7 +2,8 @@
   position: fixed;
   left: 50%;
   bottom: calc(var(--bottom-nav-height) + var(--space-16) + env(safe-area-inset-bottom));
-  z-index: 15;
+  /* Por encima del velo y de las ventanas: «No avisar más» deja la suya abierta. */
+  z-index: 25;
   transform: translateX(-50%);
   display: flex;
   align-items: center;

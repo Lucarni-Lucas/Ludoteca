@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import { useCheckText } from "@/components/check/check-text";
+import { GameCover } from "@/components/game/GameCover";
 import controls from "@/components/ui/controls.module.css";
 import { AlertIcon } from "@/components/ui/icons";
+import { Modal } from "@/components/ui/Modal";
 import type { DuplicateGame } from "@/model/copy/duplicate";
 
 import styles from "./DuplicateNotice.module.css";
@@ -20,6 +24,14 @@ type DuplicateNoticeProps = Readonly<{
   disabled?: boolean;
 }>;
 
+function Alert() {
+  return (
+    <span className={styles.icon}>
+      <AlertIcon size={ALERT_ICON_SIZE} />
+    </span>
+  );
+}
+
 function DuplicateItem({
   game,
   pending,
@@ -30,21 +42,26 @@ function DuplicateItem({
 
   return (
     <li className={styles.item}>
-      <p className={styles.gameTitle}>{game.title}</p>
-      <ul className={styles.copies} aria-label={t("copies", { title: game.title })}>
-        {game.copies.map((copy) => (
-          <li key={copy.id} className={styles.copy}>
-            {copy.storeName} · {text.copyDetail(copy)}
-          </li>
-        ))}
-      </ul>
+      <span className={styles.cover}>
+        <GameCover title={game.title} coverUrl={game.coverUrl ?? null} variant="small" />
+      </span>
+      <div className={styles.details}>
+        <p className={styles.gameTitle}>{game.title}</p>
+        <ul className={styles.copies} aria-label={t("copies", { title: game.title })}>
+          {game.copies.map((copy) => (
+            <li key={copy.id}>
+              {copy.storeName} · {text.copyDetail(copy)}
+            </li>
+          ))}
+        </ul>
+      </div>
       <div className={styles.actions}>
-        <Link href={`/games/${game.id}`} className={`${controls.secondary} ${styles.action}`} aria-label={t("viewLabel", { title: game.title })}>
+        <Link href={`/games/${game.id}`} className={styles.view} aria-label={t("viewLabel", { title: game.title })}>
           {t("view")}
         </Link>
         <button
           type="button"
-          className={`${controls.ghost} ${styles.action}`}
+          className={styles.stop}
           disabled={pending}
           aria-label={t("stopLabel", { title: game.title })}
           onClick={onStop}
@@ -56,53 +73,56 @@ function DuplicateItem({
   );
 }
 
-/** Un solo aviso plegado para todos los repetidos (`06` design.md §10); sin repetidos no se muestra. */
-export function DuplicateNotice({ duplicates, pending, errorMessage, onStop, disabled = false }: DuplicateNoticeProps) {
+/** Aparte, para que al resolver el último se vaya también lo que recuerda: si mañana hay otro, la lista no se abre sola. */
+function Notice({ duplicates, pending, errorMessage, onStop, disabled = false }: DuplicateNoticeProps) {
   const t = useTranslations("library.duplicates");
-  const [expanded, setExpanded] = useState(false);
-  const listId = useId();
-
-  if (duplicates.length === 0) {
-    return null;
-  }
+  const [open, setOpen] = useState(false);
+  const count = duplicates.length;
+  const error = errorMessage ? <p className={controls.error}>{errorMessage}</p> : null;
 
   return (
     <section className={styles.notice} aria-label={t("label")}>
-      <div className={styles.summary}>
-        <span className={styles.icon}>
-          <AlertIcon size={ALERT_ICON_SIZE} />
-        </span>
-        <p className={styles.summaryText}>{t("summary", { count: duplicates.length })}</p>
-        <button
-          type="button"
-          className={`${controls.secondary} ${styles.toggle}`}
-          aria-expanded={expanded}
-          aria-controls={listId}
-          onClick={() => setExpanded((current) => !current)}
-        >
-          {expanded ? t("hideList") : t("showList")}
-        </button>
-      </div>
+      <Alert />
+      <p className={styles.summary}>
+        <span className={styles.long}>{t("summary", { count })}</span>
+        <span className={styles.short}>{t("short", { count })}</span>
+      </p>
+      <button type="button" className={styles.show} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        {t("showList")}
+      </button>
 
-      {expanded ? (
-        <div id={listId} className={styles.details}>
-          <ul className={styles.list}>
-            {duplicates.map((game) => (
-              <DuplicateItem key={game.id} game={game} pending={disabled || pending} onStop={() => onStop([game])} />
-            ))}
-          </ul>
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        title={t("label")}
+        icon={<Alert />}
+        sheet="content"
+        footer={
           <button
             type="button"
-            className={`${controls.secondary} ${styles.stopAll}`}
+            className={styles.stopAll}
             disabled={disabled || pending}
             onClick={() => onStop(duplicates)}
           >
             {t("stopAll")}
           </button>
+        }
+      >
+        <div>
+          <p className={styles.hint}>{t("hint")}</p>
+          <ul className={styles.list}>
+            {duplicates.map((game) => (
+              <DuplicateItem key={game.id} game={game} pending={disabled || pending} onStop={() => onStop([game])} />
+            ))}
+          </ul>
+          {error}
         </div>
-      ) : null}
-
-      {errorMessage ? <p className={controls.error}>{errorMessage}</p> : null}
+      </Modal>
     </section>
   );
+}
+
+/** Un solo aviso para todos los repetidos (`10b1` design.md §8); sin repetidos no se muestra. */
+export function DuplicateNotice(props: DuplicateNoticeProps) {
+  return props.duplicates.length > 0 ? <Notice {...props} /> : null;
 }

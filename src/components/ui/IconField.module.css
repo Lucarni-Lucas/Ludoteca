@@ -1,0 +1,40 @@
+/* 44 px y 16 px de letra en el celu, para que iOS no agrande la página al escribir; 40 y 14 en la PC. */
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+.field svg {
+  position: absolute;
+  left: var(--space-14);
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  height: var(--field-height);
+  /* El dibujo, de 18 px, y 8 px de aire. */
+  padding: 0 var(--space-12) 0 calc(var(--space-14) + 18px + var(--space-8));
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: 400 var(--text-16) / 1 var(--font-body);
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+}
+
+@media (min-width: 1024px) {
+  .input {
+    height: var(--field-height-bar);
+    background: var(--surface);
+    font-size: var(--text-14);
+  }
+}

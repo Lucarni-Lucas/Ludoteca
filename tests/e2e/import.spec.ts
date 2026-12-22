@@ -4,7 +4,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { STEAM_PRIVATE_ID, STEAM_PUBLIC_VANITY } from "./support/constants.ts";
 import { expectNoHorizontalScroll, expectNoSpanish, switchToEnglish, translator } from "./support/i18n.ts";
-import { gameCard } from "./support/library.ts";
+import { gameCard, openFilter } from "./support/library.ts";
 import { signInAsNewAccount } from "./support/session.ts";
 
 const IGN_SAMPLE = path.resolve("tests/adapter/ign/ign-export-sample.json");
@@ -251,7 +251,8 @@ test.describe("importación", () => {
     await expect(page.getByRole("status").filter({ hasText: "Entraron" })).toContainText("1 oculto");
     await page.goto("/library");
     await expect(gameCard(page, "112 Operator")).toHaveCount(0);
-    await page.getByRole("group", { name: "Ocultos" }).getByRole("button", { name: "Mostrar ocultos" }).click();
+    const filters = await openFilter(page, "more");
+    await filters.getByRole("radio", { name: es("filters.hidden.include") }).click();
     await expect(gameCard(page, "112 Operator").getByText("OCULTO")).toBeVisible();
   });
 

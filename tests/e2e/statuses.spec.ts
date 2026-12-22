@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { expectNoHorizontalScroll, expectNoSpanish, switchToEnglish, translator } from "./support/i18n.ts";
-import { addCopy, addManualGame, cardCopies, gameCard, openIgdbForm, saveIgdbForm } from "./support/library.ts";
+import { addCopy, addManualGame, addWithStatus, cardCopies, gameCard, openIgdbForm, saveIgdbForm } from "./support/library.ts";
 import { signInAsNewAccount } from "./support/session.ts";
 
 const NARROW_WIDTH = 360;
@@ -19,13 +19,6 @@ function toast(page: Page, text: string): Locator {
 
 function group(page: Page, name: string): Locator {
   return page.getByRole("region", { name });
-}
-
-/** Agrega un juego del IGDB falso con el estado elegido y devuelve la ruta de su ficha. */
-async function addWithStatus(page: Page, query: string, title: string, status: string): Promise<string> {
-  const dialog = await openIgdbForm(page, query, title);
-  await dialog.getByRole("combobox", { name: "Estado" }).selectOption({ label: status });
-  return saveIgdbForm(page, dialog, title);
 }
 
 async function openStatuses(page: Page): Promise<void> {
@@ -141,15 +134,22 @@ test.describe("estados propios", () => {
 
   test("Orden en los filtros", { tag: "@desktop" }, async ({ page }) => {
     await signInAsNewAccount(page);
-    await addWithStatus(page, "hades", "Hades", "Jugando");
+    await addWithStatus(page, "hades", "Hades", es("status.defaults.playing"));
+    await addWithStatus(page, "celeste", "Celeste", es("status.defaults.paused"));
     await openStatuses(page);
 
     await page.getByRole("button", { name: "Bajar Jugando" }).click();
     await expect(page.getByRole("button", { name: "Subir Jugando" })).toBeEnabled();
 
     await page.goto("/library");
-    const pills = await page.getByRole("button", { name: /^(Jugando|En pausa) \d+$/ }).allInnerTexts();
-    expect(pills.map((pill) => pill.split(/\s/).filter((word) => word !== "" && !/^\d+$/.test(word)).join(" "))).toEqual(["En pausa", "Jugando"]);
+    const group = es("status.groups.in_progress");
+    await page.getByRole("button", { name: `${group} 2`, exact: true }).click();
+    const row = page.getByRole("group", { name: es("filters.statusesOf", { group }) });
+    await expect(row.getByRole("button")).toHaveText([
+      `${es("filters.wholeGroup", { group })} 2`,
+      `${es("status.defaults.paused")} 1`,
+      `${es("status.defaults.playing")} 1`,
+    ]);
   });
 
   test("Desactivar «Lo probé»", async ({ page }) => {

@@ -1,12 +1,22 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { expectNoHorizontalScroll, expectNoSpanish, switchToEnglish, translator } from "./support/i18n.ts";
-import { addFromIgdb, addManualGame, gameCard, openIgdbForm, saveIgdbForm } from "./support/library.ts";
+import {
+  addFromIgdb,
+  addManualGame,
+  closeFilter,
+  filterOption,
+  gameCard,
+  openFilter,
+  openIgdbForm,
+  saveIgdbForm,
+} from "./support/library.ts";
 import { signInAsNewAccount } from "./support/session.ts";
 
 const NARROW_WIDTH = 360;
 const NARROW_HEIGHT = 800;
 const en = translator("en");
+const es = translator("es");
 
 function toast(page: Page, text: string): Locator {
   return page.getByRole("status").filter({ hasText: text });
@@ -32,18 +42,6 @@ async function addWithStatus(page: Page, query: string, title: string, status: s
   const dialog = await openIgdbForm(page, query, title);
   await dialog.getByRole("combobox", { name: "Estado" }).selectOption({ label: status });
   return saveIgdbForm(page, dialog, title);
-}
-
-/** Los filtros: en PC están a la vista; en el celu, en la ventana «Filtros». */
-async function openFilters(page: Page): Promise<Page | Locator> {
-  const isNarrow = (page.viewportSize()?.width ?? 0) < 1024;
-
-  if (!isNarrow) {
-    return page;
-  }
-
-  await page.getByRole("button", { name: "Filtros" }).click();
-  return page.getByRole("dialog", { name: "Filtros" });
 }
 
 test.describe("reseña", () => {
@@ -106,9 +104,9 @@ test.describe("etiquetas", () => {
     await addTag(page, "Para jugar con amigos");
     await addManualGame(page, "Celeste a mano");
     await page.goto("/library");
-    const filters = await openFilters(page);
+    const filters = await openFilter(page, "tags");
 
-    await filters.getByRole("button", { name: /^Para jugar con amigos 1$/ }).click();
+    await filterOption(filters, "Para jugar con amigos 1").click();
 
     await expect(page).toHaveURL(/etiqueta=Para\+jugar\+con\+amigos/);
     await page.goto(page.url());
@@ -126,8 +124,13 @@ test.describe("etiquetas", () => {
     }
     await page.goto("/library");
 
-    await page.getByRole("button", { name: /^Narrativo 2$/ }).click();
-    await page.getByRole("button", { name: "Sin empezar", exact: true }).click();
+    const tags = await openFilter(page, "tags");
+    await filterOption(tags, "Narrativo 2").click();
+    await closeFilter(page, tags);
+    await page
+      .getByRole("group", { name: es("filters.statusGroups") })
+      .getByRole("button", { name: es("status.groups.not_started") })
+      .click();
 
     await expect(gameCard(page, "Disco Elysium")).toBeVisible();
     await expect(gameCard(page, "Outer Wilds")).toHaveCount(0);
@@ -138,9 +141,10 @@ test.describe("etiquetas", () => {
     await addFromIgdb(page, "hades", "Hades");
     await page.goto("/library");
 
-    const filters = await openFilters(page);
+    const filters = await openFilter(page, "store");
 
-    await expect(filters.getByRole("heading", { name: "Etiquetas" })).toHaveCount(0);
+    await expect(filters.getByRole("heading", { name: es("filters.names.tags") })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: es("filters.names.tags") })).toHaveCount(0);
   });
 
   test("no tiene desplazamiento horizontal a 360 px", async ({ page }) => {

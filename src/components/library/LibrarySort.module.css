@@ -1,23 +1,63 @@
-.sort {
-  display: flex;
-  align-items: center;
-  gap: var(--space-10);
-  color: var(--color-text-muted);
-  font-size: var(--text-14);
-}
-
-.label {
+.button {
+  position: relative;
+  isolation: isolate;
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: var(--touch-target);
+  padding: 0 var(--space-10) 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  font: 500 var(--text-14) / 1 var(--font-body);
 }
 
-.select {
-  flex: 1;
-  min-width: 0;
-  height: var(--touch-target);
-  padding: 0 var(--space-12);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: 500 var(--text-14) / 1 var(--font-body);
+/* 44 px para el dedo y 40 a la vista. */
+.button::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--touch-target) - var(--field-height-bar)) / 2) 0;
+  z-index: -1;
+  border: 1px solid var(--track-border);
+  border-radius: inherit;
+  background: var(--track);
+}
+
+.wide {
+  display: none;
+}
+
+.menuTitle {
+  margin: 0;
+  padding: var(--space-8) var(--space-12) var(--space-6);
+  color: var(--text-soft);
+  font: 600 var(--text-13) / var(--space-18) var(--font-body);
+}
+
+/* Las filas de la hoja llegan más cerca del borde que su título (Celu-Orden.html). */
+.sheetOptions {
+  margin: 0 calc(-1 * var(--space-12));
+}
+
+@media (min-width: 1024px) {
+  .button {
+    gap: var(--space-8);
+    border-radius: var(--radius-sm);
+  }
+
+}
+
+/* Hasta 1280 px el nombre corto: el lugar es para los grupos y el campo del título. */
+@media (min-width: 1280px) {
+  .wide {
+    display: inline;
+  }
+
+  .narrow {
+    display: none;
+  }
 }

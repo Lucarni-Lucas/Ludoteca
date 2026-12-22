@@ -18,8 +18,8 @@ export const EDGE_MARGIN = 40;
 
 export type PopoverOptions = Readonly<{
   gap?: number;
-  /** Centrada sobre el ícono, o pegada a un borde del botón, como los menús. */
-  align?: "center" | "edge";
+  /** Centrada sobre el ícono, pegada al borde del botón donde entra, o siempre al derecho. */
+  align?: "center" | "edge" | "end";
   /** De qué lado va si entra en los dos. */
   side?: "below" | "above";
 }>;
@@ -55,14 +55,29 @@ function topOf(anchor: ScreenBox, popover: PopoverSize, screen: ScreenSize, gap:
   return popover.height <= roomBelow ? below : clamp(below, SCREEN_MARGIN, lowest);
 }
 
+function endLeft(anchor: ScreenBox, popover: PopoverSize): number {
+  return anchor.left + anchor.width - popover.width;
+}
+
 /** Al borde izquierdo del botón; si así se sale de la página, al derecho. */
 function edgeLeft(anchor: ScreenBox, popover: PopoverSize, screen: ScreenSize): number {
   const fits = anchor.left + popover.width <= screen.width - EDGE_MARGIN;
-  return fits ? anchor.left : anchor.left + anchor.width - popover.width;
+  return fits ? anchor.left : endLeft(anchor, popover);
 }
 
 function centeredLeft(anchor: ScreenBox, popover: PopoverSize): number {
   return anchor.left + anchor.width / 2 - popover.width / 2;
+}
+
+function leftOf(anchor: ScreenBox, popover: PopoverSize, screen: ScreenSize, align: PopoverOptions["align"]): number {
+  switch (align) {
+    case "edge":
+      return edgeLeft(anchor, popover, screen);
+    case "end":
+      return endLeft(anchor, popover);
+    default:
+      return centeredLeft(anchor, popover);
+  }
 }
 
 /**
@@ -73,9 +88,9 @@ export function placePopover(
   anchor: ScreenBox,
   popover: PopoverSize,
   screen: ScreenSize,
-  { gap = POPOVER_GAP, align = "center", side = "below" }: PopoverOptions = {},
+  { gap = POPOVER_GAP, align, side = "below" }: PopoverOptions = {},
 ): PopoverPlace {
-  const left = align === "edge" ? edgeLeft(anchor, popover, screen) : centeredLeft(anchor, popover);
+  const left = leftOf(anchor, popover, screen, align);
 
   return {
     top: topOf(anchor, popover, screen, gap, side),

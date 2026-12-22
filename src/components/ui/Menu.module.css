@@ -29,5 +29,6 @@
 
 .range {
   width: var(--menu-width-range);
-  padding: var(--space-16);
+  /* El resto hasta 16 px lo pone la sección. */
+  padding: var(--space-4);
 }

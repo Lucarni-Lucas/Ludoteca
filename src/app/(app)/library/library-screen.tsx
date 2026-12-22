@@ -4,23 +4,18 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
 
 import { PageHeader } from "@/components/layout/PageHeader";
-import { FilterPanel } from "@/components/library/FilterPanel";
-import { GroupTabs } from "@/components/library/GroupTabs";
+import { LibraryBar } from "@/components/library/LibraryBar";
 import { LibraryEmpty } from "@/components/library/LibraryEmpty";
 import { LibraryGrid } from "@/components/library/LibraryGrid";
-import { LibrarySort } from "@/components/library/LibrarySort";
-import { LibraryToolbar } from "@/components/library/LibraryToolbar";
 import { MobileFilters } from "@/components/library/MobileFilters";
 import { NoResults } from "@/components/library/NoResults";
 import { SelectionBar } from "@/components/library/SelectionBar";
-import { StatusFilters } from "@/components/library/StatusFilters";
 import { useStatusNames } from "@/components/status/status-names";
-import { FilterIcon } from "@/components/ui/icons";
 import { useLibraryFilters } from "@/hooks/use-library-filters";
 import { useSelection } from "@/hooks/use-selection";
 import { useConnectivity } from "@/hooks/use-connectivity";
 import { useServerAction } from "@/hooks/use-server-action";
-import { filterLibrary, visibleGames } from "@/model/game/filters";
+import { filterLibrary, hasActiveFilters, visibleGames } from "@/model/game/filters";
 import type { LibraryGame } from "@/model/game/library-game";
 import { sortLibrary } from "@/model/game/sort";
 import { countLibraryOptions, listStoreOptions, listTagOptions, summarizeLibrary } from "@/model/game/summary";
@@ -29,8 +24,6 @@ import { filterableStatuses } from "@/model/status/status-edit";
 
 import { setHiddenAction } from "./actions";
 import styles from "./page.module.css";
-
-const FILTER_ICON_SIZE = 20;
 
 type LibraryScreenProps = Readonly<{
   games: readonly LibraryGame[];
@@ -42,21 +35,14 @@ type LibraryScreenProps = Readonly<{
   notice?: ReactNode;
 }>;
 
-function Header({ onOpenFilters }: Readonly<{ onOpenFilters?: () => void }>) {
-  const t = useTranslations();
+function Header({ summary }: Readonly<{ summary?: string }>) {
+  const t = useTranslations("library");
 
   return (
-    <PageHeader
-      eyebrow={t("library.eyebrow")}
-      title={t("library.title")}
-      actions={
-        onOpenFilters ? (
-          <button type="button" className={styles.filtersButton} aria-label={t("filters.title")} onClick={onOpenFilters}>
-            <FilterIcon size={FILTER_ICON_SIZE} />
-          </button>
-        ) : undefined
-      }
-    />
+    <div className={styles.heading}>
+      <PageHeader eyebrow={t("eyebrow")} title={t("title")} />
+      {summary ? <p className={styles.summary}>{summary}</p> : null}
+    </div>
   );
 }
 
@@ -70,7 +56,8 @@ export function LibraryScreen({
   const t = useTranslations("library");
   // «en «Quiero jugarlo»», con el nombre que tenga hoy (`07` design.md §17).
   const names = useStatusNames();
-  const { filters, sort, setFilters, setSort, clearFilters } = useLibraryFilters(initialSearch);
+  const { filters, sort, statusSelection, setFilters, setStatusSelection, setSort, clearFilters } =
+    useLibraryFilters(initialSearch);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const selection = useSelection();
   const hidden = useServerAction(setHiddenAction);
@@ -112,62 +99,48 @@ export function LibraryScreen({
 
   return (
     <div className={styles.page}>
-      <div className={styles.top}>
-        <div className={styles.heading}>
-          <Header onOpenFilters={() => setFiltersOpen(true)} />
-          <p className={styles.summary}>{t("summary", { ...summary, wishlistStatus: names.wishlist })}</p>
-        </div>
-        <div className={styles.sort}>
-          <LibrarySort sort={sort} onSortChange={setSort} />
-        </div>
-        <div className={styles.toolbar}>
-          <LibraryToolbar
-            title={filters.title}
-            onTitleChange={(title) => setFilters({ title })}
-            onStartSelection={selection.start}
-            selectionDisabled={!canSave}
-          />
-        </div>
-      </div>
+      <Header summary={t("summary", { ...summary, wishlistStatus: names.wishlist })} />
 
-      {selection.active ? (
-        <SelectionBar
-          count={selection.selectedIds.size}
-          markLabel={unmark ? t("selection.unmark") : t("selection.mark")}
-          pending={hidden.pending}
-          errorMessage={hidden.errorMessage}
-          onMark={() => void applyMark()}
-          onCancel={selection.stop}
-          disabled={!canSave}
-        />
-      ) : null}
-
-      {notice}
-
-      <div className={styles.columns}>
-        <aside className={styles.filters}>
-          <FilterPanel {...panel} />
-        </aside>
-
-        <div className={styles.results}>
-          <div className={styles.wideOnly}>
-            <StatusFilters groups={filterGroups} filters={filters} counts={counts} onChange={setFilters} />
-          </div>
-          <div className={styles.narrowOnly}>
-            <GroupTabs groups={filterGroups} filters={filters} counts={counts} onChange={setFilters} />
-          </div>
-
-          {results.length > 0 ? (
-            <LibraryGrid
-              games={results}
-              showScoreLabel={showScoreLabel}
-              selectedIds={selection.active ? selection.selectedIds : undefined}
-              onToggleSelected={selection.active ? selection.toggle : undefined}
+      <LibraryBar
+        {...panel}
+        groups={filterGroups}
+        statusSelection={statusSelection}
+        onStatusChange={setStatusSelection}
+        sort={sort}
+        onSortChange={setSort}
+        // Sin resultados ya hay un «Limpiar filtros», debajo del fantasma.
+        onClear={hasActiveFilters(filters) && results.length > 0 ? clearFilters : undefined}
+        onOpenFilters={() => setFiltersOpen(true)}
+        onStartSelection={selection.start}
+        selectionDisabled={!canSave}
+        selectionBar={
+          selection.active ? (
+            <SelectionBar
+              count={selection.selectedIds.size}
+              markLabel={unmark ? t("selection.unmark") : t("selection.mark")}
+              unmark={unmark}
+              pending={hidden.pending}
+              errorMessage={hidden.errorMessage}
+              onMark={() => void applyMark()}
+              onCancel={selection.stop}
+              disabled={!canSave}
             />
-          ) : (
-            <NoResults onClear={clearFilters} />
-          )}
-        </div>
+          ) : undefined
+        }
+      />
+
+      <div className={styles.results}>
+        {notice}
+        {results.length > 0 ? (
+          <LibraryGrid
+            games={results}
+            showScoreLabel={showScoreLabel}
+            selectedIds={selection.active ? selection.selectedIds : undefined}
+            onToggleSelected={selection.active ? selection.toggle : undefined}
+          />
+        ) : (
+          <NoResults onClear={clearFilters} />
+        )}
       </div>
 
       <MobileFilters

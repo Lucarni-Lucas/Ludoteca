@@ -4,7 +4,7 @@ import { type ReactNode, useState } from "react";
 
 import { normalizeText } from "@/model/game/normalize-text";
 
-import controls from "./controls.module.css";
+import { IconField } from "./IconField";
 import { SearchIcon } from "./icons";
 import styles from "./MenuSearch.module.css";
 
@@ -35,18 +35,15 @@ export function MenuSearch<Item extends Searchable>({ items, searchLabel, emptyT
 
   return (
     <>
-      <label className={styles.search}>
-        <SearchIcon size={SEARCH_ICON_SIZE} />
-        <span className={controls.visuallyHidden}>{searchLabel}</span>
-        <input
-          className={styles.input}
-          type="text"
+      <div className={styles.search}>
+        <IconField
+          icon={<SearchIcon size={SEARCH_ICON_SIZE} />}
+          label={searchLabel}
           placeholder={`${searchLabel}…`}
           value={text}
-          onChange={(event) => setText(event.target.value)}
-          data-menu-search=""
+          onChange={setText}
         />
-      </label>
+      </div>
       {found.length > 0 ? (
         found.map(children)
       ) : (

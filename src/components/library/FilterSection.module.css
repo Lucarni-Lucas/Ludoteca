@@ -1,0 +1,42 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  min-width: 0;
+}
+
+/* El «?» mide 44 px: sin esto, separaría el título de sus opciones. */
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--space-20);
+}
+
+.title {
+  margin: 0;
+  color: var(--text-soft);
+  font: 600 var(--text-14) / var(--space-20) var(--font-body);
+  letter-spacing: 0;
+}
+
+.menu {
+  gap: 0;
+}
+
+.menu .heading {
+  height: auto;
+  min-height: var(--space-36);
+  padding: 0 var(--space-12);
+}
+
+.menu .title {
+  font-size: var(--text-13);
+}
+
+/* Las secciones de «Más filtros». */
+.menu + .menu {
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+}

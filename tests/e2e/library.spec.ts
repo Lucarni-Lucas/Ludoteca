@@ -6,7 +6,10 @@ import {
   addFromIgdb,
   addManualGame,
   cardCopies,
+  closeFilter,
+  filterOption,
   gameCard,
+  openFilter,
   openIgdbForm,
   openManualForm,
   openNote,
@@ -255,15 +258,6 @@ test.describe("ficha", () => {
 });
 
 /** En el celu los filtros están en su propia pantalla; desde 1024 px, al costado. */
-async function openFilters(page: Page): Promise<Page | Locator> {
-  if ((page.viewportSize()?.width ?? 0) >= 1024) {
-    return page;
-  }
-
-  await page.getByRole("button", { name: "Filtros" }).click();
-  return page.getByRole("dialog", { name: "Filtros" });
-}
-
 async function changeStatus(page: Page, status: string): Promise<Locator> {
   await page.getByRole("button", { name: "Cambiar estado" }).click();
   const dialog = page.getByRole("dialog", { name: "Cambiar estado" });
@@ -354,20 +348,16 @@ test.describe("«Jugado», «Sin fin» y «100%»", () => {
     await expect(dialog).toBeHidden();
     await page.goto("/library");
 
-    let filters = await openFilters(page);
-    await filters.getByRole("group", { name: "Ocultos" }).getByRole("button", { name: "Solo ocultos" }).click();
-    if (filters !== page) {
-      await filters.getByRole("button", { name: /^Ver / }).click();
-    }
+    const filters = await openFilter(page, "more");
+    await filters.getByRole("radio", { name: es("filters.hidden.only") }).click();
+    await closeFilter(page, filters);
     await expect(gameCard(page, "8BitMMO")).toBeVisible();
     await expect(gameCard(page, "Hollow Knight")).toHaveCount(0);
 
-    filters = await openFilters(page);
-    await filters.getByRole("group", { name: "Ocultos" }).getByRole("button", { name: "No mostrar" }).click();
-    await filters.getByRole("button", { name: /^100%/ }).click();
-    if (filters !== page) {
-      await filters.getByRole("button", { name: /^Ver / }).click();
-    }
+    await openFilter(page, "more");
+    await filters.getByRole("radio", { name: es("filters.hidden.exclude") }).click();
+    await filterOption(filters, es("filters.marks.hundred_percent")).click();
+    await closeFilter(page, filters);
     await expect(gameCard(page, "Hollow Knight")).toBeVisible();
     await expect(gameCard(page, "8BitMMO")).toHaveCount(0);
   });

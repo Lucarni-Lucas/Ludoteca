@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -9,6 +9,7 @@ import { groupStatuses } from "@/model/status/status";
 import { buildCopy, buildGame, STATUSES, statusByKey } from "../game/game-fixtures";
 
 import { renderWithIntl } from "../../i18n/render-with-intl";
+import { installPopover } from "../ui/popover-polyfill";
 
 const { setHiddenAction } = vi.hoisted(() => ({
   setHiddenAction: vi.fn(async (): Promise<{ ok: true; data: undefined }> => ({ ok: true, data: undefined })),
@@ -26,6 +27,8 @@ const hidden = buildGame({ id: "oculto", title: "8BitMMO", hidden: true, addedAt
 const visible = buildGame({ id: "visible", title: "Hades", copies: [buildCopy()] });
 
 describe("LibraryScreen", () => {
+  beforeEach(installPopover);
+
   beforeEach(() => {
     window.history.replaceState(null, "", "/library");
     setHiddenAction.mockClear();
@@ -85,7 +88,8 @@ describe("LibraryScreen", () => {
     const user = userEvent.setup();
     renderScreen([visible, hidden]);
 
-    await user.click(within(screen.getAllByRole("group", { name: "Ocultos" })[0]).getByRole("button", { name: "Mostrar ocultos" }));
+    await user.click(screen.getByRole("button", { name: "Más filtros" }));
+    await user.click(screen.getByRole("radio", { name: /^Mostrar ocultos/ }));
 
     expect(screen.getByText("8BitMMO")).toBeInTheDocument();
     expect(screen.getByText("OCULTO")).toBeInTheDocument();
@@ -96,7 +100,7 @@ describe("LibraryScreen", () => {
     const games = [visible, buildGame({ id: "b", title: "Civilization VI" })];
     renderScreen(games);
 
-    await user.type(screen.getByRole("textbox", { name: "Buscar por título" }), "civ");
+    await user.type(screen.getByRole("textbox", { name: "Filtrar por título" }), "civ");
 
     expect(screen.getByText("Civilization VI")).toBeInTheDocument();
     expect(screen.queryByText("Hades")).not.toBeInTheDocument();
@@ -105,11 +109,41 @@ describe("LibraryScreen", () => {
   it("ofrece limpiar cuando ningún juego cumple", async () => {
     const user = userEvent.setup();
     renderScreen([visible]);
-    await user.type(screen.getByRole("textbox", { name: "Buscar por título" }), "zzz");
+    await user.type(screen.getByRole("textbox", { name: "Filtrar por título" }), "zzz");
 
     await user.click(screen.getByRole("button", { name: "Limpiar filtros" }));
 
     expect(screen.getByText("Hades")).toBeInTheDocument();
+  });
+
+  it("Limpiar", async () => {
+    const user = userEvent.setup();
+    const paused = buildGame({ id: "pausa", title: "Celeste", status: statusByKey("paused"), copies: [buildCopy()] });
+    renderScreen([visible, paused]);
+    await user.click(screen.getByRole("button", { name: /^En curso/ }));
+    await user.click(screen.getByRole("button", { name: /^En pausa/ }));
+    await user.click(screen.getByRole("button", { name: "Tienda" }));
+    await user.click(screen.getByRole("checkbox", { name: /^Steam/ }));
+    expect(screen.queryByText("Hades")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Limpiar filtros" }));
+
+    expect(screen.getByText("Hades")).toBeInTheDocument();
+    expect(screen.getByText("Celeste")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Limpiar filtros" })).not.toBeInTheDocument();
+  });
+
+  it("Limpiar con los ocultos a la vista", async () => {
+    const user = userEvent.setup();
+    renderScreen([visible, hidden]);
+    await user.click(screen.getByRole("button", { name: "Más filtros" }));
+    await user.click(screen.getByRole("radio", { name: /^Mostrar ocultos/ }));
+    expect(screen.getByRole("button", { name: "Más filtros · 1" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Limpiar filtros" }));
+
+    expect(screen.queryByText("8BitMMO")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Más filtros" })).toBeInTheDocument();
   });
 
   it("oculta varios juegos desde la selección", async () => {
@@ -123,6 +157,19 @@ describe("LibraryScreen", () => {
     await user.click(screen.getByRole("button", { name: "Ocultar" }));
 
     expect(setHiddenAction).toHaveBeenCalledWith(["visible", "otro"], true);
+  });
+
+  it("al cancelar la selección, el foco vuelve a «Seleccionar» y no queda nada elegido", async () => {
+    const user = userEvent.setup();
+    renderScreen([visible]);
+    await user.click(screen.getByRole("button", { name: "Seleccionar" }));
+    await user.click(screen.getByRole("button", { name: "Seleccionar Hades" }));
+
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+
+    expect(screen.getByRole("button", { name: "Seleccionar" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Seleccionar" }));
+    expect(screen.getByText("0 seleccionados")).toBeInTheDocument();
   });
 
   it("desmarca cuando todo lo elegido ya está oculto", async () => {

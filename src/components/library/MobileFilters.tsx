@@ -2,14 +2,18 @@
 
 import { useTranslations } from "next-intl";
 
+import { statusDot } from "@/components/status/status-dots";
 import { useStatusText } from "@/components/status/status-text";
+import { Chip } from "@/components/ui/Chip";
 import controls from "@/components/ui/controls.module.css";
 import { Modal } from "@/components/ui/Modal";
-import { type LibraryFilters, toggleOption } from "@/model/game/filters";
+import { isStatusSelected, offeredStatuses, toggleStatusInSheet } from "@/model/game/status-selection";
 import type { StatusGroupView } from "@/model/status/status";
 
 import { FilterPanel, type FilterPanelProps } from "./FilterPanel";
+import { FilterSection } from "./FilterSection";
 import styles from "./MobileFilters.module.css";
+import { TitleFilter } from "./TitleFilter";
 
 type MobileFiltersProps = FilterPanelProps &
   Readonly<{
@@ -20,40 +24,33 @@ type MobileFiltersProps = FilterPanelProps &
     onClear: () => void;
   }>;
 
+/** Los estados de todos los grupos, uno al lado del otro: acá se combinan sin abrir ninguno. */
 function StatusOptions({
   groups,
   filters,
+  counts,
   onChange,
-}: Readonly<{
-  groups: readonly StatusGroupView[];
-  filters: LibraryFilters;
-  onChange: (changes: Partial<LibraryFilters>) => void;
-}>) {
-  const t = useTranslations("status");
+}: Pick<MobileFiltersProps, "groups" | "filters" | "counts" | "onChange">) {
+  const t = useTranslations("filters.questions");
   const statusText = useStatusText();
+  const selection = { statusIds: filters.statusIds, groups: filters.groups };
 
   return (
-    <section className={styles.section}>
-      <h2 className={controls.sectionLabel}>{t("title")}</h2>
-      {groups.map(({ group, statuses }) => (
-        <div key={group} className={styles.group}>
-          <span className={styles.groupLabel}>{statusText.group(group)}</span>
-          <div className={styles.pills}>
-            {statuses.map((status) => (
-              <button
-                key={status.id}
-                type="button"
-                className={controls.pill}
-                aria-pressed={filters.statusIds.includes(status.id)}
-                onClick={() => onChange({ statusIds: toggleOption(filters.statusIds, status.id) })}
-              >
-                {statusText.name(status)}
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
-    </section>
+    <FilterSection aspect="sheet" title={t("status")}>
+      <div className={styles.chips}>
+        {offeredStatuses(groups, counts, selection)
+          .flatMap(({ statuses }) => statuses)
+          .map((status) => (
+            <Chip
+              key={status.id}
+              label={statusText.name(status)}
+              dot={statusDot(status.color)}
+              pressed={isStatusSelected(selection, status)}
+              onClick={() => onChange(toggleStatusInSheet(selection, status, groups))}
+            />
+          ))}
+      </div>
+    </FilterSection>
   );
 }
 
@@ -66,20 +63,27 @@ export function MobileFilters({ open, onOpenChange, groups, resultCount, onClear
       open={open}
       onOpenChange={onOpenChange}
       title={t("title")}
-      fullScreen
-      headerAction={
-        <button type="button" className={styles.clear} onClick={onClear}>
-          {t("clear")}
-        </button>
-      }
+      sheet="tall"
       footer={
-        <button type="button" className={`${controls.primary} ${styles.cta}`} onClick={() => onOpenChange(false)}>
-          {t("seeGames", { count: resultCount })}
-        </button>
+        <>
+          <button type="button" className={`${controls.secondary} ${styles.action}`} onClick={onClear}>
+            {t("clear")}
+          </button>
+          <button
+            type="button"
+            className={`${controls.primary} ${styles.action} ${styles.see}`}
+            onClick={() => onOpenChange(false)}
+          >
+            {t("seeGames", { count: resultCount })}
+          </button>
+        </>
       }
     >
-      <StatusOptions groups={groups} filters={panel.filters} onChange={panel.onChange} />
-      <FilterPanel {...panel} />
+      <div className={styles.sections}>
+        <TitleFilter title={panel.filters.title} onTitleChange={(title) => panel.onChange({ title })} />
+        <StatusOptions groups={groups} filters={panel.filters} counts={panel.counts} onChange={panel.onChange} />
+        <FilterPanel {...panel} />
+      </div>
     </Modal>
   );
 }

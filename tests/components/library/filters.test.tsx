@@ -1,23 +1,24 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FilterPanel } from "@/components/library/FilterPanel";
-import { GroupTabs } from "@/components/library/GroupTabs";
 import { LibrarySort } from "@/components/library/LibrarySort";
-import { LibraryToolbar } from "@/components/library/LibraryToolbar";
 import { MobileFilters } from "@/components/library/MobileFilters";
 import { NoResults } from "@/components/library/NoResults";
 import { SelectionBar } from "@/components/library/SelectionBar";
 import { StatusFilters } from "@/components/library/StatusFilters";
+import { TitleFilter } from "@/components/library/TitleFilter";
 import { type LibraryFilters, NO_FILTERS } from "@/model/game/filters";
-import { countLibraryOptions, listStoreOptions } from "@/model/game/summary";
+import { NO_STATUS_SELECTION, type StatusSelection } from "@/model/game/status-selection";
+import { countLibraryOptions, type LibraryCounts, listStoreOptions } from "@/model/game/summary";
 import { groupStatuses } from "@/model/status/status";
 
 import { buildCopy, buildGame, STATUSES, statusByKey } from "../game/game-fixtures";
 
 import { renderWithIntl } from "../../i18n/render-with-intl";
+import { installPopover } from "../ui/popover-polyfill";
 
 const GAMES = [
   buildGame({ id: "a", status: statusByKey("wishlist"), copies: [buildCopy({ kind: "free" })] }),
@@ -43,8 +44,13 @@ function PanelHarness({ onChange }: Readonly<{ onChange?: (changes: Partial<Libr
   );
 }
 
+function StatusHarness({ counts }: Readonly<{ counts: LibraryCounts }>) {
+  const [selection, setSelection] = useState(NO_STATUS_SELECTION);
+  return <StatusFilters groups={GROUPS} selection={selection} counts={counts} onChange={setSelection} />;
+}
+
 function durationSection() {
-  return within(screen.getByRole("heading", { name: "Duración estimada" }).closest("section") as HTMLElement);
+  return within(screen.getByRole("heading", { name: "¿Cuánto dura?" }).closest("section") as HTMLElement);
 }
 
 describe("FilterPanel", () => {
@@ -104,7 +110,7 @@ describe("FilterPanel", () => {
     const onChange = vi.fn();
     renderWithIntl(<PanelHarness onChange={onChange} />);
 
-    await user.click(within(screen.getByRole("group", { name: "Ocultos" })).getByRole("button", { name: "Mostrar ocultos" }));
+    await user.click(within(screen.getByRole("radiogroup", { name: "Ocultos" })).getByRole("radio", { name: /^Mostrar ocultos/ }));
 
     expect(onChange).toHaveBeenCalledWith({ hidden: "include" });
   });
@@ -112,29 +118,84 @@ describe("FilterPanel", () => {
 
 describe("StatusFilters", () => {
   it("muestra cada estado con su cantidad", () => {
-    const filters = NO_FILTERS;
+    const selection: StatusSelection = { statusIds: [], groups: ["not_started"], openGroup: "not_started" };
 
-    renderWithIntl(<StatusFilters groups={GROUPS} filters={filters} counts={COUNTS} onChange={() => undefined} />);
+    renderWithIntl(<StatusFilters groups={GROUPS} selection={selection} counts={COUNTS} onChange={() => undefined} />);
 
-    expect(screen.getByRole("button", { name: "Quiero jugarlo 1" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Todos 2" })).toHaveAttribute("aria-pressed", "true");
+    const row = within(screen.getByRole("group", { name: "Estados de «Sin empezar»" }));
+    expect(row.getByRole("button", { name: "Quiero jugarlo 1" })).toBeInTheDocument();
+    expect(row.getByRole("button", { name: "Todo «Sin empezar» 1" })).toHaveAttribute("aria-pressed", "true");
+    expect(row.queryByRole("button", { name: /^Backlog/ })).not.toBeInTheDocument();
   });
 
-  it("elige un grupo entero", async () => {
+  it("sin nada elegido muestra los grupos con su cantidad, y ningún renglón de estados", () => {
+    renderWithIntl(
+      <StatusFilters groups={GROUPS} selection={NO_STATUS_SELECTION} counts={COUNTS} onChange={() => undefined} />,
+    );
+
+    const groups = within(screen.getByRole("group", { name: "Grupo de estados" }));
+    expect(groups.getAllByRole("button").map((button) => button.textContent)).toEqual([
+      "Todos 2",
+      "En curso 0",
+      "Sin empezar 1",
+      "Terminado 0",
+      "Dejado 1",
+    ]);
+    expect(groups.getByRole("button", { name: "Todos 2" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("group", { name: /^Estados de/ })).not.toBeInTheDocument();
+  });
+
+  it("Grupo entero", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    renderWithIntl(<StatusFilters groups={GROUPS} filters={NO_FILTERS} counts={COUNTS} onChange={onChange} />);
+    renderWithIntl(
+      <StatusFilters groups={GROUPS} selection={NO_STATUS_SELECTION} counts={COUNTS} onChange={onChange} />,
+    );
 
-    await user.click(screen.getByRole("button", { name: "Dejado" }));
+    await user.click(screen.getByRole("button", { name: "Dejado 1" }));
 
-    expect(onChange).toHaveBeenCalledWith({ groups: ["dropped"] });
+    expect(onChange).toHaveBeenCalledWith({ statusIds: [], groups: ["dropped"], openGroup: "dropped" });
+  });
+
+  it("Varios estados", async () => {
+    const user = userEvent.setup();
+    const games = [
+      buildGame({ id: "a", status: statusByKey("wishlist") }),
+      buildGame({ id: "b", status: statusByKey("backlog") }),
+    ];
+    renderWithIntl(<StatusHarness counts={countLibraryOptions(games, "exclude")} />);
+    await user.click(screen.getByRole("button", { name: "Sin empezar 2" }));
+
+    await user.click(screen.getByRole("button", { name: "Quiero jugarlo 1" }));
+    await user.click(screen.getByRole("button", { name: "Backlog 1" }));
+
+    expect(screen.getByRole("button", { name: "Quiero jugarlo 1" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Backlog 1" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Todo «Sin empezar» 2" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("lo elegido en otro grupo queda después de «También», con su «×»", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const selection: StatusSelection = {
+      statusIds: [statusByKey("abandoned").id],
+      groups: ["in_progress"],
+      openGroup: "not_started",
+    };
+    renderWithIntl(<StatusFilters groups={GROUPS} selection={selection} counts={COUNTS} onChange={onChange} />);
+
+    await user.click(screen.getByRole("button", { name: "Quitar el filtro Abandonado" }));
+
+    expect(screen.getByText("También")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Quitar el filtro En curso" })).toBeInTheDocument();
+    expect(onChange).toHaveBeenCalledWith({ statusIds: [], groups: ["in_progress"], openGroup: "not_started" });
   });
 
   it("«Todos» saca el filtro", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    const filters = { ...NO_FILTERS, statusIds: ["wishlist"] };
-    renderWithIntl(<StatusFilters groups={GROUPS} filters={filters} counts={COUNTS} onChange={onChange} />);
+    const selection: StatusSelection = { statusIds: [statusByKey("wishlist").id], groups: [] };
+    renderWithIntl(<StatusFilters groups={GROUPS} selection={selection} counts={COUNTS} onChange={onChange} />);
 
     await user.click(screen.getByRole("button", { name: "Todos 2" }));
 
@@ -142,44 +203,60 @@ describe("StatusFilters", () => {
   });
 });
 
-describe("GroupTabs", () => {
-  it("suma varios grupos", async () => {
-    const user = userEvent.setup();
-    const onChange = vi.fn();
-    const filters = { ...NO_FILTERS, groups: ["finished" as const] };
-    renderWithIntl(<GroupTabs groups={GROUPS} filters={filters} counts={COUNTS} onChange={onChange} />);
-
-    await user.click(screen.getByRole("button", { name: "Dejado 1" }));
-
-    expect(onChange).toHaveBeenCalledWith({ groups: ["finished", "dropped"] });
-  });
-});
-
-describe("LibraryToolbar", () => {
+describe("TitleFilter", () => {
   it("avisa el título que se escribe", async () => {
     const user = userEvent.setup();
     const onTitleChange = vi.fn();
-    renderWithIntl(<LibraryToolbar title="" onTitleChange={onTitleChange} onStartSelection={() => undefined} />);
+    renderWithIntl(<TitleFilter title="" onTitleChange={onTitleChange} />);
 
-    await user.type(screen.getByRole("textbox", { name: "Buscar por título" }), "c");
+    await user.type(screen.getByRole("textbox", { name: "Filtrar por título" }), "c");
 
     expect(onTitleChange).toHaveBeenCalledWith("c");
   });
 
   it("no agrega un segundo searchbox a la página", () => {
-    renderWithIntl(<LibraryToolbar title="" onTitleChange={() => undefined} onStartSelection={() => undefined} />);
+    renderWithIntl(<TitleFilter title="" onTitleChange={() => undefined} />);
 
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
   });
+});
+
+describe("LibrarySort", () => {
+  function setWideScreen(wide: boolean): void {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: wide, media: query }));
+  }
+
+  beforeEach(installPopover);
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
   it("cambia el orden", async () => {
+    setWideScreen(true);
     const user = userEvent.setup();
     const onSortChange = vi.fn();
     renderWithIntl(<LibrarySort sort="recent" onSortChange={onSortChange} />);
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Ordenar por" }), "Mi puntaje");
+    await user.click(screen.getByRole("button", { name: "Ordenar por: Agregados recientemente" }));
+    await user.click(screen.getByRole("radio", { name: "Mi puntaje" }));
 
     expect(onSortChange).toHaveBeenCalledWith("score");
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+  });
+
+  it("en el celu, el mismo botón abre una hoja que se cierra al elegir", async () => {
+    setWideScreen(false);
+    const user = userEvent.setup();
+    const onSortChange = vi.fn();
+    renderWithIntl(<LibrarySort sort="recent" onSortChange={onSortChange} />);
+    await user.click(screen.getByRole("button", { name: "Ordenar por: Agregados recientemente" }));
+    const sheet = screen.getByRole("dialog", { name: "Ordenar por" });
+
+    await user.click(within(sheet).getByRole("radio", { name: "Horas jugadas" }));
+
+    expect(onSortChange).toHaveBeenCalledWith("played");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
 
@@ -197,7 +274,13 @@ describe("NoResults", () => {
 });
 
 describe("MobileFilters", () => {
-  function renderFilters(resultCount: number, overrides: { onClear?: () => void } = {}) {
+  type Overrides = Readonly<{
+    onClear?: () => void;
+    filters?: LibraryFilters;
+    onChange?: (changes: Partial<LibraryFilters>) => void;
+  }>;
+
+  function renderFilters(resultCount: number, overrides: Overrides = {}) {
     renderWithIntl(
       <MobileFilters
         open
@@ -205,12 +288,16 @@ describe("MobileFilters", () => {
         groups={GROUPS}
         resultCount={resultCount}
         onClear={overrides.onClear ?? (() => undefined)}
-        filters={NO_FILTERS}
+        filters={overrides.filters ?? NO_FILTERS}
         counts={COUNTS}
         stores={STORES}
-        onChange={() => undefined}
+        onChange={overrides.onChange ?? (() => undefined)}
       />,
     );
+  }
+
+  function statusSection() {
+    return within(screen.getByRole("heading", { name: "¿En qué estado?" }).closest("section") as HTMLElement);
   }
 
   it("Pantalla de filtros del celu", () => {
@@ -237,6 +324,39 @@ describe("MobileFilters", () => {
     await user.click(screen.getByRole("button", { name: "Limpiar" }));
 
     expect(onClear).toHaveBeenCalledOnce();
+  });
+
+  it("suma estados de varios grupos, sin separarlos por grupo", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const wishlist = statusByKey("wishlist").id;
+    renderFilters(2, { filters: { ...NO_FILTERS, statusIds: [wishlist] }, onChange });
+
+    await user.click(statusSection().getByRole("button", { name: "Abandonado" }));
+
+    expect(statusSection().getByRole("button", { name: "Quiero jugarlo" })).toHaveAttribute("aria-pressed", "true");
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ statusIds: [wishlist, statusByKey("abandoned").id], groups: [] }),
+    );
+  });
+
+  it("un grupo entero que viene de la URL se ve con sus estados elegidos", () => {
+    const filters = { ...NO_FILTERS, groups: ["dropped" as const] };
+
+    renderFilters(1, { filters });
+
+    expect(statusSection().getByRole("button", { name: "Abandonado" })).toHaveAttribute("aria-pressed", "true");
+    expect(statusSection().getByRole("button", { name: "Quiero jugarlo" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("filtra por título desde la misma hoja", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    renderFilters(1, { onChange });
+
+    await user.type(screen.getByRole("textbox", { name: "Filtrar por título" }), "h");
+
+    expect(onChange).toHaveBeenCalledWith({ title: "h" });
   });
 });
 
@@ -297,6 +417,24 @@ describe("SelectionBar", () => {
     expect(onCancel).toHaveBeenCalledOnce();
   });
 
+  it("tiene solo «Ocultar» y «Cancelar», y el foco empieza en «Cancelar»", () => {
+    renderWithIntl(
+      <SelectionBar
+        count={1}
+        markLabel="Ocultar"
+        pending={false}
+        errorMessage={null}
+        onMark={() => undefined}
+        onCancel={() => undefined}
+      />,
+    );
+
+    const buttons = within(screen.getByRole("group", { name: "Selección" })).getAllByRole("button");
+
+    expect(buttons.map((button) => button.textContent)).toEqual(["Ocultar", "Cancelar"]);
+    expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus();
+  });
+
   it("muestra el error", () => {
     const errorMessage = "No pudimos guardar.";
 
@@ -339,12 +477,12 @@ describe("FilterPanel: ocultos y marcas", () => {
     const onChange = vi.fn();
     renderWithIntl(<PanelHarness onChange={onChange} />);
 
-    const group = screen.getByRole("group", { name: "Ocultos" });
-    await user.click(within(group).getByRole("button", { name: "Solo ocultos" }));
+    const group = screen.getByRole("radiogroup", { name: "Ocultos" });
+    await user.click(within(group).getByRole("radio", { name: /^Solo ocultos/ }));
 
     expect(onChange).toHaveBeenCalledWith({ hidden: "only" });
-    expect(within(group).getByRole("button", { name: "Solo ocultos" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(group).getByRole("button", { name: "No mostrar" })).toHaveAttribute("aria-pressed", "false");
+    expect(within(group).getByRole("radio", { name: /^Solo ocultos/ })).toBeChecked();
+    expect(within(group).getByRole("radio", { name: "No mostrar" })).not.toBeChecked();
   });
 
   it("Solo los sin fin", async () => {
@@ -360,7 +498,7 @@ describe("FilterPanel: ocultos y marcas", () => {
   it("muestra los filtros en inglés", () => {
     renderWithIntl(<PanelHarness />, { locale: "en" });
 
-    expect(within(screen.getByRole("group", { name: "Hidden" })).getByRole("button", { name: "Only hidden" })).toBeInTheDocument();
+    expect(within(screen.getByRole("radiogroup", { name: "Hidden" })).getByRole("radio", { name: /^Only hidden/ })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Marks" })).toBeInTheDocument();
   });
 });

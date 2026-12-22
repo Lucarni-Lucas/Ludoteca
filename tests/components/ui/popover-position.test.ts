@@ -84,6 +84,14 @@ describe("placePopover de un menú", () => {
     expect(place.left + MENU.width).toBeLessThanOrEqual(WIDE_SCREEN.width - EDGE_MARGIN);
   });
 
+  it("los del final de la fila van siempre pegados a su borde derecho", () => {
+    const anchor = button(900, 200);
+
+    const place = placePopover(anchor, MENU, WIDE_SCREEN, { ...OPTIONS, align: "end" });
+
+    expect(place.left + MENU.width).toBe(900 + 200);
+  });
+
   it("si no entra de ningún lado, se corre para quedar en la pantalla", () => {
     const narrow = { width: 300, height: 900 };
 

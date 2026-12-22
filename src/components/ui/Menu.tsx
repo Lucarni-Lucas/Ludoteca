@@ -7,10 +7,11 @@ import { useAnchoredPopover } from "@/hooks/use-anchored-popover";
 import { moveFocusWithArrows, OPTION_SELECTOR } from "./arrow-focus";
 import styles from "./Menu.module.css";
 
-/** 8 px debajo de su botón, pegado al borde donde entra. */
-const PLACEMENT = { gap: 8, align: "edge" } as const;
+/** 8 px debajo de su botón. */
+const MENU_GAP = 8;
 
-const SEARCH_SELECTOR = "[data-menu-search]";
+/** El buscador de una lista larga va antes que sus opciones. */
+const CONTROL_SELECTOR = `input, ${OPTION_SELECTOR}`;
 const CHECKED_SELECTOR = `${OPTION_SELECTOR}[aria-checked="true"]`;
 
 export type MenuWidth = "short" | "list" | "range";
@@ -25,6 +26,8 @@ type MenuProps = Readonly<{
   /** El filtro tiene algo elegido: el botón se ve prendido. */
   active?: boolean;
   width?: MenuWidth;
+  /** Pegado al borde izquierdo del botón (o al derecho, si no entra), o siempre al derecho: los del final de la fila. */
+  align?: "edge" | "end";
   /** Con `preventDefault` no se abre: el orden abre una hoja en el celu. */
   onButtonClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   onOpenChange?: (open: boolean) => void;
@@ -32,11 +35,11 @@ type MenuProps = Readonly<{
   children: (close: () => void) => ReactNode;
 }>;
 
-/** Con buscador, el foco va ahí; en una lista de una sola opción, a la elegida. */
+/** El primer control; si es una lista de una sola opción, la elegida. */
 function firstTarget(menu: HTMLElement): HTMLElement | null {
-  return [SEARCH_SELECTOR, CHECKED_SELECTOR, OPTION_SELECTOR]
-    .map((selector) => menu.querySelector<HTMLElement>(selector))
-    .find((element) => element !== null) ?? null;
+  const first = menu.querySelector<HTMLElement>(CONTROL_SELECTOR);
+  const chosen = first?.closest('[role="radiogroup"]')?.querySelector<HTMLElement>(CHECKED_SELECTOR);
+  return chosen ?? first;
 }
 
 /**
@@ -50,12 +53,13 @@ export function Menu({
   buttonLabel,
   active = false,
   width = "short",
+  align = "edge",
   onButtonClick,
   onOpenChange,
   children,
 }: MenuProps) {
   const id = useId();
-  const { anchor, popover, open, onToggle, hide } = useAnchoredPopover<HTMLButtonElement>(PLACEMENT);
+  const { anchor, popover, open, onToggle, hide } = useAnchoredPopover<HTMLButtonElement>({ gap: MENU_GAP, align });
   const notifyOpen = useRef(onOpenChange);
 
   useEffect(() => {

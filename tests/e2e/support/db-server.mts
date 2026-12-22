@@ -70,17 +70,44 @@ const SEED_LIBRARY_SQL = `
   from catalog, status
   where status.user_id = $1::uuid and status.system_key = 'backlog'`;
 
+// Estados propios en Dejado: «Motivo propio 01», «Motivo propio 02»…
+const SEED_DROPPED_STATUSES_SQL = `
+  insert into status (user_id, status_group, name, color, position)
+  select $1::uuid, 'dropped', 'Motivo propio ' || lpad(n::text, 2, '0'), 'coral', 100 + n
+  from generate_series(1, $2::int) as n`;
+
+// Reparte los juegos de la cuenta en esos estados, de a uno por vuelta.
+const SPREAD_LIBRARY_SQL = `
+  with own as (
+    select id, row_number() over (order by position) as n, count(*) over () as total
+    from status where user_id = $1::uuid and status_group = 'dropped' and system_key is null
+  ), game as (
+    select id, row_number() over (order by id) as n from library_game where user_id = $1::uuid
+  )
+  update library_game set status_id = own.id
+  from own, game
+  where library_game.id = game.id and own.n = 1 + game.n % own.total`;
+
+async function insertLibrary(userId: string, count: number, droppedStatuses: number): Promise<void> {
+  await control.query(SEED_LIBRARY_SQL, [userId, count]);
+
+  if (droppedStatuses > 0) {
+    await control.query(SEED_DROPPED_STATUSES_SQL, [userId, droppedStatuses]);
+    await control.query(SPREAD_LIBRARY_SQL, [userId]);
+  }
+}
+
 function seedLibrary(url: URL, response: ServerResponse): void {
   const email = url.searchParams.get("email") ?? "";
   const count = Number(url.searchParams.get("count"));
+  const droppedStatuses = Number(url.searchParams.get("droppedStatuses") ?? 0);
 
   if (email === "" || !Number.isInteger(count) || count < 1) {
     reply(response, HTTP_NOT_FOUND);
     return;
   }
 
-  control
-    .query(SEED_LIBRARY_SQL, [userIdFor(email), count])
+  insertLibrary(userIdFor(email), count, droppedStatuses)
     .then(() => reply(response, HTTP_NO_CONTENT))
     .catch((error: unknown) => reply(response, HTTP_SERVER_ERROR, JSON.stringify({ error: String(error) })));
 }

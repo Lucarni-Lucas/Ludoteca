@@ -18,6 +18,39 @@ export function CloseIcon({ size }: IconProps) {
   );
 }
 
+export function CheckIcon({ size }: IconProps) {
+  return (
+    <svg width={size} height={size} {...STROKE_PROPS} strokeWidth={3}>
+      <path d="M5 12l4 4 10-10" />
+    </svg>
+  );
+}
+
+export function ChevronDownIcon({ size }: IconProps) {
+  return (
+    <svg width={size} height={size} {...STROKE_PROPS}>
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
+export function SortIcon({ size }: IconProps) {
+  return (
+    <svg width={size} height={size} {...STROKE_PROPS}>
+      <path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4" />
+    </svg>
+  );
+}
+
+export function SelectIcon({ size }: IconProps) {
+  return (
+    <svg width={size} height={size} {...STROKE_PROPS}>
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <path d="M8 12l3 3 5-6" />
+    </svg>
+  );
+}
+
 export function BackIcon({ size }: IconProps) {
   return (
     <svg width={size} height={size} {...STROKE_PROPS}>

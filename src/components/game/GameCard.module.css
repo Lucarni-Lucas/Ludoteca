@@ -6,6 +6,7 @@
   --row-copies: 22px;
   --text-height: calc(var(--row-title) + var(--row-status) + var(--row-copies) + 2 * var(--space-6));
   --item-bleed: var(--space-12);
+  --check-room: 0px;
 
   position: relative;
   /* `content-visibility` recorta lo que sale de la tarjeta: el relleno deja entrar lo que asoma, y el margen lo compensa. */
@@ -14,6 +15,10 @@
   min-width: 0;
   margin-inline: calc(-1 * var(--item-bleed));
   padding-inline: var(--item-bleed);
+}
+
+.item[data-selecting] {
+  --check-room: calc(24px + var(--space-12));
 }
 
 .card {
@@ -33,10 +38,12 @@
   font: inherit;
 }
 
-.card[aria-pressed="true"] {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: var(--radius-md);
+/* Celu-Seleccion.html: la casilla, a la izquierda de la portada. */
+.check {
+  --option-mark-size: 24px;
+
+  flex: none;
+  display: flex;
 }
 
 .details {
@@ -125,7 +132,7 @@
   position: absolute;
   right: var(--item-bleed);
   bottom: calc(var(--space-12) + 1px + (var(--cover-row-height) - var(--text-height)) / 2);
-  left: calc(var(--item-bleed) + var(--cover-row-width) + var(--space-12));
+  left: calc(var(--item-bleed) + var(--check-room) + var(--cover-row-width) + var(--space-12));
   display: flex;
   align-items: center;
   gap: var(--space-6);
@@ -185,9 +192,31 @@
     border-bottom: 0;
   }
 
-  .card > :first-child {
+  .card > [data-cover] {
     grid-area: 1 / 1;
     margin-bottom: var(--space-4);
+  }
+
+  /* PC-Seleccion.html: la casilla sobre la portada, y el marco a 3 px de ella. */
+  .check {
+    --option-mark-size: 28px;
+    --check-rest-border: var(--on-cover);
+    --check-rest-bg: var(--cover-check-bg);
+
+    grid-area: 1 / 1;
+    place-self: start end;
+    position: relative;
+    z-index: 1;
+    margin: var(--space-10);
+  }
+
+  .card[aria-pressed="true"]::after {
+    content: "";
+    grid-area: 1 / 1;
+    margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) calc(var(--space-4) - var(--space-6));
+    border: 3px solid var(--focus);
+    border-radius: calc(var(--radius-md) + var(--space-6));
+    pointer-events: none;
   }
 
   .details,

@@ -1,41 +1,22 @@
-.section {
+.sections {
   display: flex;
   flex-direction: column;
-  gap: var(--space-14);
+  gap: var(--space-24);
 }
 
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-.groupLabel {
-  color: var(--color-text-muted);
-  font-size: var(--text-12);
-}
-
-.pills {
+.chips {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-8);
 }
 
-.clear {
-  flex: none;
-  min-height: var(--touch-target);
-  padding: 0 var(--space-12);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-accent);
-  cursor: pointer;
-  font: 600 var(--text-14) / 1 var(--font-body);
+.action {
+  height: var(--field-height-mobile);
+  border-color: var(--border-strong);
+  font-size: var(--text-15);
+  font-weight: 600;
 }
 
-.cta {
+.see {
   flex: 1;
-  height: var(--bar-button-height);
-  border-radius: var(--radius-field-search);
-  font-size: var(--text-16);
 }

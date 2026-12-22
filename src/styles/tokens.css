@@ -122,7 +122,7 @@
 
   /*
    * La paleta de estados (las claves que guarda status.color) lleva el valor escrito de su par del sistema:
-   * StatusBadge.test lee este archivo y resuelve un solo nivel. En 10b StatusBadge pasa a los --status-*.
+   * StatusBadge.test lee este archivo y resuelve un solo nivel. En 10d StatusBadge pasa a los --status-*.
    */
   --color-status-in-progress: #c8f25a; /* --status-playing */
   --color-status-in-progress-bg: rgba(200, 242, 90, 0.12);
@@ -249,6 +249,7 @@
   /* Puente hasta 10d: cada radio viejo con el valor del sistema más cercano (10a design.md §2). */
   --radius-xs: var(--radius-sm);
   --radius-mark: 4px;
+  --radius-option-mark: 6px;
   --radius-check-cover-mobile: var(--radius-sm);
   --radius-notice: var(--radius-md);
   --radius-field-search: var(--radius-md);
@@ -279,6 +280,7 @@
   /* Los chips y los menús (sistema/componentes/Chip y Menu) */
   --chip-height: 36px;
   --chip-height-small: 32px;
+  --option-mark-size: 20px;
   --menu-width: 300px;
   --menu-width-short: 280px;
   --menu-width-range: 348px;
@@ -302,6 +304,9 @@
   /* Las barras del marco (Celu-MisJuegos.html y PC-MisJuegos.html) */
   --top-bar-height: 60px;
   --top-bar-height-wide: 72px;
+  /* Hasta que `use-shell-top-height.ts` lo mide: la franja sin conexión lo agranda. */
+  --shell-top-height: calc(var(--top-bar-height) + env(safe-area-inset-top));
+  --library-bar-height: 60px;
   --logo-mark-size: 32px;
   --logo-mark-size-wide: 36px;
   /* Del sistema: los campos, y los de adentro de una barra de PC */
@@ -335,7 +340,6 @@
   --notice-icon-size: 40px;
   /* La lista de monedas se desplaza adentro del diálogo. */
   --currency-list-max-height: 264px;
-  --filter-column-width: 230px;
   --detail-column-max: 340px;
   /* El dibujo de una pantalla vacía (sistema/componentes/EmptyState) */
   --empty-art-size: 120px;

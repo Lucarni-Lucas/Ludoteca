@@ -1,120 +1,49 @@
+/*
+ * En el celu, 16 px de costado y 8 arriba, como las barras de `10a` (Celu-MisJuegos.html): se descuenta de los 20 que
+ * pone el marco a todas las pantallas.
+ */
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-14);
-}
-
-.top {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-14);
+  min-width: 0;
+  margin: calc(-1 * var(--space-12)) calc(-1 * var(--space-4)) 0;
 }
 
 .heading {
   display: flex;
   flex-direction: column;
-}
-
-/* En el celu el orden va debajo del buscador. */
-.sort {
-  order: 1;
+  gap: var(--space-6);
 }
 
 .summary {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-size: var(--text-13);
-}
-
-.filtersButton {
-  display: grid;
-  place-items: center;
-  width: var(--touch-target);
-  height: var(--touch-target);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.columns {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-14);
-}
-
-.filters {
-  display: none;
+  line-height: var(--space-18);
 }
 
 .results {
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-}
-
-.wideOnly {
-  display: none;
+  min-width: 0;
 }
 
 @media (min-width: 1024px) {
   .page {
-    gap: var(--space-28);
-  }
-
-  .top {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: var(--space-28) var(--space-16);
+    margin: var(--space-4) 0 0;
   }
 
   .heading {
-    gap: var(--space-8);
-  }
-
-  .sort {
-    order: 0;
-  }
-
-  .toolbar {
-    grid-column: 1 / -1;
+    gap: var(--space-10);
   }
 
   .summary {
-    font-size: inherit;
-  }
-
-  .filtersButton {
-    display: none;
-  }
-
-  .filters {
-    flex: none;
-    width: var(--filter-column-width);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-28);
-  }
-
-  .columns {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: var(--space-32);
+    font-size: var(--text-15);
+    line-height: var(--space-22);
   }
 
   .results {
-    flex: 1;
-    gap: var(--space-20);
-  }
-
-  .wideOnly {
-    display: block;
-  }
-
-  .narrowOnly {
-    display: none;
+    gap: var(--space-28);
+    margin-top: var(--space-28);
   }
 }

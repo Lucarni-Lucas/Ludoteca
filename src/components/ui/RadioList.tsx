@@ -1,6 +1,7 @@
 "use client";
 
-import { moveFocusWithArrows, OPTION_PROPS } from "./arrow-focus";
+import { moveFocusWithArrows } from "./arrow-focus";
+import { OptionRow } from "./OptionRow";
 import styles from "./RadioList.module.css";
 
 type RadioOption<Value extends string> = Readonly<{ value: Value; label: string; count?: number }>;
@@ -25,24 +26,14 @@ export function RadioList<Value extends string>({ label, options, value, onChang
       onKeyDown={(event) => moveFocusWithArrows(event, { wrap: false })}
     >
       {options.map((option) => (
-        <button
+        <OptionRow
           key={option.value}
-          type="button"
           role="radio"
-          aria-checked={option.value === value}
-          className={styles.row}
+          checked={option.value === value}
+          label={option.label}
+          count={option.count}
           onClick={() => onChange(option.value)}
-          {...OPTION_PROPS}
-        >
-          <span className={styles.mark} aria-hidden="true" />
-          <span className={styles.label}>{option.label}</span>
-          {option.count === undefined ? null : (
-            <>
-              {" "}
-              <span className={styles.count}>{option.count}</span>
-            </>
-          )}
-        </button>
+        />
       ))}
     </div>
   );

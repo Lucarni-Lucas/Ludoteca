@@ -83,6 +83,22 @@ function isRangeActive(range: NumberRange): boolean {
   return range.min !== null || range.max !== null;
 }
 
+/** Cómo se dice un rango: «5–15», «40 o más», «hasta 5» o un solo número. */
+export type RangeKind = "between" | "from" | "upTo" | "exact";
+
+/** `null` si no filtra. Desde 0 es lo mismo que sin «desde»: «< 5 h» se dice «hasta 5 h». */
+export function rangeKind({ min, max }: NumberRange): RangeKind | null {
+  if (max === null) {
+    return min === null ? null : "from";
+  }
+
+  if (min === max) {
+    return "exact";
+  }
+
+  return min === null || min === 0 ? "upTo" : "between";
+}
+
 function isWithin(value: number, range: NumberRange): boolean {
   return (range.min === null || value >= range.min) && (range.max === null || value <= range.max);
 }
