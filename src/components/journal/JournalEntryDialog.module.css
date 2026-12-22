@@ -16,7 +16,7 @@
 }
 
 .unit {
-  flex: 1 1 120px;
+  flex: 1 1 7.5rem;
   display: flex;
   align-items: center;
   gap: var(--space-8);

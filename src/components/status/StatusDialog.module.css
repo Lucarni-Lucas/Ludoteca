@@ -31,11 +31,11 @@
   }
 
   .groups {
-    flex: 1 1 240px;
+    flex: 1 1 15rem;
   }
 
   .panel {
-    flex: 2 1 400px;
+    flex: 2 1 25rem;
     min-width: 0;
     padding: var(--space-20);
     border-top: 0;

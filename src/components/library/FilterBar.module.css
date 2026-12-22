@@ -1,0 +1,79 @@
+/* En el celu los filtros están en su hoja: de acá se ve solo lo que va a la derecha. */
+.bar {
+  display: contents;
+}
+
+.filters {
+  display: none;
+}
+
+.item {
+  flex: none;
+  display: flex;
+  max-width: 100%;
+}
+
+/* Con un menú abierto no se muda ningún botón: si lo elegido lo alarga, se corta con «…» hasta que se cierra. */
+.filters:has(:popover-open) .item {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.pill {
+  gap: var(--space-6);
+  max-width: var(--menu-width);
+  padding: 0 var(--space-10) 0 var(--space-14);
+}
+
+.pill:not([data-active]) {
+  color: var(--text-soft);
+}
+
+.pill svg {
+  flex: none;
+}
+
+.text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+
+.clear {
+  position: relative;
+  flex: none;
+  height: var(--chip-height);
+  padding: 0 var(--space-6);
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font: 600 var(--text-14) / 1 var(--font-body);
+}
+
+.aside {
+  margin-left: auto;
+}
+
+@media (min-width: 1024px) {
+  .bar,
+  .filters {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+
+  .filters {
+    /* Los que no entran se ubican contra el renglón para medirlos. */
+    position: relative;
+    flex: 1;
+  }
+
+  .filters:not([data-measured]) {
+    overflow-x: clip;
+  }
+}

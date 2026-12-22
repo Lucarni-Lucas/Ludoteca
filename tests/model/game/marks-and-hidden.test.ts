@@ -43,12 +43,20 @@ describe("filtro «Ocultos»", () => {
     expect(cleared.hidden).toBe("exclude");
   });
 
-  it("«Limpiar» conserva «Mostrar ocultos»", () => {
+  it("«Limpiar» vuelve «Mostrar ocultos» a «No mostrar»", () => {
     const filters = { ...NO_FILTERS, hidden: "include" as const, storeIds: ["steam"] };
 
     const cleared = clearedFilters(filters);
 
-    expect(cleared).toEqual({ ...NO_FILTERS, hidden: "include" });
+    expect(cleared).toEqual(NO_FILTERS);
+  });
+
+  it.each(["exclude", "include", "only"] as const)("con «%s», dice cuántos ocultos hay en toda la biblioteca", (filter) => {
+    const games = [hidden, hades, hollow];
+
+    const counts = countLibraryOptions(games, filter);
+
+    expect(counts.hidden).toBe(1);
   });
 });
 

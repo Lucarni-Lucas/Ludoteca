@@ -1,21 +1,159 @@
+/* Celu-Seleccion.html: «× 2 seleccionados» ocupa la fila fija, con la «×» contra el borde. */
 .bar {
+  flex: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-10);
-  padding: var(--space-12) var(--space-14);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-accent);
-  background: var(--color-surface-raised);
+  gap: 0 var(--space-4);
+  min-width: 0;
+  margin-left: calc(-1 * var(--space-12));
 }
 
 .count {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-16);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.actions {
+.cancel {
+  order: -1;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  font: 600 var(--text-14) / 1 var(--font-body);
+}
+
+/* En el celu el botón es solo la «×», pero se sigue llamando «Cancelar». */
+.cancelText {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.divider {
+  display: none;
+}
+
+.error {
+  flex: 1 1 100%;
+  padding: 0 0 var(--space-8) var(--space-12);
+}
+
+/* La acción, en el lugar de la barra de secciones, que mientras tanto no está (`BottomNav.module.css`). */
+.action {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding-bottom: max(var(--space-12), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+}
+
+.mark {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: var(--space-8);
+  width: 100%;
+  height: var(--bottom-nav-link-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font: 600 var(--text-11) / var(--space-14) var(--font-body);
+}
+
+.mark svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.mark:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* PC-Seleccion.html. */
+@media (min-width: 1024px) {
+  .bar {
+    gap: var(--space-8);
+    min-height: 3.125rem;
+    margin-left: 0;
+    padding: var(--space-6) var(--space-6) var(--space-6) var(--space-16);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+  }
+
+  .count {
+    font-size: var(--text-15);
+  }
+
+  .action {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .mark {
+    flex-direction: row;
+    height: var(--chip-height);
+    padding: 0 var(--space-14) 0 var(--space-12);
+    border: 1px solid var(--track-border);
+    border-radius: var(--radius-sm);
+    background: var(--track);
+    font-size: var(--text-14);
+  }
+
+  .mark svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .divider {
+    display: block;
+    width: 1px;
+    height: 1.5rem;
+    margin: 0 var(--space-4);
+    background: var(--border-strong);
+  }
+
+  .cancel {
+    order: 0;
+    width: auto;
+    height: var(--chip-height);
+    padding: 0 var(--space-12);
+    border-radius: var(--radius-sm);
+  }
+
+  .cancelText {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .error {
+    padding: 0;
+  }
 }

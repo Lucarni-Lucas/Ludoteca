@@ -1,31 +1,49 @@
+/* sistema/componentes/GameRow (celu) y GameCard (la grilla, desde 700 px), sobre un solo DOM. */
 .item {
+  --row-title: 1.25rem;
+  --row-status: 1.375rem;
+  /* También la usan los botones del renglón, para llegar a 44 px sin sumar alto. */
+  --row-copies: 1.375rem;
+  --text-height: calc(var(--row-title) + var(--row-status) + var(--row-copies) + 2 * var(--space-6));
+  --item-bleed: var(--space-12);
+  --check-room: 0rem;
+
+  position: relative;
+  /* `content-visibility` recorta lo que sale de la tarjeta: el relleno deja entrar lo que asoma, y el margen lo compensa. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 96px;
+  contain-intrinsic-size: auto 6.5625rem;
   min-width: 0;
+  margin-inline: calc(-1 * var(--item-bleed));
+  padding-inline: var(--item-bleed);
+}
+
+.item[data-selecting] {
+  --check-room: calc(1.5rem + var(--space-12));
 }
 
 .card {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-14);
+  gap: var(--space-12);
   width: 100%;
-  min-height: var(--touch-target);
   padding: var(--space-12) 0;
   border: 0;
-  border-bottom: 1px solid var(--color-border-row);
+  border-bottom: 1px solid var(--border);
   background: transparent;
-  color: var(--color-text);
+  color: var(--text);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
   font: inherit;
 }
 
-.card[aria-pressed="true"] {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: var(--radius-md);
+/* Celu-Seleccion.html: la casilla, a la izquierda de la portada. */
+.check {
+  --option-mark-size: 1.5rem;
+
+  flex: none;
+  display: flex;
 }
 
 .details {
@@ -33,140 +51,198 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
-.titleRow {
+/* El lugar del renglón de las copias, que va fuera del link. */
+.details::after {
+  content: "";
+  height: var(--row-copies);
+}
+
+.titleRow,
+.statusRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-8);
   min-width: 0;
 }
 
+.titleRow {
+  height: var(--row-title);
+}
+
+.statusRow {
+  height: var(--row-status);
+}
+
 .title {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 600;
-  font-size: var(--text-15);
-  line-height: 1.25;
+  font: 600 var(--text-15) / var(--row-title) var(--font-body);
+}
+
+.played {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-muted);
+  font: 400 var(--text-12) / 1 var(--font-mono);
+}
+
+.status {
+  flex: 1;
+  min-width: 0;
+  display: flex;
 }
 
 .score {
   flex: none;
-  color: var(--color-text);
-  font: 500 var(--text-19) / 1 var(--font-mono);
-}
-
-.scoreOutOf {
-  display: none;
-  color: var(--color-text-faint);
-  font-size: var(--text-11);
-}
-
-.statusRow {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-6);
-}
-
-.played {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-5);
-  color: var(--color-text-muted);
-  font-size: var(--text-13);
+  gap: var(--space-4);
+  color: var(--text);
+  white-space: pre;
+  font: 600 var(--text-13) / 1 var(--font-mono);
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5);
-}
-
-.badge {
-  padding: var(--space-5) var(--space-7);
-  border-radius: var(--radius-xs);
-  background: var(--color-text);
-  color: var(--color-bg);
-  font: 500 var(--text-10) / 1 var(--font-mono);
-  letter-spacing: 0.06em;
-}
-
-@media (min-width: 1024px) {
-  .item {
-    contain-intrinsic-size: auto 340px;
-  }
-
-  .card {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-12);
-    height: 100%;
-    padding: 0;
-    border-bottom: 0;
-  }
-
-  .details {
-    gap: var(--space-8);
-  }
-
-  .titleRow {
-    align-items: baseline;
-  }
-
-  .title {
-    font-size: var(--text-15);
-    line-height: 1.3;
-  }
-
-  .score {
-    font-size: var(--text-15);
-  }
-
-  .scoreOutOf {
-    display: inline;
-  }
-
-  .statusRow {
-    gap: var(--space-10);
-  }
-
-  .chips {
-    gap: var(--space-6);
-  }
-
-  /* En PC, las marcas van sobre la portada. */
-  .badge {
-    position: absolute;
-    top: var(--space-14);
-    right: var(--space-14);
-  }
-
-  .badge + .badge {
-    top: calc(var(--space-14) + var(--status-badge-height));
-  }
-}
-
-/* El «i» del abandono: su lugar al final de la fila de copias y el ancla del botón (`07` design.md §8). */
-.item {
-  position: relative;
-  --abandon-mark-size: 18px;
-}
-
-.abandonSpace {
+.score svg {
   flex: none;
-  align-self: center;
-  width: var(--abandon-mark-size);
-  height: var(--abandon-mark-size);
-  anchor-name: var(--abandon-anchor);
+  color: var(--score-star);
 }
 
 /* « · Excelente», con el interruptor prendido, después del puntaje de siempre. */
 .scoreLabel {
-  color: var(--color-text-muted);
-  font: 500 var(--text-12) / 1 var(--font-body);
+  margin-left: calc(-1 * var(--space-4));
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+
+/*
+ * Del alto que le reserva `.details::after`, encima de la fila. Fuera de sus botones, el dedo le llega al link: la fila
+ * entera abre la ficha.
+ */
+.copiesRow {
+  position: absolute;
+  right: var(--item-bleed);
+  bottom: calc(var(--space-12) + 1px + (var(--cover-row-height) - var(--text-height)) / 2);
+  left: calc(var(--item-bleed) + var(--check-room) + var(--cover-row-width) + var(--space-12));
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: var(--row-copies);
+  pointer-events: none;
+}
+
+.copiesRow button,
+.copiesRow [popover] {
+  pointer-events: auto;
+}
+
+/* sistema/componentes/Mark: sin color, porque el color es de los estados. */
+.mark {
+  flex: none;
+  padding: 0.0625rem var(--space-6);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-mark);
+  color: var(--text-muted);
+  font: 400 var(--text-10) / var(--space-14) var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.actions {
+  flex: none;
+  display: flex;
+  gap: var(--space-6);
+  margin-left: auto;
+}
+
+@media (min-width: 700px) {
+  .item {
+    --row-title: 1.375rem;
+    --row-status: 1.5rem;
+    --row-copies: 1.5rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    contain-intrinsic-size: auto 21.25rem;
+    margin-block: calc(-1 * var(--item-bleed));
+    padding-block: var(--item-bleed);
+  }
+
+  .copiesRow {
+    position: static;
+    min-width: 0;
+  }
+
+  /* El puntaje comparte celda con la portada: así queda encima de ella sin otro elemento. */
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-8);
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .card > [data-cover] {
+    grid-area: 1 / 1;
+    margin-bottom: var(--space-4);
+  }
+
+  /* PC-Seleccion.html: la casilla sobre la portada, y el marco a 3 px de ella. */
+  .check {
+    --option-mark-size: 1.75rem;
+    --check-rest-border: var(--on-cover);
+    --check-rest-bg: var(--cover-check-bg);
+
+    grid-area: 1 / 1;
+    place-self: start end;
+    position: relative;
+    z-index: 1;
+    margin: var(--space-10);
+  }
+
+  .card[aria-pressed="true"]::after {
+    content: "";
+    grid-area: 1 / 1;
+    place-self: stretch;
+    margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) calc(var(--space-4) - var(--space-6));
+    border: 3px solid var(--focus);
+    border-radius: calc(var(--radius-md) + var(--space-6));
+    pointer-events: none;
+  }
+
+  .details,
+  .statusRow {
+    display: contents;
+  }
+
+  .details::after {
+    content: none;
+  }
+
+  .status {
+    height: var(--row-status);
+  }
+
+  .score {
+    grid-area: 1 / 1;
+    place-self: end start;
+    position: relative;
+    max-width: calc(100% - 2 * var(--space-8));
+    height: var(--score-pill-height);
+    margin: 0 var(--space-8) calc(var(--space-8) + var(--space-4));
+    padding: 0 var(--space-8);
+    border-radius: var(--radius-pill);
+    background: var(--cover-overlay);
+    color: var(--on-cover);
+  }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterLibrary, hasActiveFilters, type LibraryFilters, NO_FILTERS } from "@/model/game/filters";
+import { countActiveFilters, countMoreFilters, filterLibrary, hasActiveFilters, type LibraryFilters, NO_FILTERS } from "@/model/game/filters";
 import type { LibraryGame } from "@/model/game/library-game";
 import { normalizeText } from "@/model/game/normalize-text";
 
@@ -254,8 +254,16 @@ describe("normalizeText", () => {
 });
 
 describe("hasActiveFilters", () => {
-  it("no cuenta «Mostrar ocultos» como filtro para limpiar", () => {
+  it("cuenta «Mostrar ocultos» como filtro para limpiar", () => {
     const filters = { ...NO_FILTERS, hidden: "include" as const };
+
+    const active = hasActiveFilters(filters);
+
+    expect(active).toBe(true);
+  });
+
+  it("sin nada elegido no hay filtros", () => {
+    const filters = { ...NO_FILTERS, title: "   " };
 
     const active = hasActiveFilters(filters);
 
@@ -268,6 +276,33 @@ describe("hasActiveFilters", () => {
     const active = hasActiveFilters(filters);
 
     expect(active).toBe(true);
+  });
+});
+
+describe("countActiveFilters", () => {
+  it.each<[string, Partial<LibraryFilters>, number]>([
+    ["una tienda y la marca «Sin fin»", { storeIds: ["steam"], marks: ["endless"] }, 2],
+    ["tres tiendas", { storeIds: ["steam", "gog", "epic"] }, 1],
+    ["un rango con un solo extremo", { duration: { min: null, max: 5 } }, 1],
+    ["un estado suelto y un grupo entero", { statusIds: ["tried"], groups: ["in_progress"] }, 1],
+    ["«Mostrar ocultos»", { hidden: "include" }, 1],
+    ["ninguno", {}, 0],
+  ])("Cuántos filtros hay en el celu: %s", (_, changes, expected) => {
+    const filters = { ...NO_FILTERS, ...changes };
+
+    const count = countActiveFilters(filters);
+
+    expect(count).toBe(expected);
+  });
+});
+
+describe("countMoreFilters", () => {
+  it("cuenta cada marca y los ocultos, y nada de los otros filtros", () => {
+    const filters = { ...NO_FILTERS, storeIds: ["steam"], marks: ["endless", "hundred_percent"] as const, hidden: "only" as const };
+
+    const count = countMoreFilters(filters);
+
+    expect(count).toBe(3);
   });
 });
 

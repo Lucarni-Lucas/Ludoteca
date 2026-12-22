@@ -5,8 +5,19 @@
   gap: var(--space-8);
 }
 
-.title {
+.headings {
   min-width: 0;
+}
+
+.eyebrow {
+  margin: 0 0 var(--space-4);
+  color: var(--text-muted);
+  font: 500 var(--text-11) / var(--space-14) var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.title {
   margin: 0;
   /* page-title del sistema: 32/36 en el celu, 40/44 en la PC */
   font: 700 var(--text-32) / 1.125 var(--font-display);
@@ -21,6 +32,10 @@
 }
 
 @media (min-width: 1024px) {
+  .eyebrow {
+    margin-bottom: var(--space-6);
+  }
+
   .title {
     font-size: var(--text-40);
     line-height: 1.1;

@@ -76,11 +76,11 @@ describe("LibraryScreen sin conexión", () => {
     const user = userEvent.setup();
     renderWithIntl(libraryScreen("offline"));
 
-    await user.type(screen.getByRole("textbox", { name: "Buscar por título" }), "civ");
+    await user.type(screen.getByRole("textbox", { name: "Filtrar por título" }), "civ");
 
     expect(screen.queryByText("Hades")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Civilization VI/ })).toHaveAttribute("href", "/games/civ");
-    expect(screen.getByRole("combobox")).toBeEnabled();
+    expect(screen.getByRole("button", { name: /^Ordenar por/ })).toBeEnabled();
   });
 
   it("con conexión todo vuelve a habilitarse", async () => {
@@ -91,7 +91,8 @@ describe("LibraryScreen sin conexión", () => {
     rerender(libraryScreen("online"));
     await user.click(screen.getByRole("button", { name: "Ver cuáles" }));
 
-    expect(screen.getByRole("button", { name: "Seleccionar" })).toBeEnabled();
+    // Detrás de la lista abierta, la pantalla no está al alcance.
+    expect(screen.getByRole("button", { name: "Seleccionar", hidden: true })).toBeEnabled();
     expect(screen.getByRole("button", { name: "No avisar por ninguno" })).toBeEnabled();
   });
 });

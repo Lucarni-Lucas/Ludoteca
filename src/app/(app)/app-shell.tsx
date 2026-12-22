@@ -10,6 +10,7 @@ import { TopNav } from "@/components/layout/TopNav";
 import { useActiveSection } from "@/hooks/use-active-section";
 import { ConnectivityProvider, useConnectivity } from "@/hooks/use-connectivity";
 import { useOfflineSnapshot } from "@/hooks/use-offline-snapshot";
+import { useShellTopHeight } from "@/hooks/use-shell-top-height";
 import { offlineScreenOf } from "@/model/device/offline-screen";
 
 import styles from "./app-shell.module.css";
@@ -26,13 +27,14 @@ export function ShellFrame({ children }: ShellProps) {
   const { section, isSettings } = useActiveSection();
   const { mode, age } = useConnectivity();
   const pathname = usePathname();
+  const top = useShellTopHeight<HTMLDivElement>();
   const offlineMode = mode === "online" ? null : mode;
   const needsConnection = offlineMode !== null && offlineScreenOf(pathname).kind === "needsConnection";
 
   return (
     <>
       {/* Fijo arriba al bajar: la franja sin conexión y la barra van juntas (10a design.md §5). */}
-      <div className={styles.top}>
+      <div ref={top} className={styles.top}>
         {offlineMode ? <OfflineBanner mode={offlineMode} age={age} /> : null}
         <TopNav activeSection={section} settingsActive={isSettings} />
       </div>

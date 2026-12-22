@@ -30,7 +30,8 @@ describe("textos de la navegación", () => {
 
     renderWithIntl(<LibraryEmpty />, { locale });
 
-    expect(screen.getByRole("link", { name: /^Agregá/ })).toHaveAttribute("href", "/add");
+    expect(screen.getByText("Agregá tu primer juego, o traé los que ya tenés en otra tienda.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Agregar juego" })).toHaveAttribute("href", "/add");
   });
 
   it("Llamado a la acción en inglés", () => {

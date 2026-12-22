@@ -1,97 +1,229 @@
-/* Main.dc.html: el aviso arriba de la biblioteca, en ámbar. */
+/* Celu-MisJuegos.html: un solo renglón. */
 .notice {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  padding: var(--space-18) var(--space-20);
-  border-radius: var(--radius-notice);
-  background: var(--color-notice-bg);
-  border: 1px solid var(--color-notice-border);
-}
-
-.summary {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-16) var(--space-24);
+  gap: var(--space-10);
+  margin-top: var(--space-12);
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-10);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
 .icon {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--notice-icon-size);
-  height: var(--notice-icon-size);
-  border-radius: var(--radius-sm);
-  background: var(--color-notice-icon-bg);
-  color: var(--color-warning);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-option-mark);
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 
-.summaryText {
-  flex: 1 1 240px;
+.icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.summary {
+  flex: 1;
   min-width: 0;
   margin: 0;
+  font-size: var(--text-14);
   font-weight: 600;
-  color: var(--color-family-warning-text);
+  line-height: var(--space-20);
 }
 
-.toggle,
-.stopAll {
-  border-color: var(--color-notice-border);
-  color: var(--color-family-warning-text);
+.long {
+  display: none;
+}
+
+/* 44 px para el dedo y 36 a la vista, sin sumarle alto al renglón. */
+.show,
+.view,
+.stop {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: var(--touch-target);
+  margin-block: calc((var(--chip-height) - var(--touch-target)) / 2);
+  padding: 0 var(--space-14);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  font: 600 var(--text-14) / 1 var(--font-body);
+}
+
+.show::before,
+.view::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--touch-target) - var(--chip-height)) / 2) 0;
+  border: 1px solid var(--border-strong);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.show {
+  color: var(--warning);
+}
+
+.show::before {
+  border-color: currentColor;
+}
+
+.stop {
+  padding: 0 var(--space-12);
+  color: var(--text-soft);
+}
+
+.stop:disabled,
+.stopAll:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-14);
+  line-height: var(--space-20);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Celu-Repetidos.html: los botones, debajo de las copias. */
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-10) var(--space-12);
+  padding: var(--space-14) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cover {
+  --cover-small-width: 2.75rem;
+  --cover-small-height: 3.6875rem;
+
+  grid-row: span 2;
+}
+
+/* Lisa y con las iniciales al medio, como las de la biblioteca. */
+.cover [data-cover] {
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-option-mark);
+  background-image: none;
 }
 
 .details {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-16);
-}
-
-.list {
-  align-self: stretch;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-
-.item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8) var(--space-16);
-  padding-top: var(--space-12);
-  border-top: 1px solid var(--color-notice-border);
+  gap: var(--space-6);
+  min-width: 0;
 }
 
 .gameTitle {
-  flex: 1 1 100%;
   margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-15);
   font-weight: 600;
-  color: var(--color-text);
+  line-height: var(--space-20);
 }
 
 .copies {
-  flex: 1 1 240px;
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  color: var(--color-notice-text);
+  color: var(--text-soft);
   font-size: var(--text-14);
+  line-height: var(--space-20);
 }
 
 .actions {
+  grid-column: 2;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-8);
 }
 
-.action {
-  color: var(--color-family-warning-text);
+.stopAll {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--field-height-mobile);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font: 600 var(--text-15) / 1 var(--font-body);
+}
+
+/* PC-MisJuegos.html y PC-Repetidos.html. */
+@media (min-width: 1024px) {
+  .notice {
+    gap: var(--space-16);
+    margin-top: 0;
+    padding: var(--space-12) var(--space-12) var(--space-12) var(--space-14);
+  }
+
+  .icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .summary {
+    font-size: var(--text-15);
+    line-height: var(--space-22);
+  }
+
+  .long {
+    display: inline;
+  }
+
+  .short {
+    display: none;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+  }
+
+  .details {
+    flex: 1;
+    gap: var(--space-4);
+  }
+
+  .actions {
+    flex-wrap: nowrap;
+  }
+
+  .stopAll {
+    width: auto;
+    height: var(--touch-target);
+    font-size: var(--text-14);
+  }
 }

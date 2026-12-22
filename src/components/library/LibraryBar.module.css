@@ -1,0 +1,147 @@
+/*
+ * El fondo y la línea llegan a los dos bordes de la pantalla sin ensanchar la página: `border-image` se dibuja afuera
+ * de la caja y no cuenta como contenido.
+ */
+.bar {
+  position: sticky;
+  top: var(--shell-top-height);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--library-bar-height);
+  border-image: linear-gradient(to top, var(--border) 1px, var(--bg) 1px) fill 0 / 0 / 0 100vmax;
+}
+
+.filtersButton {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: var(--touch-target);
+  padding: 0 var(--space-14);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font: 600 var(--text-14) / 1 var(--font-body);
+}
+
+/* 44 px para el dedo y 40 a la vista. */
+.filtersButton::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--touch-target) - var(--field-height-bar)) / 2) 0;
+  z-index: -1;
+  border: 1px solid var(--track-border);
+  border-radius: inherit;
+  background: var(--track);
+}
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--space-18);
+  height: var(--space-18);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-accent-ring);
+  font: 500 var(--text-11) / 1 var(--font-mono);
+}
+
+/* En el celu, el orden va en la misma fila que «Filtros», y el campo del título está en la hoja. */
+.aside {
+  display: contents;
+}
+
+.title {
+  display: none;
+}
+
+.select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  font: 500 var(--text-14) / 1 var(--font-body);
+}
+
+.select:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Fuera de la vista y no del nombre: en el celu el botón es solo el dibujo. */
+.selectText {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Eligiendo juegos, «× 2 seleccionados» ocupa toda la fila. */
+.bar[data-selecting] > .filtersButton,
+.bar[data-selecting] .aside {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-12);
+    padding: var(--space-20) 0 var(--space-16);
+  }
+
+  .filtersButton {
+    display: none;
+  }
+
+  .aside,
+  .bar[data-selecting] .aside {
+    display: flex;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--space-10);
+    min-width: 0;
+  }
+
+  .title {
+    display: block;
+    /* Lo que mide «Filtrar por título…» con el dibujo: antes de cortarlo, baja de renglón con el orden. */
+    flex: 1 0 10.25rem;
+    width: 10.25rem;
+    max-width: 15rem;
+  }
+
+  .select {
+    width: auto;
+    height: var(--chip-height);
+    padding: 0 var(--space-12);
+    border-radius: var(--radius-sm);
+  }
+
+  .selectText {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}

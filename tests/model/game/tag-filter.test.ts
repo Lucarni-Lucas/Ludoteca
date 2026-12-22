@@ -42,6 +42,14 @@ describe("filtro por etiqueta", () => {
     expect(options).toEqual([]);
   });
 
+  it("Índice e Indie: en orden alfabético, sin distinguir mayúsculas ni tildes", () => {
+    const games = [buildGame({ tags: ["Narrativo", "Indie", "Índice", "cooperativo"] })];
+
+    const options = listTagOptions(games, "exclude");
+
+    expect(options.map(({ tag }) => tag)).toEqual(["cooperativo", "Índice", "Indie", "Narrativo"]);
+  });
+
   it("dos etiquetas valen «cualquiera de ellas», sin distinguir mayúsculas", () => {
     const filters = { ...NO_FILTERS, tags: ["narrativo", "Para jugar con amigos"] };
 

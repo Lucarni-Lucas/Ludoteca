@@ -146,7 +146,7 @@
 /* Escritorio-LoTengo.dc.html: la portada, el veredicto con la nota, y las copias con dónde comprarlo. */
 @media (min-width: 1024px) {
   .card {
-    grid-template-columns: auto minmax(220px, 1fr) minmax(300px, 1fr);
+    grid-template-columns: auto minmax(13.75rem, 1fr) minmax(18.75rem, 1fr);
     grid-template-areas:
       "cover heading copies"
       "cover notes buy";

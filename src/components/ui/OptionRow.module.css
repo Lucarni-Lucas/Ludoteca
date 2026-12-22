@@ -1,0 +1,83 @@
+/* sistema/componentes/Checkbox y Radio: filas de 40 px en la PC y de 52 px en el celu. */
+.row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--sheet-row-height);
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  font: 500 var(--text-16) / 1.4 var(--font-body);
+}
+
+.row[aria-checked="true"],
+.row[aria-pressed="true"] {
+  background: var(--track);
+  font-weight: 600;
+}
+
+.check,
+.radio {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--option-mark-size);
+  height: var(--option-mark-size);
+  border: 2px solid var(--field-border);
+  border-radius: var(--radius-pill);
+}
+
+.check {
+  border-color: var(--check-rest-border, var(--field-border));
+  border-radius: var(--radius-option-mark);
+  background: var(--check-rest-bg, var(--surface));
+}
+
+.check svg {
+  width: 70%;
+  height: auto;
+}
+
+.check[data-checked="true"],
+.radio[data-checked="true"] {
+  border-color: var(--check);
+  background: var(--check);
+  color: var(--on-check);
+  box-shadow: var(--shadow-accent-ring);
+}
+
+.radio[data-checked="true"]::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--on-check);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  flex: none;
+  color: var(--text-muted);
+  font: 500 var(--text-12) / 1 var(--font-mono);
+}
+
+@media (min-width: 1024px) {
+  .row {
+    min-height: var(--menu-row-height);
+    font-size: var(--text-14);
+  }
+}

@@ -3,6 +3,7 @@
 import { CacheableResponsePlugin, CacheFirst, ExpirationPlugin, NetworkOnly, type PrecacheEntry, Serwist, type SerwistGlobalConfig } from "serwist";
 
 import { COVERS_CACHE, OTHER_COVERS_CACHE } from "../device/cache-names";
+import { CLAIM_PAGES_MESSAGE } from "../device/service-worker";
 import { notificationFromPush, opensInApp, urlToOpen } from "./sw-push";
 import {
   MAX_CACHED_COVERS,
@@ -77,6 +78,13 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+// `clientsClaim` corre una sola vez, al activarse: la página que se estaba cargando en ese momento lo pide después.
+self.addEventListener("message", (event) => {
+  if (event.origin === self.location.origin && event.data === CLAIM_PAGES_MESSAGE) {
+    event.waitUntil(self.clients.claim());
+  }
+});
 
 // Los avisos (`09` design.md §10): mostrar lo que llega y, al tocarlo, abrir la app o la página de Epic.
 self.addEventListener("push", (event) => {

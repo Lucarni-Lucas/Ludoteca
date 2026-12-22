@@ -11,6 +11,7 @@ import {
   goOnline,
   readStored,
   saveOfflineCopy,
+  storedSavedAt,
   waitForServiceWorker,
 } from "./support/offline.ts";
 import { signIn, signInAsNewAccount, signInButton } from "./support/session.ts";
@@ -76,6 +77,24 @@ test.describe("App instalable", () => {
     );
 
     expect(reached).toBe(false);
+  });
+
+  test("La primera visita", async ({ page }) => {
+    await signInAsNewAccount(page);
+    await page.goto("/library");
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+    await page.addInitScript(() => {
+      sessionStorage.setItem("started-outside", String(navigator.serviceWorker.controller === null));
+    });
+    const openedAt = Date.now();
+
+    // Recargar sin caché saltea el service worker: la página queda afuera, como la que se abre mientras se activa.
+    const devTools = await page.context().newCDPSession(page);
+    await Promise.all([page.waitForEvent("load"), devTools.send("Page.reload", { ignoreCache: true })]);
+
+    expect(await page.evaluate(() => sessionStorage.getItem("started-outside"))).toBe("true");
+    await waitForServiceWorker(page);
+    await expect.poll(async () => Date.parse((await storedSavedAt(page)) ?? "") >= openedAt).toBe(true);
   });
 
   test("Instalar en Android", async () => {

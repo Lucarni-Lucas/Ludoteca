@@ -1,0 +1,41 @@
+/* sistema/componentes/SegmentedControl */
+.group {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--track-border);
+  border-radius: var(--radius-pill);
+  background: var(--track);
+}
+
+.option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  /* Quien lo usa puede juntar los botones donde hay menos lugar. */
+  gap: var(--segment-gap, var(--space-8));
+  height: var(--chip-height);
+  padding: 0 var(--segment-padding, var(--space-14));
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  font: 600 var(--text-14) / 1 var(--font-body);
+}
+
+/* Hasta el borde de la píldora: 44 px para el dedo. */
+.option::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--chip-height) - var(--touch-target)) / 2) -1px;
+}
+
+.option[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--on-selected);
+  box-shadow: var(--shadow-selected);
+}

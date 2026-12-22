@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -9,6 +9,7 @@ import { groupStatuses } from "@/model/status/status";
 import { buildCopy, buildGame, STATUSES } from "../game/game-fixtures";
 
 import { renderWithIntl } from "../../i18n/render-with-intl";
+import { installPopover } from "../ui/popover-polyfill";
 
 vi.mock("@/app/(app)/library/actions", () => ({ setHiddenAction: vi.fn() }));
 
@@ -25,25 +26,36 @@ const SOLITAIRE = buildGame({
 });
 
 describe("el filtro de tiendas y los juegos ocultos", () => {
+  beforeEach(installPopover);
+
   beforeEach(() => {
     window.history.replaceState(null, "", "/library");
   });
 
+  async function openStores(user: ReturnType<typeof userEvent.setup>): Promise<void> {
+    await user.click(screen.getByRole("button", { name: "Tienda" }));
+  }
+
   it("Tienda con todos sus juegos ocultos", async () => {
     const user = userEvent.setup();
     renderScreen([HADES, SOLITAIRE]);
-    expect(screen.queryAllByRole("button", { name: /^Xbox/ })).toEqual([]);
+    await openStores(user);
+    expect(screen.queryByRole("checkbox", { name: /^Xbox/ })).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");
 
-    await user.click(within(screen.getAllByRole("group", { name: "Ocultos" })[0]).getByRole("button", { name: "Mostrar ocultos" }));
+    await user.click(screen.getByRole("button", { name: "Más filtros" }));
+    await user.click(screen.getByRole("radio", { name: /^Mostrar ocultos/ }));
+    await openStores(user);
 
-    expect(screen.getAllByRole("button", { name: "Xbox 1" }).length).toBeGreaterThan(0);
+    expect(screen.getByRole("checkbox", { name: "Xbox 1" })).toBeInTheDocument();
   });
 
-  it("sigue ofreciendo la tienda de los juegos visibles", () => {
+  it("sigue ofreciendo la tienda de los juegos visibles", async () => {
+    const user = userEvent.setup();
     renderScreen([HADES, SOLITAIRE]);
 
-    const steam = screen.getAllByRole("button", { name: "Steam 1" });
+    await openStores(user);
 
-    expect(steam.length).toBeGreaterThan(0);
+    expect(screen.getByRole("checkbox", { name: "Steam 1" })).toBeInTheDocument();
   });
 });

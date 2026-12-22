@@ -1,32 +1,55 @@
 import { useTranslations } from "next-intl";
-import type { ChangeEvent, ReactNode } from "react";
+import type { ChangeEvent } from "react";
 
-import controls from "@/components/ui/controls.module.css";
+import { Chip } from "@/components/ui/Chip";
 import { isSameRange, NO_RANGE, type NumberRange, type RangePreset } from "@/model/game/filters";
 
+import { type FilterAspect, FilterSection } from "./FilterSection";
 import styles from "./RangeFilter.module.css";
 
 type RangeFilterProps = Readonly<{
+  aspect: FilterAspect;
   title: string;
-  aside?: string;
   unit?: string;
   range: NumberRange;
   presets?: readonly RangePreset[];
   minPlaceholder: string;
   maxPlaceholder: string;
   step?: string;
-  hint?: ReactNode;
+  hint?: string;
   onChange: (range: NumberRange) => void;
 }>;
 
-function toBound(event: ChangeEvent<HTMLInputElement>): number | null {
-  const { value } = event.target;
-  return value === "" ? null : Number(value);
+type BoundFieldProps = Pick<RangeFilterProps, "step"> &
+  Readonly<{ label: string; placeholder: string; value: number | null; onChange: (value: number | null) => void }>;
+
+function BoundField({ label, placeholder, step, value, onChange }: BoundFieldProps) {
+  function write(event: ChangeEvent<HTMLInputElement>): void {
+    const text = event.target.value;
+    onChange(text === "" ? null : Number(text));
+  }
+
+  return (
+    <label className={styles.field}>
+      {label}
+      <input
+        className={styles.input}
+        type="number"
+        min="0"
+        step={step}
+        inputMode="decimal"
+        placeholder={placeholder}
+        value={value ?? ""}
+        onChange={write}
+      />
+    </label>
+  );
 }
 
+/** «Desde» y «Hasta», con los rangos rápidos arriba. */
 export function RangeFilter({
+  aspect,
   title,
-  aside,
   unit,
   range,
   presets = [],
@@ -40,59 +63,43 @@ export function RangeFilter({
   const withUnit = (label: string) => (unit ? t("withUnit", { label, unit }) : label);
 
   return (
-    <section className={styles.section}>
-      <div className={styles.heading}>
-        <h2 className={controls.sectionLabel}>{title}</h2>
-        {aside ? <span className={styles.aside}>{aside}</span> : null}
-      </div>
-      <div className={styles.fields}>
-        <label className={styles.field}>
-          {withUnit(t("from"))}
-          <input
-            className={styles.input}
-            type="number"
-            min="0"
-            step={step}
-            inputMode="decimal"
-            placeholder={minPlaceholder}
-            value={range.min ?? ""}
-            onChange={(event) => onChange({ ...range, min: toBound(event) })}
-          />
-        </label>
-        <label className={styles.field}>
-          {withUnit(t("to"))}
-          <input
-            className={styles.input}
-            type="number"
-            min="0"
-            step={step}
-            inputMode="decimal"
-            placeholder={maxPlaceholder}
-            value={range.max ?? ""}
-            onChange={(event) => onChange({ ...range, max: toBound(event) })}
-          />
-        </label>
-      </div>
-      {presets.length > 0 ? (
-        <div className={styles.presets}>
-          {presets.map((preset) => {
-            const active = isSameRange(range, preset.range);
+    <FilterSection aspect={aspect} title={title}>
+      <div className={styles[aspect]}>
+        {presets.length > 0 ? (
+          <div className={styles.presets}>
+            {presets.map((preset) => {
+              const active = isSameRange(range, preset.range);
 
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                className={styles.preset}
-                aria-pressed={active}
-                onClick={() => onChange(active ? NO_RANGE : preset.range)}
-              >
-                {t(`presets.${preset.id}`)}
-              </button>
-            );
-          })}
+              return (
+                <Chip
+                  key={preset.id}
+                  size={aspect === "menu" ? "sm" : "md"}
+                  label={t(`presets.${preset.id}`)}
+                  pressed={active}
+                  onClick={() => onChange(active ? NO_RANGE : preset.range)}
+                />
+              );
+            })}
+          </div>
+        ) : null}
+        <div className={styles.fields}>
+          <BoundField
+            label={withUnit(t("from"))}
+            placeholder={minPlaceholder}
+            step={step}
+            value={range.min}
+            onChange={(min) => onChange({ ...range, min })}
+          />
+          <BoundField
+            label={withUnit(t("to"))}
+            placeholder={maxPlaceholder}
+            step={step}
+            value={range.max}
+            onChange={(max) => onChange({ ...range, max })}
+          />
         </div>
-      ) : null}
-      {hint ? <p className={styles.hint}>{hint}</p> : null}
-    </section>
+        {hint ? <p className={styles.hint}>{hint}</p> : null}
+      </div>
+    </FilterSection>
   );
 }

@@ -6,8 +6,13 @@
   box-sizing: border-box;
 }
 
+/*
+ * De acá sale el tamaño de toda la app, que está en rem (10b1 design.md §13): 16 px hasta 1536 px de ancho y, desde ahí,
+ * en proporción a la pantalla. El tope por alto es para los monitores ultraanchos.
+ */
 html {
   -webkit-text-size-adjust: 100%;
+  font-size: max(100%, min(1.0417vw, 2.2vh));
 }
 
 body {
@@ -47,6 +52,12 @@ input::placeholder {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* El tamaño que pone `iconSize`. Sin peso, para que un módulo le pueda dar otro. */
+:where(svg[data-icon]) {
+  width: var(--icon-size);
+  height: var(--icon-size);
 }
 
 /* Ninguna barra de desplazamiento a la vista: lo que se desliza se sigue deslizando con la rueda, el dedo y el teclado. */

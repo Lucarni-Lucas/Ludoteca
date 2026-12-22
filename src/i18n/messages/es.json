@@ -197,7 +197,6 @@
     },
     "familyOwner": "de {owner}",
     "noLonger": "ya no",
-    "notBought": "Sin comprar",
     "where": "Dónde lo tenés",
     "recover": "Recuperar",
     "markLost": "Ya no lo tengo",
@@ -314,14 +313,49 @@
     "weekdayDayMonth": "{weekday} {day} {month}"
   },
   "filters": {
-    "duration": "Duración estimada",
-    "durationSource": "IGDB o tuya",
+    "questions": {
+      "status": "¿En qué estado?",
+      "store": "¿Dónde lo tenés?",
+      "kind": "¿Cómo lo tenés?",
+      "duration": "¿Cuánto dura?",
+      "played": "¿Cuánto lo jugaste?",
+      "score": "¿Qué puntaje le pusiste?"
+    },
+    "names": {
+      "store": "Tienda",
+      "kind": "Cómo lo tenés",
+      "duration": "Duración",
+      "played": "Horas jugadas",
+      "score": "Puntaje",
+      "tags": "Etiquetas",
+      "more": "Más filtros"
+    },
+    "active": {
+      "one": "{name}: {value}",
+      "many": "{name} · {count}"
+    },
+    "range": {
+      "hours": {
+        "between": "{min}–{max} h",
+        "from": "{min} h o más",
+        "upTo": "hasta {max} h",
+        "exact": "{max} h"
+      },
+      "score": {
+        "between": "{min}–{max}",
+        "from": "{min} o más",
+        "upTo": "hasta {max}",
+        "exact": "{max}"
+      }
+    },
+    "find": {
+      "status": "Buscar estado",
+      "store": "Buscar tienda",
+      "tag": "Buscar etiqueta",
+      "nothing": "Nada con ese nombre."
+    },
     "noTop": "sin tope",
-    "endlessHint": "Los juegos «Sin fin» no tienen duración y quedan afuera de este filtro.",
-    "played": "Horas que jugaste",
-    "score": "Tu puntaje",
-    "store": "Tienda",
-    "kind": "Cómo lo tenés",
+    "endlessHint": "Los juegos sin fin no tienen duración: quedan afuera.",
     "lost": "Ya no lo tengo",
     "from": "Desde",
     "to": "Hasta",
@@ -336,6 +370,16 @@
       "from2to20": "2–20 h",
       "over20": "20 h +"
     },
+    "statusGroups": "Grupo de estados",
+    "statusesOf": "Estados de «{group}»",
+    "wholeGroup": "Todo «{group}»",
+    "moreStatuses": "Más estados",
+    "moreStatusesOf": "Más estados de «{group}»",
+    "also": "También",
+    "moreStatusesChosen": "Más estados {count}, {chosen, plural, one {# elegido} other {# elegidos}}",
+    "moreSelected": "y {count} más",
+    "moreSelectedLabel": "Otros estados elegidos",
+    "remove": "Quitar el filtro {name}",
     "all": "Todos",
     "title": "Filtros",
     "clear": "Limpiar",
@@ -350,8 +394,7 @@
       "title": "Marcas",
       "endless": "Sin fin",
       "hundred_percent": "100%"
-    },
-    "tags": "Etiquetas"
+    }
   },
   "status": {
     "groups": {
@@ -414,27 +457,42 @@
   "library": {
     "card": {
       "hours": "{hours} h",
+      "thousandsSeparator": ".",
       "notStarted": "Sin empezar",
       "manual": "A MANO",
       "hidden": "OCULTO",
       "select": "Seleccionar {title}",
       "open": "Ver la ficha de {title}",
-      "abandonInfo": "Por qué dejaste {title}"
+      "abandonInfo": "Por qué dejaste {title}",
+      "copies": "{count, plural, one {# copia} other {# copias}}",
+      "noCopies": "Sin copias",
+      "allLost": "Ya no lo tenés",
+      "copiesInfo": "{summary}: dónde tenés {title}",
+      "buyInfo": "Dónde comprar {title}"
     },
+    "eyebrow": "Tu Lilarka",
     "title": "Mis juegos",
     "summary": "{games, plural, one {# juego} other {# juegos}} en {stores, plural, one {# tienda} other {# tiendas}} · {wishlist} en «{wishlistStatus}» · {lost} que ya no tenés",
     "sort": {
       "label": "Ordenar por",
+      "button": "Ordenar por: {option}",
       "options": {
         "recent": "Agregados recientemente",
         "score": "Mi puntaje",
         "played": "Horas jugadas",
         "duration": "Duración estimada",
         "title": "Título (A–Z)"
+      },
+      "short": {
+        "recent": "Recientes",
+        "score": "Puntaje",
+        "played": "Horas",
+        "duration": "Duración",
+        "title": "Título"
       }
     },
-    "search": "Buscar por título",
-    "searchPlaceholder": "Buscá por título…",
+    "search": "Filtrar por título",
+    "searchPlaceholder": "Filtrar por título…",
     "select": "Seleccionar",
     "selection": {
       "label": "Selección",
@@ -442,16 +500,21 @@
       "mark": "Ocultar",
       "unmark": "Volver a mostrar"
     },
-    "empty": "Todavía no cargaste ningún juego.",
-    "emptyAction": "Agregá tu primer juego",
+    "empty": "Tu cofre está vacío",
+    "emptyHint": "Agregá tu primer juego, o traé los que ya tenés en otra tienda.",
+    "emptyAction": "Agregar juego",
     "noResults": "No hay juegos con esta combinación de filtros.",
     "clearFilters": "Limpiar filtros",
     "emptyImport": "Importar tu biblioteca",
+    "loading": {
+      "tip": "Consejo: podés traer tu biblioteca de Steam desde Importar."
+    },
     "duplicates": {
       "label": "Juegos repetidos",
       "summary": "{count, plural, one {# juego está dos veces en tu biblioteca} other {# juegos están dos veces en tu biblioteca}}",
+      "short": "{count, plural, one {# juego repetido} other {# juegos repetidos}}",
+      "hint": "Estos juegos tienen más de una copia tuya. Si las tenés a propósito, tocá «No avisar más».",
       "showList": "Ver cuáles",
-      "hideList": "Ocultar la lista",
       "copies": "Copias de {title}",
       "view": "Ver el juego",
       "viewLabel": "Ver el juego {title}",

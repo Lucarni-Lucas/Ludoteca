@@ -1,10 +1,37 @@
+/* sistema/componentes/StatusBadge: 22 px en las filas del celu y 24 px en la grilla de la PC. */
 .badge {
-  display: inline-flex;
-  align-items: center;
-  height: var(--status-badge-height);
-  padding: 0 var(--space-9);
+  --badge-height: var(--status-badge-height-small);
+  --badge-padding: var(--space-9);
+
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  height: var(--badge-height);
+  /* El punto va encima, y no como un hijo en fila: así un nombre largo se corta con «…». */
+  padding: 0 var(--badge-padding) 0 calc(var(--badge-padding) + var(--badge-dot-size) + var(--space-6));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   border-radius: var(--radius-pill);
   color: var(--badge-color);
   background: var(--badge-background);
-  font: 500 var(--text-12) / 1 var(--font-body);
+  font: 600 var(--text-12) / var(--badge-height) var(--font-body);
+}
+
+.badge::before {
+  content: "";
+  position: absolute;
+  top: calc((var(--badge-height) - var(--badge-dot-size)) / 2);
+  left: var(--badge-padding);
+  width: var(--badge-dot-size);
+  height: var(--badge-dot-size);
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+
+@media (min-width: 1024px) {
+  .badge {
+    --badge-height: var(--status-badge-height);
+    --badge-padding: var(--space-10);
+  }
 }

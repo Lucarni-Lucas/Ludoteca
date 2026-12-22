@@ -147,14 +147,14 @@
   }
 
   .date {
-    width: 80px;
+    width: 5rem;
     font: 500 var(--text-12) / 1.4 var(--font-mono);
   }
 
   .duration,
   .change {
     flex: 0 1 auto;
-    min-width: 120px;
+    min-width: 7.5rem;
     text-align: left;
     font: 500 var(--text-13) / 1.4 var(--font-mono);
   }
@@ -168,7 +168,7 @@
   }
 
   .note {
-    flex: 1 1 320px;
+    flex: 1 1 20rem;
     min-width: 0;
     font-size: var(--text-15);
     line-height: 1.5;

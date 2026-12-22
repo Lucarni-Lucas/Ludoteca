@@ -1,0 +1,69 @@
+/* sistema/componentes/Chip: 36 px los filtros y la hoja del celu; 32 px los estados de un grupo. */
+.chip {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: 100%;
+  height: var(--chip-height);
+  padding: 0 var(--space-14);
+  border: 1px solid var(--track-border);
+  border-radius: var(--radius-pill);
+  background: var(--track);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  font: 500 var(--text-14) / 1 var(--font-body);
+}
+
+/* La zona táctil llega a 44 px sin agrandar el chip: ocupa la mitad de la separación con los de al lado. */
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--chip-height) - var(--touch-target)) / 2 - 1px) -0.3125rem;
+}
+
+.small {
+  height: var(--chip-height-small);
+  padding: 0 var(--space-12);
+  font-size: var(--text-13);
+}
+
+.small::after {
+  inset-block: calc((var(--chip-height-small) - var(--touch-target)) / 2 - 1px);
+}
+
+.removable {
+  padding-right: var(--space-8);
+}
+
+.chip[aria-pressed="true"],
+.chip[data-active="true"] {
+  border-color: transparent;
+  background: var(--selected);
+  color: var(--on-selected);
+  box-shadow: var(--shadow-selected);
+  font-weight: 600;
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+
+.dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--dot-color);
+}
+
+.count {
+  flex: none;
+  opacity: 0.7;
+  font: 500 var(--text-12) / 1 var(--font-mono);
+}

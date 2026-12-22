@@ -42,7 +42,7 @@
 }
 
 .who {
-  flex: 1 1 200px;
+  flex: 1 1 12.5rem;
   min-width: 0;
 }
 
@@ -61,7 +61,7 @@
 }
 
 .priceField {
-  flex: 0 0 180px;
+  flex: 0 0 11.25rem;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -92,7 +92,7 @@
 .priceInput {
   flex: 1;
   min-width: 0;
-  height: 40px;
+  height: 2.5rem;
   border: 0;
   background: transparent;
   color: var(--color-text);
@@ -111,7 +111,7 @@
 /* El diseño reserva 130 px, pero sus fechas no tienen año: con «11 ene 2027» crece en vez de partirse. */
 .next {
   flex: 0 0 auto;
-  min-width: 130px;
+  min-width: 8.125rem;
   white-space: nowrap;
   font-size: var(--text-14);
   color: var(--color-text-soft);
@@ -145,7 +145,7 @@
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(17.5rem, 100%), 1fr));
   gap: var(--space-16);
 }
 
@@ -237,7 +237,7 @@
 }
 
 .endedText {
-  flex: 1 1 180px;
+  flex: 1 1 11.25rem;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);

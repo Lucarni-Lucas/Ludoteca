@@ -1,0 +1,49 @@
+/*
+ * En el celu, 16 px de costado y 8 arriba, como las barras de `10a` (Celu-MisJuegos.html): se descuenta de los 20 que
+ * pone el marco a todas las pantallas.
+ */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: calc(-1 * var(--space-12)) calc(-1 * var(--space-4)) 0;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.summary {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-13);
+  line-height: var(--space-18);
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .page {
+    margin: var(--space-4) 0 0;
+  }
+
+  .heading {
+    gap: var(--space-10);
+  }
+
+  .summary {
+    font-size: var(--text-15);
+    line-height: var(--space-22);
+  }
+
+  .results {
+    gap: var(--space-28);
+    margin-top: var(--space-28);
+  }
+}

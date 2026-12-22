@@ -3,7 +3,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { clock } from "../../src/shared/clock.ts";
 
 import { expectNoHorizontalScroll, expectNoSpanish, switchToEnglish, translator } from "./support/i18n.ts";
-import { addFromIgdb, gameCard } from "./support/library.ts";
+import { addFromIgdb, openNote } from "./support/library.ts";
 import { signInAsNewAccount } from "./support/session.ts";
 
 const NARROW_WIDTH = 360;
@@ -11,6 +11,7 @@ const NARROW_HEIGHT = 800;
 const MONTHS_AGO = 2;
 const LAST_SAFE_DAY = 28;
 const STORE_LINK = "https://store.steampowered.com/app/323190";
+const es = translator("es");
 const en = translator("en");
 
 type Note = Readonly<{ store: string; url?: string; price?: string; currency?: string; seenOn?: string }>;
@@ -27,6 +28,11 @@ function twoMonthsAgo(): string {
 
 function buySection(page: Page): Locator {
   return page.locator("#buy");
+}
+
+/** El carrito de un juego en Mis juegos. */
+function cart(page: Page, title: string): Locator {
+  return page.getByRole("button", { name: es("library.card.buyInfo", { title }) });
 }
 
 async function chooseCurrency(dialog: Locator, query: string, option: string): Promise<void> {
@@ -108,15 +114,31 @@ test.describe("Dónde comprarlo", () => {
     await expect(dialog.getByRole("button", { name: "EUR · Euro" })).toBeVisible();
   });
 
-  test("Tarjeta de la biblioteca", async ({ page }) => {
+  test("Tarjeta de la biblioteca", { tag: "@desktop" }, async ({ page }) => {
     await signInAsNewAccount(page);
     const frostpunk = await addFromIgdb(page, "frost", "Frostpunk");
     await note(page, frostpunk, { store: "Steam", price: "1000", currency: "ARS" });
     await expect(buySection(page)).toContainText("ARS 1000");
 
     await page.goto("/library");
+    await cart(page, "Frostpunk").hover();
 
-    await expect(gameCard(page, "Frostpunk")).toContainText("Dónde comprarlo: Steam · ARS 1000");
+    await expect(openNote(page)).toHaveText(`${es("game.buy.title")}: Steam · ARS 1000`);
+    await expect(openNote(page)).toBeVisible();
+  });
+
+  test("Carrito en el celu", { tag: "@mobile" }, async ({ page }) => {
+    await signInAsNewAccount(page);
+    const frostpunk = await addFromIgdb(page, "frost", "Frostpunk");
+    await note(page, frostpunk, { store: "Steam", price: "1000", currency: "ARS" });
+    await expect(buySection(page)).toContainText("ARS 1000");
+    await page.goto("/library");
+
+    await cart(page, "Frostpunk").click();
+
+    await expect(openNote(page)).toHaveText(`${es("game.buy.title")}: Steam · ARS 1000`);
+    await expect(openNote(page)).toBeInViewport({ ratio: 1 });
+    await expect(page).toHaveURL(/\/library$/);
   });
 
   test("Precio de hace dos meses", async ({ page }) => {

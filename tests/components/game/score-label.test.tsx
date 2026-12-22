@@ -35,7 +35,7 @@ describe("la etiqueta del puntaje", () => {
   it("Puntaje alto: con el interruptor apagado no hay etiqueta", () => {
     renderWithIntl(<GameCard game={HIGH} />);
 
-    expect(cardScore()).toBe("9.8/10");
+    expect(cardScore()).toBe("9.8");
     expect(screen.queryByText(/Excelente/)).not.toBeInTheDocument();
   });
 
@@ -46,10 +46,10 @@ describe("la etiqueta del puntaje", () => {
     expect(screen.queryByText(/Excelente/)).not.toBeInTheDocument();
   });
 
-  it("Puntaje con etiqueta: la tarjeta muestra «9.8/10 · Excelente»", () => {
+  it("Puntaje con etiqueta: la tarjeta muestra «9.8 · Excelente»", () => {
     renderWithIntl(<GameCard game={HIGH} showScoreLabel />);
 
-    expect(cardScore()).toBe("9.8/10 · Excelente");
+    expect(cardScore()).toBe("9.8 · Excelente");
   });
 
   it("Puntaje con etiqueta: la ficha muestra «9.8 · Excelente», también para lectores de pantalla", () => {

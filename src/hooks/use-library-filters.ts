@@ -5,6 +5,7 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { clearedFilters, type LibraryFilters } from "@/model/game/filters";
 import { type LibraryView, parseLibraryView, serializeLibraryView } from "@/model/game/filter-params";
 import type { LibrarySort } from "@/model/game/sort";
+import type { StatusSelection } from "@/model/game/status-selection";
 
 const listeners = new Set<() => void>();
 
@@ -37,7 +38,17 @@ export function useLibraryFilters(initialSearch: string) {
 
   const setFilters = useCallback(
     (changes: Partial<LibraryFilters>) => {
-      writeView({ ...view, filters: { ...view.filters, ...changes } });
+      // La hoja del celu elige estados sin abrir ningún grupo: el que hubiera quedado abierto ya no vale.
+      const openGroup = changes.statusIds || changes.groups ? undefined : view.openGroup;
+      writeView({ ...view, filters: { ...view.filters, ...changes }, openGroup });
+    },
+    [view],
+  );
+
+  /** Los estados y el grupo abierto cambian juntos: son un solo paso en la URL (`10b1` design.md §3). */
+  const setStatusSelection = useCallback(
+    ({ statusIds, groups, openGroup }: StatusSelection) => {
+      writeView({ ...view, filters: { ...view.filters, statusIds, groups }, openGroup });
     },
     [view],
   );
@@ -49,10 +60,15 @@ export function useLibraryFilters(initialSearch: string) {
     [view],
   );
 
-  // Limpiar no toca el orden ni «Mostrar ocultos»: no son filtros de resultados (`04` design.md §22).
+  // Limpiar no toca el orden, que no es un filtro, y cierra el grupo de estados abierto.
   const clearFilters = useCallback(() => {
-    writeView({ ...view, filters: clearedFilters(view.filters) });
+    writeView({ filters: clearedFilters(view.filters), sort: view.sort });
   }, [view]);
 
-  return { filters: view.filters, sort: view.sort, setFilters, setSort, clearFilters };
+  const statusSelection = useMemo<StatusSelection>(
+    () => ({ statusIds: view.filters.statusIds, groups: view.filters.groups, openGroup: view.openGroup }),
+    [view],
+  );
+
+  return { filters: view.filters, sort: view.sort, statusSelection, setFilters, setStatusSelection, setSort, clearFilters };
 }

@@ -7,16 +7,22 @@ import { type ReactNode, useRef } from "react";
 import { OPEN_HELP_SELECTOR } from "./HelpTip";
 import { CloseIcon } from "./icons";
 import styles from "./Modal.module.css";
+import { SheetHandle } from "./SheetHandle";
 
 const CLOSE_ICON_SIZE = 20;
+
+/** `content`, lo que ocupe; `tall`, hasta debajo de la barra de arriba. */
+export type SheetHeight = "content" | "tall";
 
 type ModalProps = Readonly<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
+  /** A la izquierda del título; en una hoja del celu no se ve. */
+  icon?: ReactNode;
   description?: string;
-  /** A pantalla completa en el celu, como los filtros. */
-  fullScreen?: boolean;
+  /** El aspecto del sistema: en el celu, una hoja con manija; en la PC, una ventana para una lista. */
+  sheet?: SheetHeight;
   /** Más ancha en PC, para contenido en dos columnas. */
   wide?: boolean;
   /** Acción extra del encabezado, a la derecha del título. */
@@ -25,12 +31,22 @@ type ModalProps = Readonly<{
   children: ReactNode;
 }>;
 
+function contentClassName({ sheet, wide }: Pick<ModalProps, "sheet" | "wide">): string {
+  return [
+    styles.content,
+    sheet ? styles.sheet : "",
+    sheet === "tall" ? styles.tall : "",
+    wide ? styles.wide : "",
+  ].join(" ");
+}
+
 export function Modal({
   open,
   onOpenChange,
   title,
+  icon,
   description,
-  fullScreen,
+  sheet,
   wide,
   headerAction,
   footer,
@@ -58,7 +74,7 @@ export function Modal({
         <Dialog.Content
           ref={content}
           onEscapeKeyDown={closeOpenHelp}
-          className={`${styles.content} ${fullScreen ? styles.fullScreen : ""} ${wide ? styles.wide : ""}`}
+          className={contentClassName({ sheet, wide })}
           onOpenAutoFocus={() => {
             opener.current = document.activeElement as HTMLElement | null;
           }}
@@ -69,7 +85,9 @@ export function Modal({
           // Sin descripción, Radix avisa por consola: se le indica que es a propósito.
           {...(description ? {} : { "aria-describedby": undefined })}
         >
+          {sheet ? <SheetHandle sheet={content} onClose={() => onOpenChange(false)} /> : null}
           <div className={styles.header}>
+            {icon ? <span className={styles.icon}>{icon}</span> : null}
             <div className={styles.headings}>
               <Dialog.Title className={styles.title}>{title}</Dialog.Title>
               {description ? <Dialog.Description className={styles.description}>{description}</Dialog.Description> : null}

@@ -102,10 +102,17 @@ describe("estados desactivados al agregar", () => {
 describe("Orden en los filtros", () => {
   it("los filtros muestran En curso en el orden elegido", () => {
     const replaying: Status = { id: "rejugando", group: "in_progress", name: "Rejugando", color: "lime", position: 0, systemKey: null };
-    const games = [buildGame({ status: statusByKey("playing") })];
+    const games = [replaying, statusByKey("playing"), statusByKey("paused")].map((status) => buildGame({ id: status.id, status }));
     const groups = filterableStatuses(groupStatuses([...STATUSES, replaying]), games);
 
-    renderWithIntl(<StatusFilters groups={groups} filters={NO_FILTERS} counts={countLibraryOptions(games, NO_FILTERS.hidden)} onChange={vi.fn()} />);
+    renderWithIntl(
+      <StatusFilters
+        groups={groups}
+        selection={{ statusIds: [], groups: ["in_progress"], openGroup: "in_progress" }}
+        counts={countLibraryOptions(games, NO_FILTERS.hidden)}
+        onChange={vi.fn()}
+      />,
+    );
 
     const labels = screen.getAllByRole("button").map((button) => button.textContent ?? "");
     const inProgress = labels.filter((label) => /^(Rejugando|Jugando|En pausa)/.test(label));
@@ -116,8 +123,16 @@ describe("Orden en los filtros", () => {
     const games = [buildGame({ status: statusByKey("playing") })];
     const groups = filterableStatuses(groupStatuses(TRIED_OFF), games);
 
-    renderWithIntl(<StatusFilters groups={groups} filters={NO_FILTERS} counts={countLibraryOptions(games, NO_FILTERS.hidden)} onChange={vi.fn()} />);
+    renderWithIntl(
+      <StatusFilters
+        groups={groups}
+        selection={{ statusIds: [], groups: ["dropped"], openGroup: "dropped" }}
+        counts={countLibraryOptions(games, NO_FILTERS.hidden)}
+        onChange={vi.fn()}
+      />,
+    );
 
+    expect(screen.getByRole("group", { name: "Estados de «Dejado»" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Lo probé/ })).not.toBeInTheDocument();
   });
 });

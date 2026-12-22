@@ -1,10 +1,11 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { CopyChips } from "@/components/copy/CopyChips";
+import { CardCopies } from "@/components/copy/CardCopies";
 import { CopyList } from "@/components/copy/CopyList";
 
 import { renderWithIntl } from "../../i18n/render-with-intl";
+import { copiesNote } from "../game/copies-note";
 import { buildCopy } from "../game/game-fixtures";
 
 const handlers = { onAdd: vi.fn(), onMarkLost: vi.fn(), onRecover: vi.fn(), onRemove: vi.fn() };
@@ -21,12 +22,15 @@ describe("textos de las copias", () => {
     expect(screen.getByText(expected)).toBeInTheDocument();
   });
 
-  it.each(["es", "en"] as const)("Tienda propia (%s)", (locale) => {
+  it.each([
+    { locale: "es", name: "Humble Store: dónde tenés Hades" },
+    { locale: "en", name: "Humble Store: where you have Hades" },
+  ] as const)("Tienda propia ($locale)", ({ locale, name }) => {
     const own = buildCopy({ storeId: "humble", storeName: "Humble Store" });
 
-    renderWithIntl(<CopyChips copies={[own]} notBought={false} />, { locale });
+    renderWithIntl(<CardCopies title="Hades" copies={[own]} />, { locale });
 
-    expect(screen.getByText("Humble Store")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name })).toHaveTextContent("Humble Store");
   });
 
   it.each([
@@ -43,8 +47,8 @@ describe("textos de las copias", () => {
   it("la tarjeta muestra el tipo en el idioma elegido y la tienda tal cual", () => {
     const subscription = buildCopy({ storeName: "Game Pass", kind: "subscription" });
 
-    renderWithIntl(<CopyChips copies={[subscription]} notBought={false} />, { locale: "en" });
+    renderWithIntl(<CardCopies title="Hades" copies={[subscription]} />, { locale: "en" });
 
-    expect(screen.getByText("Game Pass · Subscription")).toBeInTheDocument();
+    expect(copiesNote()).toEqual(["Game Pass · Subscription"]);
   });
 });

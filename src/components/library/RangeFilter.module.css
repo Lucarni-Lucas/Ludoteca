@@ -1,24 +1,24 @@
-.section {
+/* PC-Rango.html en el menú y Celu-FiltrosEntera.html en la hoja. */
+.sheet,
+.menu {
+  --bound-height: var(--field-height);
+
   display: flex;
   flex-direction: column;
-  gap: var(--space-10);
-}
-
-.heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
   gap: var(--space-8);
 }
 
-.aside,
-.hint {
-  color: var(--color-text-muted);
-  font-size: var(--text-12);
+.menu {
+  --bound-height: var(--field-height-bar);
+
+  gap: var(--space-14);
+  padding: var(--space-4) var(--space-12) var(--space-12);
 }
 
-.hint {
-  margin: 0;
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
 }
 
 .fields {
@@ -30,54 +30,35 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  color: var(--color-text-muted);
-  font-size: var(--text-12);
+  gap: var(--space-6);
+  color: var(--text-muted);
+  font-size: var(--text-13);
+  line-height: var(--space-18);
 }
 
 .input {
   width: 100%;
-  height: var(--field-height-mobile);
+  height: var(--bound-height);
   padding: 0 var(--space-12);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
-  font: 500 var(--text-16) / 1 var(--font-mono);
-}
-
-.presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-6);
-}
-
-.preset {
-  min-height: var(--touch-target);
-  padding: 0 var(--space-10);
+  border: 1px solid var(--field-border);
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-text-soft);
-  cursor: pointer;
-  font: 500 var(--text-12) / 1 var(--font-mono);
+  background: var(--bg);
+  color: var(--text);
+  font: 400 var(--text-16) / 1 var(--font-mono);
+  appearance: textfield;
 }
 
-.preset[aria-pressed="true"] {
-  border-color: var(--color-accent);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
+.input::-webkit-inner-spin-button {
+  appearance: none;
 }
 
-@media (min-width: 1024px) {
-  .fields {
-    gap: var(--space-8);
-  }
+.input::placeholder {
+  color: var(--text-muted);
+}
 
-  .input {
-    height: var(--touch-target);
-    padding: 0 var(--space-10);
-    border-radius: var(--radius-sm);
-    font-size: var(--text-14);
-  }
+.hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-13);
+  line-height: var(--space-18);
 }

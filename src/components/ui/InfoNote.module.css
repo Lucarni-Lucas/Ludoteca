@@ -1,0 +1,19 @@
+/* La ubica `placePopover` (`07` design.md §8): hasta entonces no se ve, así no aparece un instante en otro lado. */
+.popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: min(var(--help-popover-max-width), calc(100vw - 2 * var(--space-16)));
+  padding: var(--space-8) var(--space-14);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-float);
+  font-size: var(--text-14);
+  line-height: 1.45;
+}
+
+.popover:not([data-placed]) {
+  visibility: hidden;
+}

@@ -17,9 +17,11 @@ type GameCoverProps = Readonly<{
   year?: number | null;
   variant: "card" | "small" | "form" | "detail" | "check";
   dashed?: boolean;
+  /** Oculto de la biblioteca: a media luz. */
+  dimmed?: boolean;
 }>;
 
-export function GameCover({ title, coverUrl, year, variant, dashed }: GameCoverProps) {
+export function GameCover({ title, coverUrl, year, variant, dashed, dimmed }: GameCoverProps) {
   // Se guarda la URL que falló y no un booleano: si después cambia la portada, se vuelve a intentar.
   const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
   const tone = coverTone(title);
@@ -30,7 +32,13 @@ export function GameCover({ title, coverUrl, year, variant, dashed }: GameCoverP
   } as CSSProperties;
 
   return (
-    <span className={`${styles.cover} ${styles[variant]}`} style={style} data-dashed={dashed ? "true" : undefined}>
+    <span
+      className={`${styles.cover} ${styles[variant]}`}
+      style={style}
+      data-cover={variant}
+      data-dashed={dashed ? "true" : undefined}
+      data-dimmed={dimmed ? "true" : undefined}
+    >
       {showImage ? (
         // unoptimized: las imágenes ya vienen del tamaño justo y optimizarlas agotaría el cupo gratis de Vercel.
         <Image

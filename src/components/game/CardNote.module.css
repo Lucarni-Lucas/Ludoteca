@@ -1,0 +1,29 @@
+/* sistema/componentes/GameCard: se ve de 28 px y se toca en 44, sin empujar lo de al lado. */
+.button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin: calc((var(--row-copies) - var(--touch-target)) / 2) calc((var(--card-button-size) - var(--touch-target)) / 2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: var(--card-button-size);
+  height: var(--card-button-size);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--text-soft);
+}
+
+.button:hover .mark {
+  border-color: var(--text-muted);
+  color: var(--text);
+}

@@ -1,0 +1,155 @@
+/* Celu-Cargando.html: bloques con la forma de lo que va a aparecer. */
+.summary,
+.cover,
+.title,
+.status,
+.copies {
+  display: block;
+  border-radius: var(--radius-option-mark);
+  background: var(--skeleton);
+}
+
+/* Late despacio, y solo si no se pidió menos movimiento: sin eso, los bloques quedan quietos. */
+@media (prefers-reduced-motion: no-preference) {
+  .summary,
+  .cover,
+  .title,
+  .status,
+  .copies {
+    animation: breathe 1.6s ease-in-out infinite alternate;
+  }
+
+  .spinner {
+    animation: turn 0.9s linear infinite;
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.summary {
+  width: 16.25rem;
+  max-width: 100%;
+  height: 0.875rem;
+  margin-block: 0.125rem;
+}
+
+.tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-10);
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  color: var(--text-muted);
+  font-size: var(--text-13);
+  line-height: var(--space-20);
+}
+
+.tip svg {
+  flex: none;
+  width: 4.5rem;
+  height: auto;
+}
+
+.spinner {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--accent-text);
+  border-top-color: transparent;
+  border-radius: 50%;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cover {
+  flex: none;
+  width: var(--cover-row-width);
+  height: var(--cover-row-height);
+  border-radius: var(--radius-sm);
+}
+
+.lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.title {
+  width: 70%;
+  height: 1rem;
+}
+
+.status {
+  width: 40%;
+  height: 1.25rem;
+  border-radius: var(--radius-pill);
+}
+
+.copies {
+  width: 50%;
+  height: 0.875rem;
+}
+
+/* La grilla de PC-Cargando.html, desde los mismos 700 px que la de los juegos. */
+@media (min-width: 700px) {
+  .card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .cover {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    border-radius: var(--radius-md);
+  }
+
+  .title {
+    width: 75%;
+    height: 1.125rem;
+  }
+
+  .status {
+    width: 45%;
+    height: 1.375rem;
+  }
+
+  .copies {
+    width: 55%;
+    height: 1rem;
+  }
+}
+
+/* PC-Cargando.html. */
+@media (min-width: 1024px) {
+  .summary {
+    width: 23.75rem;
+    height: 1rem;
+    margin-block: 0.1875rem;
+  }
+
+  .tip {
+    padding: 0 var(--space-16) var(--space-24);
+    font-size: var(--text-14);
+  }
+}

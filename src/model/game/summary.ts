@@ -22,6 +22,8 @@ export type LibraryCounts = Readonly<{
   stores: Tally;
   kinds: Readonly<Record<CopyKindFilter, number>>;
   marks: Readonly<Record<GameMark, number>>;
+  /** Los ocultos de toda la biblioteca: el filtro los cuenta aunque no se estén mostrando. */
+  hidden: number;
 }>;
 
 export type StoreOption = Readonly<{ id: string; name: string }>;
@@ -81,6 +83,7 @@ export function countLibraryOptions(games: readonly LibraryGame[], hidden: Hidde
     stores: countGamesWith(visible, (game) => game.copies.map((copy) => copy.storeId)),
     kinds: withEveryKind(countGamesWith(visible, kindKeys)),
     marks: withEveryMark(countGamesWith(visible, marksOf)),
+    hidden: visibleGames(games, "only").length,
   };
 }
 

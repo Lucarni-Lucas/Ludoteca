@@ -33,7 +33,8 @@ export async function readStored(page: Page, store: "snapshot" | "game-details",
   );
 }
 
-async function storedSavedAt(page: Page): Promise<string | null> {
+/** La fecha de la copia guardada en el dispositivo, o `null` si no hay ninguna. */
+export async function storedSavedAt(page: Page): Promise<string | null> {
   const snapshot = (await readStored(page, "snapshot", "current")) as { savedAt?: string } | null;
   return snapshot?.savedAt ?? null;
 }

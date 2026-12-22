@@ -1,5 +1,5 @@
 .nav {
-  flex: 1 1 200px;
+  flex: 1 1 12.5rem;
   max-width: var(--settings-nav-max-width);
   display: flex;
   flex-direction: column;

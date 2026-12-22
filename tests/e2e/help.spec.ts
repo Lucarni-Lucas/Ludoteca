@@ -1,9 +1,11 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { addCopy, addFromIgdb, openManualForm } from "./support/library.ts";
+import { translator } from "./support/i18n.ts";
+import { addCopy, addFromIgdb, openFilter, openManualForm } from "./support/library.ts";
 import { signInAsNewAccount } from "./support/session.ts";
 
 const MIN_TOUCH_TARGET_PX = 44;
+const es = translator("es");
 
 function helpButton(scope: Page | Locator, term: string): Locator {
   return scope.getByRole("button", { name: `Qué es «${term}»` }).filter({ visible: true }).first();
@@ -23,17 +25,6 @@ async function expectHelpOpensAndCloses(page: Page, scope: Page | Locator, term:
 
   await page.keyboard.press("Escape");
   await expect(popover).toHaveCount(0);
-}
-
-async function openFilters(page: Page): Promise<Page | Locator> {
-  const isNarrow = (page.viewportSize()?.width ?? 0) < 1024;
-
-  if (!isNarrow) {
-    return page;
-  }
-
-  await page.getByRole("button", { name: "Filtros" }).click();
-  return page.getByRole("dialog", { name: "Filtros" });
 }
 
 test.describe("ayuda «?»", () => {
@@ -123,30 +114,18 @@ test.describe("ayuda «?»", () => {
     await signInAsNewAccount(page);
     await openManualForm(page);
 
-    await expectHelpOpensAndCloses(page, page, "Año de lanzamiento", "El año en que salió el juego, no el año en que lo conseguiste.");
-    await page.getByRole("button", { name: "Agregar una copia" }).filter({ visible: true }).first().click();
-    await expectHelpOpensAndCloses(
-      page,
-      page,
-      "Familia",
-      "Te lo presta alguien de tu familia de Steam: lo podés jugar, pero no es tuyo.",
-    );
+    await expectHelpOpensAndCloses(page, page, es("help.releaseYear.term"), es("help.releaseYear.text"));
+    await page.getByRole("button", { name: es("copy.addFirst") }).filter({ visible: true }).first().click();
+    await expectHelpOpensAndCloses(page, page, es("help.family.term"), es("help.family.text"));
 
     // Con la biblioteca vacía no hay filtros que mostrar.
     await addFromIgdb(page, "hades", "Hades");
     await page.goto("/library");
-    const filters = await openFilters(page);
-    await expectHelpOpensAndCloses(
-      page,
-      filters,
-      "Oculto",
-      "Lo tenés pero no pensás jugarlo: no aparece en la biblioteca ni en los conteos, pero «¿Lo tengo?» sabe que es tuyo. Lo ves con «Mostrar ocultos».",
-    );
-    await expectHelpOpensAndCloses(
-      page,
-      filters,
-      "Ya no lo tengo",
-      "Ya no tenés esta copia, por ejemplo porque la vendiste o terminó la suscripción. El juego conserva su estado, su puntaje y sus horas.",
-    );
+    const more = await openFilter(page, "more");
+    await expectHelpOpensAndCloses(page, more, es("help.hidden.term"), es("help.hidden.text"));
+    await expect(more).toBeVisible();
+    const kind = await openFilter(page, "kind");
+    await expectHelpOpensAndCloses(page, kind, es("help.lost.term"), es("help.lost.text"));
+    await expect(kind).toBeVisible();
   });
 });

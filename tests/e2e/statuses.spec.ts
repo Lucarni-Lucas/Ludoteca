@@ -1,12 +1,13 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { expectNoHorizontalScroll, expectNoSpanish, switchToEnglish, translator } from "./support/i18n.ts";
-import { addCopy, addManualGame, gameCard, openIgdbForm, saveIgdbForm } from "./support/library.ts";
+import { addCopy, addManualGame, addWithStatus, cardCopies, gameCard, openIgdbForm, saveIgdbForm } from "./support/library.ts";
 import { signInAsNewAccount } from "./support/session.ts";
 
 const NARROW_WIDTH = 360;
 const NARROW_HEIGHT = 800;
 const MIN_TOUCH_TARGET_PX = 44;
+const es = translator("es");
 const en = translator("en");
 // Crear un estado refresca toda la app: el aviso puede tardar más que lo común.
 const CREATE_TIMEOUT_MS = 15_000;
@@ -18,13 +19,6 @@ function toast(page: Page, text: string): Locator {
 
 function group(page: Page, name: string): Locator {
   return page.getByRole("region", { name });
-}
-
-/** Agrega un juego del IGDB falso con el estado elegido y devuelve la ruta de su ficha. */
-async function addWithStatus(page: Page, query: string, title: string, status: string): Promise<string> {
-  const dialog = await openIgdbForm(page, query, title);
-  await dialog.getByRole("combobox", { name: "Estado" }).selectOption({ label: status });
-  return saveIgdbForm(page, dialog, title);
 }
 
 async function openStatuses(page: Page): Promise<void> {
@@ -140,15 +134,22 @@ test.describe("estados propios", () => {
 
   test("Orden en los filtros", { tag: "@desktop" }, async ({ page }) => {
     await signInAsNewAccount(page);
-    await addWithStatus(page, "hades", "Hades", "Jugando");
+    await addWithStatus(page, "hades", "Hades", es("status.defaults.playing"));
+    await addWithStatus(page, "celeste", "Celeste", es("status.defaults.paused"));
     await openStatuses(page);
 
     await page.getByRole("button", { name: "Bajar Jugando" }).click();
     await expect(page.getByRole("button", { name: "Subir Jugando" })).toBeEnabled();
 
     await page.goto("/library");
-    const pills = await page.getByRole("button", { name: /^(Jugando|En pausa) \d+$/ }).allInnerTexts();
-    expect(pills.map((pill) => pill.split(/\s/).filter((word) => word !== "" && !/^\d+$/.test(word)).join(" "))).toEqual(["En pausa", "Jugando"]);
+    const group = es("status.groups.in_progress");
+    await page.getByRole("button", { name: `${group} 2`, exact: true }).click();
+    const row = page.getByRole("group", { name: es("filters.statusesOf", { group }) });
+    await expect(row.getByRole("button")).toHaveText([
+      `${es("filters.wholeGroup", { group })} 2`,
+      `${es("status.defaults.paused")} 1`,
+      `${es("status.defaults.playing")} 1`,
+    ]);
   });
 
   test("Desactivar «Lo probé»", async ({ page }) => {
@@ -526,7 +527,7 @@ test.describe("abandonar un juego", () => {
     await expect(abandonInfo(page, "Grand Theft Auto V")).toHaveCount(0);
   });
 
-  test("el «i» no tapa las etiquetas de copias", async ({ page }) => {
+  test("el «i» no tapa las copias", async ({ page }) => {
     await signInAsNewAccount(page);
     const gta = await addGta(page);
     for (const store of ["Steam", "GOG", "Epic Games"]) {
@@ -535,29 +536,15 @@ test.describe("abandonar un juego", () => {
     await abandonWithReason(page, gta, "Me aburrió");
     await page.goto("/library");
 
-    const card = gameCard(page, "Grand Theft Auto V");
-    const mark = await abandonInfo(page, "Grand Theft Auto V").locator("span").boundingBox();
-    const button = await abandonInfo(page, "Grand Theft Auto V").boundingBox();
-    // Las etiquetas de copia: la clase termina en «_chip» (la fila que las contiene, en «_chips»).
-    const chips = await card.locator("span").evaluateAll((elements) =>
-      elements
-        .filter((element) => [...element.classList].some((name) => name.endsWith("_chip")))
-        .map((element) => element.getBoundingClientRect().toJSON() as DOMRect),
-    );
+    const [mark, button, copies] = await Promise.all([
+      abandonInfo(page, "Grand Theft Auto V").locator("span").boundingBox(),
+      abandonInfo(page, "Grand Theft Auto V").boundingBox(),
+      cardCopies(page, "Grand Theft Auto V", es("library.card.copies", { count: 3 })).locator("span").first().boundingBox(),
+    ]);
 
-    expect(chips).toHaveLength(3);
-    expect(mark && button).toBeTruthy();
+    expect(mark && button && copies).toBeTruthy();
     expect(button?.width).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
     expect(button?.height).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
-    expect(mark?.height).toBeLessThanOrEqual(chips[0].height);
-    const overlapping = chips.filter(
-      (chip) =>
-        mark !== null &&
-        mark.x < chip.right &&
-        mark.x + mark.width > chip.left &&
-        mark.y < chip.bottom &&
-        mark.y + mark.height > chip.top,
-    );
-    expect(overlapping).toEqual([]);
+    expect(mark?.x).toBeGreaterThanOrEqual((copies?.x ?? 0) + (copies?.width ?? 0));
   });
 });

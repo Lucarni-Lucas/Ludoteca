@@ -11,8 +11,8 @@ describe("LibraryEmpty", () => {
 
     renderWithIntl(<LibraryEmpty />, { locale });
 
-    expect(screen.getByText("Todavía no cargaste ningún juego.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Agregá tu primer juego" })).toHaveAttribute("href", "/add");
+    expect(screen.getByRole("heading", { name: "Tu cofre está vacío" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Agregar juego" })).toHaveAttribute("href", "/add");
     expect(screen.getByRole("link", { name: "Importar tu biblioteca" })).toHaveAttribute("href", "/import");
   });
 
